@@ -1,0 +1,74 @@
+[
+  {
+    "answer_key_hint": "A task board web app made by Dhruv Vaghela. Full stack project with a Node.js backend (REST API) and a plain JavaScript frontend. No frameworks used.",
+    "area": "understanding",
+    "evidence": [
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "sprint-board",
+        "start_line": 1,
+        "type": "code"
+      },
+      {
+        "commit": "09bd66bae8b8ad76d71e88b1e29eda22a5fe4dc8",
+        "repo": "sprint-board",
+        "type": "commit"
+      }
+    ],
+    "project": "SprintBoard",
+    "question": "In a few sentences, what does SprintBoard do and how are its modules structured in sprint-board?",
+    "reason": "Opening baseline on SprintBoard (sprint-board) for level-1 understanding."
+  },
+  {
+    "answer_key_hint": "A task board web app made by Dhruv Vaghela. Full stack project with a Node.js backend (REST API) and a plain JavaScript frontend. No frameworks used.",
+    "area": "understanding",
+    "evidence": [
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "sprint-board",
+        "start_line": 1,
+        "type": "code"
+      },
+      {
+        "commit": "09bd66bae8b8ad76d71e88b1e29eda22a5fe4dc8",
+        "repo": "sprint-board",
+        "type": "commit"
+      },
+      {
+        "end_line": 111,
+        "path": "lib/store.js",
+        "repo": "sprint-board",
+        "start_line": 92,
+        "type": "code"
+      }
+    ],
+    "project": "SprintBoard",
+    "question": "Walking one step deeper in SprintBoard, how does Store.updateCard in lib/store.js trace execution from input to output?",
+    "reason": "Follows up on SprintBoard opening to test level-2 mechanism knowledge."
+  },
+  {
+    "answer_key_hint": "module src/ics.js (buildCalendar) interacts with neighboring modules",
+    "area": "ownership",
+    "evidence": [
+      {
+        "end_line": 54,
+        "path": "src/ics.js",
+        "repo": "timetable-ics",
+        "start_line": 29,
+        "type": "code"
+      },
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "timetable-ics",
+        "start_line": 1,
+        "type": "code"
+      }
+    ],
+    "project": "timetable-ics",
+    "question": "In timetable-ics, where does buildCalendar in src/ics.js hand off to other modules, and what was the hardest edge case inside it?",
+    "reason": "Probes module handoff and implementation difficulty in src/ics.js."
+  }
+]

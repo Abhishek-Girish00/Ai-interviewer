@@ -1,0 +1,28 @@
+{
+  "ranking": [
+    {
+      "candidate": "candidate_05",
+      "reason": "verdict Inconclusive; job_fit levels unestablished; score 0.26 [0.08, 0.43]; order uncertain vs candidate_01 because design_reasoning null, ownership null"
+    },
+    {
+      "candidate": "candidate_01",
+      "reason": "verdict Inconclusive; job_fit levels unestablished; score 0.17 [0.00, 0.33]; order uncertain vs candidate_05 because design_reasoning null, ownership null; order uncertain vs candidate_02 because design_reasoning null, ownership null"
+    },
+    {
+      "candidate": "candidate_02",
+      "reason": "verdict Inconclusive; job_fit levels unestablished; score 0.17 [0.00, 0.33]; order uncertain vs candidate_01 because design_reasoning null, ownership null; order uncertain vs candidate_03 because design_reasoning null, ownership null"
+    },
+    {
+      "candidate": "candidate_03",
+      "reason": "verdict Inconclusive; job_fit levels unestablished; score 0.17 [0.00, 0.33]; order uncertain vs candidate_02 because design_reasoning null, ownership null; order uncertain vs candidate_04 because design_reasoning null, ownership null"
+    },
+    {
+      "candidate": "candidate_04",
+      "reason": "verdict Inconclusive; job_fit levels unestablished; score 0.17 [0.00, 0.33]; order uncertain vs candidate_03 because design_reasoning null, ownership null; order uncertain vs candidate_06 because design_reasoning null, ownership null"
+    },
+    {
+      "candidate": "candidate_06",
+      "reason": "verdict Inconclusive; job_fit levels unestablished; score 0.17 [0.00, 0.33]; order uncertain vs candidate_04 because design_reasoning null, ownership null"
+    }
+  ]
+}

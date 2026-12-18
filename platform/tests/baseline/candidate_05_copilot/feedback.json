@@ -1,0 +1,42 @@
+[
+  {
+    "assessment": "Turn 1 partially matches SprintBoard facts, leaving deeper specifics unverified.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+        "turn": 1,
+        "type": "answer"
+      },
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "sprint-board",
+        "start_line": 1,
+        "type": "code"
+      }
+    ],
+    "follow_up": "Walking one step deeper in SprintBoard, how does Store.updateCard in lib/store.js trace execution from input to output?"
+  },
+  {
+    "assessment": "Turn 2 stays generic or unclear without concrete SprintBoard specifics.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+        "turn": 2,
+        "type": "answer"
+      }
+    ],
+    "follow_up": null
+  },
+  {
+    "assessment": "Turn 3 stays generic or unclear without concrete timetable-ics specifics.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+        "turn": 3,
+        "type": "answer"
+      }
+    ],
+    "follow_up": "Zooming into that module in timetable-ics, what data structure or contract crosses the boundary with its caller?"
+  }
+]

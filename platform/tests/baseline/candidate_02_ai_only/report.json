@@ -1,0 +1,594 @@
+{
+  "evidence": [
+    {
+      "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+      "turn": 1,
+      "type": "answer"
+    },
+    {
+      "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+      "turn": 2,
+      "type": "answer"
+    },
+    {
+      "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+      "turn": 3,
+      "type": "answer"
+    },
+    {
+      "end_line": 10,
+      "path": "README.md",
+      "repo": "campus-eats",
+      "start_line": 1,
+      "type": "code"
+    },
+    {
+      "commit": "dfb551e944e91f212fc5974e3749ee677c20d57d",
+      "repo": "campus-eats",
+      "type": "commit"
+    },
+    {
+      "end_line": 10,
+      "path": "README.md",
+      "repo": "splitkar",
+      "start_line": 1,
+      "type": "code"
+    }
+  ],
+  "evidence_counts": {
+    "answer_turns": 3,
+    "positive_signal_sources": 0,
+    "verified_claims": 6
+  },
+  "heuristics": [
+    {
+      "name": "bulk_first_commit_share:campus-eats",
+      "raw_value": 0.0176,
+      "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy",
+      "threshold": 0.9,
+      "verdict": "incremental/multi-commit start"
+    },
+    {
+      "name": "bulk_first_commit_share:splitkar",
+      "raw_value": 0.3169,
+      "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy",
+      "threshold": 0.9,
+      "verdict": "incremental/multi-commit start"
+    },
+    {
+      "name": "generic_overlap",
+      "raw_value": 0.0,
+      "source": "design choice, not calibrated (to favour vague over wrong and protect terse/non-native authors)",
+      "threshold": 0.15,
+      "verdict": "generic phrase"
+    },
+    {
+      "name": "late_docstring_commit:campus-eats",
+      "raw_value": 0.2464,
+      "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy",
+      "threshold": 0.5,
+      "verdict": "normal commit mix"
+    },
+    {
+      "name": "late_docstring_commit:splitkar",
+      "raw_value": 0.1429,
+      "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy",
+      "threshold": 0.5,
+      "verdict": "normal commit mix"
+    },
+    {
+      "name": "level_credit:Campus Eats",
+      "raw_value": "turns=2, level=None",
+      "source": "conservative design choice to avoid single-turn over-rating",
+      "threshold": 2,
+      "verdict": "Campus Eats stays null"
+    },
+    {
+      "name": "level_credit:req_01",
+      "raw_value": "turns=2, level=None",
+      "source": "conservative design choice to avoid single-turn over-rating",
+      "threshold": 2,
+      "verdict": "req_01 stays null"
+    },
+    {
+      "name": "level_credit:req_02",
+      "raw_value": "turns=2, level=None",
+      "source": "conservative design choice to avoid single-turn over-rating",
+      "threshold": 2,
+      "verdict": "req_02 stays null"
+    },
+    {
+      "name": "level_credit:understanding",
+      "raw_value": "turns=2, level=None",
+      "source": "conservative design choice to avoid single-turn over-rating",
+      "threshold": 2,
+      "verdict": "understanding stays null"
+    },
+    {
+      "name": "project_unique_specificity",
+      "raw_value": 0,
+      "source": "design choice, not calibrated (prevents generic engineering phrases from earning Author)",
+      "threshold": 1,
+      "verdict": "no project-unique token"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_01_opening_ladder",
+      "raw_value": 0.2857,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_02_altered_1",
+      "raw_value": 0.125,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_02_altered_2",
+      "raw_value": 0.1429,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_03_symptom_1",
+      "raw_value": 0.0769,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_03_symptom_2",
+      "raw_value": 0.0,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_04_rejected_1",
+      "raw_value": 0.0909,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_05_trace",
+      "raw_value": 0.2222,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_06_break",
+      "raw_value": 0.0,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_07_constraint",
+      "raw_value": 0.0588,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_08_ownership",
+      "raw_value": 0.1667,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_09_jobfit_tests",
+      "raw_value": 0.0769,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_00_10_overclaim",
+      "raw_value": 0.1739,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_02_altered_1",
+      "raw_value": 0.0,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_02_altered_2",
+      "raw_value": 0.0,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_03_symptom_1",
+      "raw_value": 0.0833,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_04_rejected_hp",
+      "raw_value": 0.0714,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_05_trace",
+      "raw_value": 0.0909,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_06_break",
+      "raw_value": 0.0588,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_07_constraint",
+      "raw_value": 0.0556,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_08_ownership",
+      "raw_value": 0.0833,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "readme_trivia_overlap:q_01_09_jobfit_tests",
+      "raw_value": 0.0714,
+      "source": "design choice enforcing AI-resistant non-README question grounding",
+      "threshold": 0.85,
+      "verdict": "passes non-README check"
+    },
+    {
+      "name": "relevance_weights:campus-eats",
+      "raw_value": "4 must / 2 nice",
+      "source": "design choice weighting mandatory requirements 3x over nice-to-have",
+      "threshold": "3 vs 1",
+      "verdict": "weighted relevance 14.00"
+    },
+    {
+      "name": "relevance_weights:splitkar",
+      "raw_value": "4 must / 2 nice",
+      "source": "design choice weighting mandatory requirements 3x over nice-to-have",
+      "threshold": "3 vs 1",
+      "verdict": "weighted relevance 10.95"
+    },
+    {
+      "name": "strong_answer_claims:turn_1",
+      "raw_value": "0 claims, 0.00 cov",
+      "source": "conservative design choice requiring multiple grounded facts for strong rating",
+      "threshold": "2 claims and 0.60 key coverage",
+      "verdict": "below strong threshold"
+    },
+    {
+      "name": "strong_answer_claims:turn_2",
+      "raw_value": "0 claims, 0.00 cov",
+      "source": "conservative design choice requiring multiple grounded facts for strong rating",
+      "threshold": "2 claims and 0.60 key coverage",
+      "verdict": "below strong threshold"
+    },
+    {
+      "name": "strong_answer_claims:turn_3",
+      "raw_value": "0 claims, 0.00 cov",
+      "source": "conservative design choice requiring multiple grounded facts for strong rating",
+      "threshold": "2 claims and 0.60 key coverage",
+      "verdict": "below strong threshold"
+    },
+    {
+      "name": "team_shape:campus-eats",
+      "raw_value": 4,
+      "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored",
+      "threshold": 2,
+      "verdict": "team repository"
+    },
+    {
+      "name": "team_shape:splitkar",
+      "raw_value": 1,
+      "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored",
+      "threshold": 2,
+      "verdict": "solo repository"
+    }
+  ],
+  "job_fit": [
+    {
+      "evidence": [
+        {
+          "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file.",
+          "type": "job_description"
+        },
+        {
+          "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+          "turn": 1,
+          "type": "answer"
+        },
+        {
+          "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+          "turn": 2,
+          "type": "answer"
+        },
+        {
+          "end_line": 70,
+          "path": "src/campuseats/menu/MenuRepository.java",
+          "repo": "campus-eats",
+          "start_line": 14,
+          "type": "code"
+        },
+        {
+          "end_line": 48,
+          "path": "src/splitkar/Ledger.java",
+          "repo": "splitkar",
+          "start_line": 19,
+          "type": "code"
+        }
+      ],
+      "level": null,
+      "requirement": "Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+    },
+    {
+      "evidence": [
+        {
+          "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not.",
+          "type": "job_description"
+        },
+        {
+          "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+          "turn": 1,
+          "type": "answer"
+        },
+        {
+          "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+          "turn": 2,
+          "type": "answer"
+        },
+        {
+          "end_line": 87,
+          "path": "test/campuseats/PaymentServiceTest.java",
+          "repo": "campus-eats",
+          "start_line": 77,
+          "type": "code"
+        },
+        {
+          "end_line": 18,
+          "path": "test/splitkar/LedgerTest.java",
+          "repo": "splitkar",
+          "start_line": 13,
+          "type": "code"
+        }
+      ],
+      "level": null,
+      "requirement": "Testing: you write automated tests for your own code and can say what they cover and what they do not."
+    },
+    {
+      "evidence": [
+        {
+          "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint.",
+          "type": "job_description"
+        },
+        {
+          "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+          "turn": 3,
+          "type": "answer"
+        },
+        {
+          "end_line": 14,
+          "path": "src/campuseats/order/Order.java",
+          "repo": "campus-eats",
+          "start_line": 11,
+          "type": "code"
+        },
+        {
+          "end_line": 48,
+          "path": "src/splitkar/Ledger.java",
+          "repo": "splitkar",
+          "start_line": 19,
+          "type": "code"
+        }
+      ],
+      "level": null,
+      "requirement": "Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+    },
+    {
+      "evidence": [
+        {
+          "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project.",
+          "type": "job_description"
+        },
+        {
+          "commit": "dfb551e944e91f212fc5974e3749ee677c20d57d",
+          "repo": "campus-eats",
+          "type": "commit"
+        },
+        {
+          "commit": "d871a13a3d845188663296c131256cd7330c81fc",
+          "repo": "splitkar",
+          "type": "commit"
+        }
+      ],
+      "level": null,
+      "requirement": "Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+    },
+    {
+      "evidence": [
+        {
+          "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself.",
+          "type": "job_description"
+        },
+        {
+          "end_line": 10,
+          "path": "README.md",
+          "repo": "campus-eats",
+          "start_line": 1,
+          "type": "code"
+        },
+        {
+          "end_line": 10,
+          "path": "README.md",
+          "repo": "splitkar",
+          "start_line": 1,
+          "type": "code"
+        }
+      ],
+      "level": null,
+      "requirement": "Experience with storing data: files, a database, or a storage format you designed yourself."
+    },
+    {
+      "evidence": [
+        {
+          "quote": "- Experience with an HTTP API, as its author or as its user.",
+          "type": "job_description"
+        },
+        {
+          "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+          "turn": 3,
+          "type": "answer"
+        },
+        {
+          "end_line": 10,
+          "path": "README.md",
+          "repo": "campus-eats",
+          "start_line": 1,
+          "type": "code"
+        },
+        {
+          "end_line": 48,
+          "path": "src/splitkar/Ledger.java",
+          "repo": "splitkar",
+          "start_line": 19,
+          "type": "code"
+        }
+      ],
+      "level": null,
+      "requirement": "Experience with an HTTP API, as its author or as its user."
+    }
+  ],
+  "must_have_flags": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+  ],
+  "ownership_strength": {
+    "concerns": 0,
+    "positive_signals": 0
+  },
+  "projects": [
+    {
+      "evidence": [
+        {
+          "end_line": 10,
+          "path": "README.md",
+          "repo": "campus-eats",
+          "start_line": 1,
+          "type": "code"
+        },
+        {
+          "commit": "dfb551e944e91f212fc5974e3749ee677c20d57d",
+          "repo": "campus-eats",
+          "type": "commit"
+        },
+        {
+          "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+          "turn": 1,
+          "type": "answer"
+        },
+        {
+          "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+          "turn": 2,
+          "type": "answer"
+        }
+      ],
+      "name": "Campus Eats",
+      "repo": "campus-eats",
+      "verdict": "Inconclusive"
+    },
+    {
+      "evidence": [
+        {
+          "end_line": 10,
+          "path": "README.md",
+          "repo": "splitkar",
+          "start_line": 1,
+          "type": "code"
+        },
+        {
+          "commit": "d871a13a3d845188663296c131256cd7330c81fc",
+          "repo": "splitkar",
+          "type": "commit"
+        },
+        {
+          "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+          "turn": 3,
+          "type": "answer"
+        }
+      ],
+      "name": "Splitkar",
+      "repo": "splitkar",
+      "verdict": "Inconclusive"
+    }
+  ],
+  "schema_version": "1.0",
+  "skills": {
+    "design_reasoning": {
+      "evidence": [],
+      "level": null
+    },
+    "ownership": {
+      "evidence": [
+        {
+          "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+          "turn": 3,
+          "type": "answer"
+        }
+      ],
+      "level": null
+    },
+    "understanding": {
+      "evidence": [
+        {
+          "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+          "turn": 1,
+          "type": "answer"
+        },
+        {
+          "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+          "turn": 2,
+          "type": "answer"
+        }
+      ],
+      "level": null
+    }
+  },
+  "summary": "Verdict: Inconclusive across 3 interview turn(s). Evidence is incomplete or mixed, so the conservative default Inconclusive applies. Scope overclaim finding (separate from authorship verdict): Scope claim 'Built the complete backend of a canteen ordering system in plain Java with no external libraries: menu, orders, wallet payments, notifications and a REST API.' on multi-author repo campus-eats (4 committers). Null skill levels: ownership: not covered well enough (1 scored turn(s)); understanding: asked and did not reach level 1; design_reasoning: not covered well enough (0 scored turn(s)). What would resolve this: Identify and explain your own module in campus-eats. | Additional grounded turns in ownership (currently 1 scored turn(s)). | Additional grounded turns in understanding (currently 2 scored turn(s)).",
+  "turns_scored": 3,
+  "uncertainty_notes": [
+    "Identify and explain your own module in campus-eats.",
+    "Additional grounded turns in ownership (currently 1 scored turn(s)).",
+    "Additional grounded turns in understanding (currently 2 scored turn(s)).",
+    "Additional grounded turns in design_reasoning (currently 0 scored turn(s)).",
+    "Direct code/test evidence or answer covering must-have: Programming: you have written a complete program or service on your own, in any ",
+    "Direct code/test evidence or answer covering must-have: Testing: you write automated tests for your own code and can say what they cover"
+  ],
+  "verdict": "Inconclusive",
+  "version": "1.0.0"
+}

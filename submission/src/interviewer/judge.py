@@ -1,0 +1,379 @@
+"""Phase 6: Answer judging pipeline (normalise, sanitise, extract claims, match, rate, cross-turn consistency)."""
+
+import hashlib
+import re
+from typing import Any, Dict, List, Optional, Tuple
+
+from .heuristics import HeuristicTracker
+from .matcher import SemanticMatcher, _canonical_tokens
+from .models import AnswerKey, CleanInputs, ExtractedClaim, Fact, Question, Turn
+from .sanitize import normalize_for_fairness, normalize_whitespace, safe_one_line, strip_injection_text
+
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|;\s+|\n+")
+_CAUSE_CUE = re.compile(r"\b(because|since|so that|causes?|prevents?|avoids?|due to|otherwise|instead)\b", re.IGNORECASE)
+_MECH_CUE = re.compile(r"\b(uses?|stores?|reads?|writes?|checks?|compares?|retries|caches?|locks?|hashes?|replays?|compacts?|validates?|returns?|rejects?|sorts?|splits?|keeps?|skips?)\b", re.IGNORECASE)
+
+
+def _find_exact_quote_span(cleaned_seg: str, raw_answer: str) -> str:
+    """Recover an exact substring from raw_answer matching cleaned_seg (or fallback to first words)."""
+    raw_norm = normalize_whitespace(raw_answer)
+    if not raw_norm:
+        return ""
+    # Try direct case-insensitive slice matching
+    words = [w for w in re.findall(r"\S+", cleaned_seg) if len(w) >= 2]
+    if words:
+        first_w = words[0]
+        idx = raw_answer.lower().find(first_w.lower())
+        if idx != -1:
+            tail = raw_answer[idx:]
+            # Take up to len(cleaned_seg) + 20 chars up to sentence boundary
+            m_end = re.search(r"[.!?\n]", tail[max(10, min(len(tail), len(cleaned_seg) // 2)) :])
+            if m_end:
+                end_pos = max(10, min(len(tail), len(cleaned_seg) // 2)) + m_end.start() + 1
+                span = tail[:end_pos].strip()
+            else:
+                span = tail[:140].strip()
+            if span and normalize_whitespace(span) in raw_norm:
+                return span
+    # Fallback: first 12 words of raw_answer
+    raw_words = [w for w in re.split(r"[ \t\r\n]+", raw_answer) if w]
+    return " ".join(raw_words[:12])
+
+
+def extract_atomic_claims(cleaned_answer: str, raw_answer: str, question: Question) -> List[ExtractedClaim]:
+    """Deterministically extract atomic claims {subject, relation, value, quote} with exact spans."""
+    if not cleaned_answer or not cleaned_answer.strip():
+        return []
+
+    segments = [s.strip() for s in _SENTENCE_SPLIT.split(cleaned_answer) if s.strip()]
+    # Extract deterministic atomic segments without sentence/word-count branching so terse and fluent styles segment identically
+    expanded_segments: List[str] = []
+    for seg in segments:
+        parts = [
+            p.strip()
+            for p in re.split(r"(?:,\s*(?:so|which|and|but|while)?\s*)", seg, flags=re.IGNORECASE)
+            if p.strip()
+        ]
+        expanded_segments.extend(parts or [seg])
+
+    claims: List[ExtractedClaim] = []
+    for seg in expanded_segments[:8]:
+        norm_seg = normalize_for_fairness(seg)
+        if not norm_seg or not re.search(r"[a-z0-9]{2,}", norm_seg):
+            continue
+        # Skip pure ignorance / non-content statements unless they also contain specific claims
+        if re.fullmatch(
+            r"(?:i )?(?:do not|did not|dont|not) (?:know|remember|recall|sure)(?: that| it| much| anything)?|not sure|no idea|skipped?(?: for listing)?|none|na",
+            norm_seg,
+        ):
+            continue
+        if _CAUSE_CUE.search(seg):
+            rel = "cause"
+        elif _MECH_CUE.search(seg):
+            rel = "mechanism"
+        elif re.search(r"\b\d+\b", seg):
+            rel = "metric"
+        else:
+            rel = "mentions"
+
+        quote = _find_exact_quote_span(seg, raw_answer)
+        if not quote:
+            continue
+        claims.append(
+            ExtractedClaim(
+                subject=question.project,
+                relation=rel,
+                value=norm_seg,
+                quote=quote,
+            )
+        )
+    return claims
+
+
+def judge_answer(
+    turn_number: int,
+    question: Question,
+    origin: str,
+    raw_answer: str,
+    clean: CleanInputs,
+    matcher: SemanticMatcher,
+    prior_turns: List[Turn],
+    heuristics: HeuristicTracker,
+    source_index: Any,
+) -> Tuple[Turn, Dict[str, Any]]:
+    """Run the full Phase 6 judging pipeline for record(candidate_answer)."""
+    # Keep raw_answer intact in source_index for exact answer-quote validation
+    source_index.add_answer(turn_number, raw_answer)
+
+    # 1. Sanitise: strip instruction-like injection text and log as untrusted trust fact
+    stripped_body, inj_quotes = strip_injection_text(raw_answer)
+    injection_detected = bool(inj_quotes)
+    for idx, iq in enumerate(inj_quotes, 1):
+        inj_fid = f"ans_inj_t{turn_number}_{idx}_{hashlib.sha1(iq.encode('utf-8', 'replace')).hexdigest()[:8]}"
+        clean.fact_store[inj_fid] = Fact(
+            id=inj_fid,
+            type="answer",
+            turn=turn_number,
+            exact_text=iq[:200],
+            source_hash=hashlib.sha1(iq.encode("utf-8", "replace")).hexdigest()[:12],
+            trust="untrusted_instruction",
+        )
+        clean.injection_fact_ids.append(inj_fid)
+
+    # 2. Normalise for fairness (style/tone/fillers/transliteration stripped)
+    cleaned_answer = normalize_for_fairness(stripped_body)
+
+    # Store trusted answer fact (first words quote) if raw answer has non-empty non-injection content
+    ans_fid: Optional[str] = None
+    safe_quote = _find_exact_quote_span(stripped_body, raw_answer) if stripped_body.strip() else ""
+    if safe_quote:
+        ans_fid = f"ans_t{turn_number}_{hashlib.sha1(safe_quote.encode('utf-8', 'replace')).hexdigest()[:8]}"
+        clean.fact_store[ans_fid] = Fact(
+            id=ans_fid,
+            type="answer",
+            turn=turn_number,
+            exact_text=safe_quote,
+            source_hash=hashlib.sha1(safe_quote.encode("utf-8", "replace")).hexdigest()[:12],
+            trust="trusted",
+        )
+
+    # 3. Extract atomic claims (rules first, optional local 3B GGUF schema pass merged & validated)
+    raw_claims = extract_atomic_claims(stripped_body, raw_answer, question)
+    if matcher.model is not None and matcher.model.use_llm:
+        llm_items = matcher.model.extract_claims_json(question.text, stripped_body)
+        if llm_items:
+            raw_norm = normalize_whitespace(raw_answer)
+            seen_vals = {c.value for c in raw_claims}
+            for item in llm_items[:4]:
+                q_span = item["quote"].strip()
+                if q_span and normalize_whitespace(q_span) in raw_norm:
+                    v_norm = normalize_for_fairness(item["value"])
+                    if v_norm and v_norm not in seen_vals:
+                        raw_claims.append(
+                            ExtractedClaim(
+                                subject=question.project,
+                                relation=item["relation"][:32],
+                                value=v_norm,
+                                quote=q_span,
+                            )
+                        )
+                        seen_vals.add(v_norm)
+    matched_claims = [
+        matcher.match_claim(cl, question.answer_key, question.repo, question.family, heuristics, question_text=question.text)
+        for cl in raw_claims
+    ]
+
+    # Prompt-echo check: copying the asked question without introducing new project-unique terms cannot support claims
+    is_ladder = question.parent_question_id is not None
+    echo_ignore = {"the", "and", "for", "with", "that", "this", "what", "how", "does", "why", "where", "your", "from", "into"}
+    prompt_words = {w for w in re.findall(r"[a-z0-9_./:-]{2,}", question.text.lower()) if w not in echo_ignore}
+    ans_words = {w for w in re.findall(r"[a-z0-9_./:-]{2,}", cleaned_answer.lower()) if w not in echo_ignore}
+    is_prompt_echo = False
+    if ans_words and (ans_words <= prompt_words or (len(ans_words & prompt_words) / max(1, len(ans_words)) >= 0.80 and len(ans_words - prompt_words) <= 1)):
+        is_prompt_echo = True
+
+    # Per-interview deduplication: prevent repeating the same answer or (claim, fact_id) from accumulating credits
+    prior_ans_word_sets = [
+        {w for w in re.findall(r"[a-z0-9_./:-]{2,}", pt.cleaned_answer.lower()) if w not in echo_ignore}
+        for pt in prior_turns
+        if pt.cleaned_answer
+    ]
+    is_duplicate_answer = False
+    if turn_number > 1 and ans_words:
+        for prev_ws in prior_ans_word_sets:
+            if prev_ws and len(ans_words & prev_ws) / max(1, len(ans_words | prev_ws)) >= 0.88:
+                is_duplicate_answer = True
+                break
+
+    prior_claim_pairs = {
+        (c.value, c.matched_fact_id)
+        for pt in prior_turns
+        for c in pt.claims
+        if c.status == "supported" and c.matched_fact_id and not c.is_duplicate
+    }
+    prior_family_fids = {
+        (pt.question.family, c.matched_fact_id)
+        for pt in prior_turns
+        for c in pt.claims
+        if c.status == "supported" and c.matched_fact_id and not c.is_duplicate
+    }
+
+    supported: List[ExtractedClaim] = []
+    for c in matched_claims:
+        if c.status != "supported":
+            continue
+        if is_prompt_echo or not c.has_unique_token:
+            c.status = "generic"
+            c.match_stage = "generic"
+            c.matched_fact_id = None
+            continue
+        is_dup_claim = (
+            is_duplicate_answer
+            or (c.value, c.matched_fact_id) in prior_claim_pairs
+            or (not is_ladder and (question.family, c.matched_fact_id) in prior_family_fids)
+        )
+        if is_dup_claim:
+            c.is_duplicate = True
+            continue
+        supported.append(c)
+
+    contradicted = [c for c in matched_claims if c.status == "contradicted"]
+    generic = [c for c in matched_claims if c.status == "generic"]
+
+    # 4. Key-item coverage calculation (filter generic/common words from expected_tokens denominator)
+    from .matcher import _COMMON_NON_CODE, _STOPWORDS as _M_STOPWORDS
+    key_items = set(question.answer_key.expected_fact_ids)
+    covered_keys = {c.matched_fact_id for c in supported if c.matched_fact_id}
+    combined_canon = _canonical_tokens(cleaned_answer)
+    meaningful_exp = [t for t in question.answer_key.expected_tokens if t.lower() not in _COMMON_NON_CODE and t.lower() not in _M_STOPWORDS]
+    exp_tok_canon = _canonical_tokens(" ".join(meaningful_exp)) if meaningful_exp else _canonical_tokens(" ".join(question.answer_key.expected_tokens))
+    tok_cov = len(combined_canon & exp_tok_canon) / max(1, min(len(exp_tok_canon), 5)) if exp_tok_canon else 0.0
+    key_cov = max(
+        (len(covered_keys) / max(1, len(key_items))) if key_items else 0.0,
+        tok_cov if supported else 0.0,
+    )
+
+    # Special fairness check for altered_code & history questions:
+    # A genuine author who gets the spot/behavior or forgets an exact constant is partial/unclear, not wrong.
+    if not is_prompt_echo and not is_duplicate_answer and question.family == "altered_code" and question.answer_key.mutation_info:
+        mut = question.answer_key.mutation_info
+        orig_t = str(mut["original_token"]).lower()
+        mut_t = str(mut["mutated_token"]).lower()
+        has_token_hit = orig_t in cleaned_answer or mut_t in cleaned_answer or any(a.lower() in cleaned_answer for a in mut["aliases"])
+        if has_token_hit and not supported and answer_key_fid(question.answer_key, clean):
+            fid0 = answer_key_fid(question.answer_key, clean)
+            if fid0 and safe_quote:
+                c_mut = ExtractedClaim(
+                    subject=question.project,
+                    relation="mechanism",
+                    value=cleaned_answer[:120],
+                    quote=safe_quote,
+                    status="supported",
+                    matched_fact_id=fid0,
+                    match_stage="lexical",
+                    match_score=0.8,
+                    has_unique_token=True,
+                    unique_tokens=[mut.get("path", mut.get("symbol", orig_t)).lower()],
+                )
+                matched_claims.append(c_mut)
+                supported.append(c_mut)
+                key_cov = max(key_cov, 0.7)
+
+    # 5. Rating with fixed table (thresholds recorded in heuristics)
+    heuristics.record(
+        "strong_answer_claims",
+        f"{len(supported)} claims, {key_cov:.2f} cov",
+        "meets strong threshold" if (len(supported) >= 2 and key_cov >= 0.60) else "below strong threshold",
+        suffix=f"turn_{turn_number}",
+    )
+
+    prompt_canon = {ct for ct in _canonical_tokens(question.text) if len(ct) >= 4} | prompt_words
+    all_supported_unique = {ut for c in supported for ut in c.unique_tokens}
+    new_non_prompt_unique = {ut for ut in all_supported_unique if ut not in prompt_canon}
+    distinct_supported_fids = len({c.matched_fact_id for c in supported if c.matched_fact_id})
+
+    if not cleaned_answer or not matched_claims:
+        rating = "no_content"
+    elif contradicted:
+        # Concrete contradiction (e.g. nonexistent file or denying repo tests) makes turn wrong
+        rating = "wrong"
+    elif question.answer_key.ungrounded:
+        # Ungrounded ad-hoc questions can NEVER be rated above partial
+        rating = "partial" if supported else ("vague" if generic else "partial")
+    elif not supported:
+        rating = "vague"
+    elif (
+        (len(new_non_prompt_unique) >= 4 and key_cov >= 0.45)
+        or (distinct_supported_fids >= 2 and key_cov >= 0.55 and len(new_non_prompt_unique) >= 3)
+    ):
+        rating = "strong"
+    else:
+        rating = "partial"
+
+    # 6. Cross-turn consistency & ladder collapse check
+    contradictions_found: List[str] = []
+    for prev in prior_turns:
+        if prev.question.project != question.project:
+            continue
+        # Detect direct polarity flip on the same component/concept
+        for cur_c in matched_claims:
+            for prev_c in prev.claims:
+                if _direct_claim_conflict(prev_c.value, cur_c.value):
+                    contradictions_found.append(
+                        f"Turn {turn_number} conflicts with turn {prev.number}: '{cur_c.value[:60]}' vs '{prev_c.value[:60]}'."
+                    )
+
+    ladder_collapsed = False
+    if is_ladder:
+        parent = next((t for t in prior_turns if t.question.id == question.parent_question_id), None)
+        if parent is not None and parent.rating == "strong" and rating in ("vague", "wrong", "no_content"):
+            ladder_collapsed = True
+
+    unique_toks_in_turn = {ut for c in supported for ut in c.unique_tokens}
+    turn = Turn(
+        number=turn_number,
+        question=question,
+        asked_text=question.text,
+        origin=origin,
+        raw_answer=raw_answer,
+        cleaned_answer=cleaned_answer,
+        answer_fact_id=ans_fid,
+        claims=matched_claims,
+        rating=rating,
+        contradictions_found=contradictions_found,
+        injection_detected=injection_detected,
+        is_ladder_followup=is_ladder,
+        ladder_collapsed=ladder_collapsed,
+        unique_evidence_tokens=len(unique_toks_in_turn),
+    )
+
+    # 7. Compose traceable one-sentence assessment, follow_up, and evidence
+    ev_list: List[Dict[str, Any]] = []
+    if safe_quote:
+        ev_list.append({"type": "answer", "turn": turn_number, "quote": safe_quote})
+    for c in supported[:2] + contradicted[:2]:
+        fid = c.matched_fact_id or c.contradicting_fact_id
+        if fid and fid in clean.fact_store:
+            fev = clean.fact_store[fid].to_evidence()
+            if fev and fev not in ev_list:
+                ev_list.append(fev)
+
+    if rating == "no_content":
+        assessment = f"Turn {turn_number} contains no verifiable technical content against {question.project}."
+    elif rating == "wrong":
+        assessment = f"Turn {turn_number} asserts a detail contradicted by {question.project} repository evidence."
+    elif rating == "strong":
+        assessment = f"Turn {turn_number} gives {len(supported)} specific claim(s) verified against {question.project} ({question.area})."
+    elif rating == "partial":
+        assessment = f"Turn {turn_number} partially matches {question.project} facts, leaving deeper specifics unverified."
+    else:
+        assessment = f"Turn {turn_number} stays generic or unclear without concrete {question.project} specifics."
+
+    follow_up: Optional[str] = None
+    if rating in ("vague", "partial", "no_content") and question.ladder is not None:
+        follow_up = question.ladder.text
+    elif rating == "wrong" and question.ladder is not None:
+        follow_up = question.ladder.text
+
+    feedback: Dict[str, Any] = {
+        "assessment": safe_one_line(assessment, 240),
+        "follow_up": safe_one_line(follow_up, 260) if follow_up else None,
+    }
+    if ev_list:
+        feedback["evidence"] = ev_list
+    return turn, feedback
+
+
+def answer_key_fid(ak: AnswerKey, clean: CleanInputs) -> Optional[str]:
+    return next((fid for fid in ak.expected_fact_ids if fid in clean.fact_store), None)
+
+
+def _direct_claim_conflict(a: str, b: str) -> bool:
+    """Detect explicit cross-turn polarity conflict on the same named component."""
+    neg_re = re.compile(r"\b(no|not|never|without|none)\b")
+    ta = _canonical_tokens(a) - {"no", "not", "never", "without", "none"}
+    tb = _canonical_tokens(b) - {"no", "not", "never", "without", "none"}
+    shared_tech = ta & tb & {"cache", "sqlite", "redis", "jwt", "postgresql", "lock", "fsync", "wal", "test", "tombstone"}
+    if not shared_tech:
+        return False
+    return bool(neg_re.search(a)) != bool(neg_re.search(b))

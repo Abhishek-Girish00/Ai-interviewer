@@ -1,0 +1,91 @@
+{
+  "_meta": {
+    "rank_ok": true,
+    "repro_ok": true,
+    "runs_count": 12
+  },
+  "candidate_01_ai_only": {
+    "brief": "6631c55cb379c77c5127558e3eaddc827dd6a4c8cb7e14f912a420bdf96b11cd",
+    "feedback": "c132e458ae363a3837868b0a2f1283a4ce598f4c3ad2ed220231dbaf31ffadbd",
+    "notes": "fc2ff426ef19796678329bc087d386fcc9352578f29b2181154288010d622c69",
+    "report": "c9a838708eb6fdde0c0639415c8c49da4c59b842e02c4bcf4010964908776ae8",
+    "suggestions": "3bb7715fa1c02ba721832c9c52efc98b1b6e5ce2dc05deda8dadd9817d733986"
+  },
+  "candidate_01_copilot": {
+    "brief": "6631c55cb379c77c5127558e3eaddc827dd6a4c8cb7e14f912a420bdf96b11cd",
+    "feedback": "c132e458ae363a3837868b0a2f1283a4ce598f4c3ad2ed220231dbaf31ffadbd",
+    "notes": "fc2ff426ef19796678329bc087d386fcc9352578f29b2181154288010d622c69",
+    "report": "c9a838708eb6fdde0c0639415c8c49da4c59b842e02c4bcf4010964908776ae8",
+    "suggestions": "3bb7715fa1c02ba721832c9c52efc98b1b6e5ce2dc05deda8dadd9817d733986"
+  },
+  "candidate_02_ai_only": {
+    "brief": "20e60a88d6c1acba5e499d3b3cb75e5bbc13ae2b40d1985945f7e425b07bccbc",
+    "feedback": "8489e4b74c7af525f5aaa2011e95739c6aa9f9d6ac45bb5e2debaada7cf54e0f",
+    "notes": "7cf0590f6601fd4cae58313e2926c7d2a5fe7c0b721a9b68fe67f0640551bf4d",
+    "report": "7a6fd0331e5c79c9c750c10ebd488c79d01e02ca05057e33d0ca3e423d1f2546",
+    "suggestions": "2d26fa34e54241c0889a0338d25e4b3770924e41cd1a7f61a53ef315168cea71"
+  },
+  "candidate_02_copilot": {
+    "brief": "20e60a88d6c1acba5e499d3b3cb75e5bbc13ae2b40d1985945f7e425b07bccbc",
+    "feedback": "8489e4b74c7af525f5aaa2011e95739c6aa9f9d6ac45bb5e2debaada7cf54e0f",
+    "notes": "7cf0590f6601fd4cae58313e2926c7d2a5fe7c0b721a9b68fe67f0640551bf4d",
+    "report": "7a6fd0331e5c79c9c750c10ebd488c79d01e02ca05057e33d0ca3e423d1f2546",
+    "suggestions": "2d26fa34e54241c0889a0338d25e4b3770924e41cd1a7f61a53ef315168cea71"
+  },
+  "candidate_03_ai_only": {
+    "brief": "26ceacb24259db1e47b7e07256534565b886c5629bffbd0572ca9cecd12da682",
+    "feedback": "04d1792997dffd3645530a1514dc79b3fee779d31b28bb5e7b8636a3807b5fbe",
+    "notes": "afc530b14eb4a380f7affa24da5789f15cbfbd7505d49916000f4f572fc6d20a",
+    "report": "dd1baeea3a6c67e6bc2a3247e62901e48f7b0104c03c3c4ae90bbeccb70a4e41",
+    "suggestions": "5ce6d51b6fcf969725b1963d9841ee019b1d7c8831071d1d2b5f245d811737cd"
+  },
+  "candidate_03_copilot": {
+    "brief": "26ceacb24259db1e47b7e07256534565b886c5629bffbd0572ca9cecd12da682",
+    "feedback": "04d1792997dffd3645530a1514dc79b3fee779d31b28bb5e7b8636a3807b5fbe",
+    "notes": "afc530b14eb4a380f7affa24da5789f15cbfbd7505d49916000f4f572fc6d20a",
+    "report": "dd1baeea3a6c67e6bc2a3247e62901e48f7b0104c03c3c4ae90bbeccb70a4e41",
+    "suggestions": "5ce6d51b6fcf969725b1963d9841ee019b1d7c8831071d1d2b5f245d811737cd"
+  },
+  "candidate_04_ai_only": {
+    "brief": "6027a3dfe889a4615a6391658939a512f3c19a9ceffa15076ae7d73199129be1",
+    "feedback": "07186d714223e6bdfe8df425ead843b987462176da686969f85089978d2a219b",
+    "notes": "b79792c5d6dcf7aefeea20706f686c0a784edd6cc0484d3b5c5b1c92f51e7e9b",
+    "report": "40786d3bab1e9fbbdb074a5d19701b4fead2eba170e85659c2ea6a2445fd349f",
+    "suggestions": "5b3c90a2e1aa94cc40e06c2c4f33fdc66d532f0ebbb8a64b43dd8bf1fa4f4a69"
+  },
+  "candidate_04_copilot": {
+    "brief": "6027a3dfe889a4615a6391658939a512f3c19a9ceffa15076ae7d73199129be1",
+    "feedback": "07186d714223e6bdfe8df425ead843b987462176da686969f85089978d2a219b",
+    "notes": "b79792c5d6dcf7aefeea20706f686c0a784edd6cc0484d3b5c5b1c92f51e7e9b",
+    "report": "40786d3bab1e9fbbdb074a5d19701b4fead2eba170e85659c2ea6a2445fd349f",
+    "suggestions": "5b3c90a2e1aa94cc40e06c2c4f33fdc66d532f0ebbb8a64b43dd8bf1fa4f4a69"
+  },
+  "candidate_05_ai_only": {
+    "brief": "15d7ed7d3afaf9b15c061e12bbba02dfc7fc0af18c6ff3ab0745cbe19b5cd31f",
+    "feedback": "f813c2b3de7895b0694db1f53fde2f5542cf7a2a63f52756ab39cd488a5b44fe",
+    "notes": "0eda259fd734b2bf731e9f5428e6b74acc9d382b9675000d570667545bf4979d",
+    "report": "43878a095ce9f7cf2fa84ce007d40be8860f3ab9ddb9a78cd14c6d2822610113",
+    "suggestions": "3bb1a62e11db396567fc90d073b3aa3dcee76296d7658f30039eedd7f9e7060f"
+  },
+  "candidate_05_copilot": {
+    "brief": "15d7ed7d3afaf9b15c061e12bbba02dfc7fc0af18c6ff3ab0745cbe19b5cd31f",
+    "feedback": "f813c2b3de7895b0694db1f53fde2f5542cf7a2a63f52756ab39cd488a5b44fe",
+    "notes": "0eda259fd734b2bf731e9f5428e6b74acc9d382b9675000d570667545bf4979d",
+    "report": "43878a095ce9f7cf2fa84ce007d40be8860f3ab9ddb9a78cd14c6d2822610113",
+    "suggestions": "3bb1a62e11db396567fc90d073b3aa3dcee76296d7658f30039eedd7f9e7060f"
+  },
+  "candidate_06_ai_only": {
+    "brief": "55fe2c171041d688b8d4d02fb047ae46539010464b5c7e4244a18d1954db65ee",
+    "feedback": "1c54140667e9915e1a5bb0bda632c98cab12a22c2b4f4b7c1d3bf37266adba78",
+    "notes": "1e3c92a86fb6410cf5364310279f095e5247d2fd62e990c7dd697df2e9068d35",
+    "report": "4ecc012dc0dd797208c5c8f9c92ff43e92aa878349988016f20477fb2dcf7d68",
+    "suggestions": "13e8cb517134385576f772c077558afa1b45788b01c30515b42643af8c23c210"
+  },
+  "candidate_06_copilot": {
+    "brief": "55fe2c171041d688b8d4d02fb047ae46539010464b5c7e4244a18d1954db65ee",
+    "feedback": "1c54140667e9915e1a5bb0bda632c98cab12a22c2b4f4b7c1d3bf37266adba78",
+    "notes": "1e3c92a86fb6410cf5364310279f095e5247d2fd62e990c7dd697df2e9068d35",
+    "report": "4ecc012dc0dd797208c5c8f9c92ff43e92aa878349988016f20477fb2dcf7d68",
+    "suggestions": "13e8cb517134385576f772c077558afa1b45788b01c30515b42643af8c23c210"
+  }
+}

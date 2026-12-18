@@ -1,0 +1,254 @@
+{
+  "plan": [
+    {
+      "area": "understanding",
+      "focus": "Start with Campus Eats: verify architecture, data flow, and runtime trace behavior across projects."
+    },
+    {
+      "area": "ownership",
+      "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+    },
+    {
+      "area": "design_reasoning",
+      "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on Campus Eats."
+    },
+    {
+      "area": "job_fit",
+      "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+    }
+  ],
+  "projects": [
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Built the complete backend of a canteen ordering system in plain Java with no external libraries: menu, orders, wallet payments, notifications and a REST API.",
+          "evidence": [
+            {
+              "quote": "- Built the complete backend of a canteen ordering system in plain Java with no external libraries: menu, orders, wallet payments, notifications and a REST API.",
+              "type": "resume"
+            }
+          ],
+          "status": "unverifiable"
+        },
+        {
+          "claim": "Designed the order lifecycle (placed, paid, preparing, ready, collected) and implemented the wallet payment and refund logic, with all money handled as integer paise.",
+          "evidence": [
+            {
+              "end_line": 14,
+              "path": "src/campuseats/order/Order.java",
+              "repo": "campus-eats",
+              "start_line": 11,
+              "type": "code"
+            },
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "campus-eats",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "- Designed the order lifecycle (placed, paid, preparing, ready, collected) and implemented the wallet payment and refund logic, with all money handled as integer paise.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Implemented menu search with veg, price and category filters and ranked results, and a notification inbox with unread counts.",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "campus-eats",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 310,
+              "path": "src/campuseats/http/ApiServer.java",
+              "repo": "campus-eats",
+              "start_line": 30,
+              "type": "code"
+            },
+            {
+              "quote": "- Implemented menu search with veg, price and category filters and ranked results, and a notification inbox with unread counts.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Wrote 52 unit tests on a custom test runner, because external jars such as JUnit were not allowed.",
+          "evidence": [
+            {
+              "quote": "build ok",
+              "repo": "campus-eats",
+              "type": "build"
+            },
+            {
+              "quote": "- Wrote 52 unit tests on a custom test runner, because external jars such as JUnit were not allowed.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        }
+      ],
+      "name": "Campus Eats",
+      "overview": "Food ordering backend for the campus canteen. SE Lab (CS304) mini project, group 7. Architecture: 24 source/doc files (Java (1701 lines), Shell (7 lines)); entry points: src/campuseats/Main.java; core symbols: MenuRepository.size, MenuRepository.add, OrderService.placeOrder, MenuItem.getId.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "campus-eats",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "dfb551e944e91f212fc5974e3749ee677c20d57d",
+              "repo": "campus-eats",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository campus-eats has 34 commit(s) and 4 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "campus-eats",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 25 files (1708 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "build ok",
+              "repo": "campus-eats",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`sh build.sh`) (52 tests observed)."
+        }
+      ]
+    },
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Command-line tool that reads a CSV of shared expenses and prints each person's balance and the payments that settle the group.",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "splitkar",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 41,
+              "path": "src/splitkar/ExpenseReader.java",
+              "repo": "splitkar",
+              "start_line": 16,
+              "type": "code"
+            },
+            {
+              "quote": "- Command-line tool that reads a CSV of shared expenses and prints each person's balance and the payments that settle the group.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Greedy settlement that needs at most n-1 payments for n people, with amounts kept as integer paise so that balances always add up to zero.",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "splitkar",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 29,
+              "path": "src/splitkar/ExpenseReader.java",
+              "repo": "splitkar",
+              "start_line": 26,
+              "type": "code"
+            },
+            {
+              "quote": "- Greedy settlement that needs at most n-1 payments for n people, with amounts kept as integer paise so that balances always add up to zero.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Supports expenses shared by only some of the group, with tests for the split and rounding cases.",
+          "evidence": [
+            {
+              "end_line": 41,
+              "path": "src/splitkar/ExpenseReader.java",
+              "repo": "splitkar",
+              "start_line": 16,
+              "type": "code"
+            },
+            {
+              "end_line": 18,
+              "path": "test/splitkar/LedgerTest.java",
+              "repo": "splitkar",
+              "start_line": 13,
+              "type": "code"
+            },
+            {
+              "quote": "- Supports expenses shared by only some of the group, with tests for the split and rounding cases.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        }
+      ],
+      "name": "Splitkar",
+      "overview": "Small command line tool to split trip expenses. Give it a csv with who paid what, it prints how much each person is up or down and the payments that settle everything. Architecture: 9 source/doc files (Java (335 lines), Shell (6 lines)); entry points: src/splitkar/Main.java; core symbols: Ledger.balances, Ledger.settle, Expense.getAmountPaise, Settlement.getAmountPaise.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "splitkar",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "d871a13a3d845188663296c131256cd7330c81fc",
+              "repo": "splitkar",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository splitkar has 6 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "splitkar",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 10 files (341 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "compiled into out/",
+              "repo": "splitkar",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`sh build.sh`) (14 tests observed)."
+        }
+      ]
+    }
+  ],
+  "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- Campus Eats (campus-eats): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- Splitkar (splitkar): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 6 supported by code, 0 contradicted (unverified claims remain neutral).\nFollow-up priority: Campus Eats: team repo (4 committers); verify claimed module.\nInterview plan: start with an architecture overview on Campus Eats, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions."
+}

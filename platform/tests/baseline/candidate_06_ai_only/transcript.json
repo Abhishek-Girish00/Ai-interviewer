@@ -1,0 +1,1729 @@
+{
+  "candidate": "candidate_06",
+  "mode": "class",
+  "interview_mode": "ai_only",
+  "lenient": false,
+  "failure": null,
+  "calls": [
+    {
+      "method": "start",
+      "params": {
+        "resume": {
+          "pdf_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_06_ai_only/data/resume.pdf",
+          "text_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_06_ai_only/data/resume.txt"
+        },
+        "repos": [
+          {
+            "name": "emberkv",
+            "url": "https://gitforge.example/anjali-nambiar/emberkv",
+            "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_06_ai_only/data/repos/emberkv"
+          },
+          {
+            "name": "pagesim",
+            "url": "https://gitforge.example/anjali-nambiar/pagesim",
+            "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_06_ai_only/data/repos/pagesim"
+          }
+        ],
+        "job_description": {
+          "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_06_ai_only/data/job_description.md"
+        },
+        "build_results": [
+          {
+            "repo": "emberkv",
+            "status": "failure",
+            "environment": "Docker image gcc:14.2.0",
+            "build_command": "make",
+            "build_exit_code": 2,
+            "build_log_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_06_ai_only/data/build_results/emberkv/build.log",
+            "run_command": null,
+            "run_exit_code": null,
+            "run_output_path": null
+          },
+          {
+            "repo": "pagesim",
+            "status": "success",
+            "environment": "Docker image gcc:14.2.0",
+            "build_command": "make",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_06_ai_only/data/build_results/pagesim/build.log",
+            "run_command": "./pagesim --frames 3 traces/classic.txt",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_06_ai_only/data/build_results/pagesim/run_output.txt"
+          }
+        ],
+        "mode": "ai_only"
+      },
+      "result": {
+        "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- emberkv (emberkv): failed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- pagesim (pagesim): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 4 supported by code, 0 contradicted (unverified claims remain neutral).\nFollow-up priority: emberkv: build failed (src/table.cpp:5:10: fatal error: core.hpp: No such file or directory).\nInterview plan: start with an architecture overview on emberkv, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions.",
+        "projects": [
+          {
+            "name": "emberkv",
+            "repo": "emberkv",
+            "overview": "A small persistent key value store in C++17. One process, one log file, everything else in memory. I wrote it to understand how a store keeps data safe across restarts, not to compete with anything real. Architecture: 17 source/doc files (C++ (1066 lines), Shell (26 lines)); entry points: src/main.cpp; core symbols: replay, append, main, find_slot.",
+            "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+            "build_status": "failure",
+            "claims": [
+              {
+                "claim": "Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a write-ahead log with CRC-32 checksums, crash recovery and log compaction.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "emberkv",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "code",
+                    "repo": "emberkv",
+                    "path": "src/store.hpp",
+                    "start_line": 7,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a write-ahead log with CRC-32 checksums, crash recovery and log compaction."
+                  }
+                ]
+              },
+              {
+                "claim": "Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys."
+                  }
+                ]
+              },
+              {
+                "claim": "100% unit test coverage of the hash table, the write-ahead log, recovery and compaction.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction."
+                  }
+                ]
+              },
+              {
+                "claim": "Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the table.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "emberkv",
+                    "path": "bench/bench.cpp",
+                    "start_line": 5,
+                    "end_line": 8
+                  },
+                  {
+                    "type": "code",
+                    "repo": "emberkv",
+                    "path": "src/wal.cpp",
+                    "start_line": 44,
+                    "end_line": 69
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the table."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "Repository emberkv has 22 commit(s) and 1 distinct committer(s) on main.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "emberkv",
+                    "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575"
+                  }
+                ]
+              },
+              {
+                "text": "Codebase spans 18 files (1092 code lines); primary symbols indexed.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "emberkv",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  }
+                ]
+              },
+              {
+                "text": "Build failed (`make`, exit 2): src/table.cpp:5:10: fatal error: core.hpp: No such file or directory.",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "emberkv",
+                    "quote": "src/table.cpp:5:10: fatal error: core.hpp: No such file or directory"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "pagesim",
+            "repo": "pagesim",
+            "overview": "Page replacement simulator. It started as an OS course assignment (FIFO only) and I added the other algorithms to compare them on the same trace. Architecture: 16 source/doc files (C++ (315 lines), Shell (37 lines)); entry points: src/main.cpp; core symbols: main, read_trace, Opt.next_use, Opt.",
+            "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault counts.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "pagesim",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "code",
+                    "repo": "pagesim",
+                    "path": "src/opt.cpp",
+                    "start_line": 4,
+                    "end_line": 7
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault counts."
+                  }
+                ]
+              },
+              {
+                "claim": "Implemented LRU with a linked list and a hash map so that each access is O(1).",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "pagesim",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "code",
+                    "repo": "pagesim",
+                    "path": "src/lru.cpp",
+                    "start_line": 18,
+                    "end_line": 32
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Implemented LRU with a linked list and a hash map so that each access is O(1)."
+                  }
+                ]
+              },
+              {
+                "claim": "Wrote a regression script that checks the output against saved results, including the textbook reference string.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Wrote a regression script that checks the output against saved results, including the textbook reference string."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "Repository pagesim has 8 commit(s) and 1 distinct committer(s) on main.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "pagesim",
+                    "commit": "3a3b3f8d52218cda3536fd403f663bb536008639"
+                  }
+                ]
+              },
+              {
+                "text": "Codebase spans 17 files (352 code lines); primary symbols indexed.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "pagesim",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  }
+                ]
+              },
+              {
+                "text": "Build succeeded (`make`).",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "pagesim",
+                    "quote": "g++ -std=c++17 -Wall -Wextra -o pagesim src/main.cpp src/trace.cpp src/fifo.cpp src/lru.cpp src/clock.cpp src/opt.cpp"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "plan": [
+          {
+            "area": "understanding",
+            "focus": "Start with emberkv: verify architecture, data flow, and runtime trace behavior across projects."
+          },
+          {
+            "area": "ownership",
+            "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+          },
+          {
+            "area": "design_reasoning",
+            "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on emberkv."
+          },
+          {
+            "area": "job_fit",
+            "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.532044
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In a few sentences, what does emberkv do and how are its modules structured in emberkv?",
+        "reason": "Opening baseline on emberkv (emberkv) for level-1 understanding.",
+        "area": "understanding",
+        "project": "emberkv",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "emberkv",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "emberkv",
+            "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575"
+          }
+        ],
+        "answer_key_hint": "A small persistent key value store in C++17. One process, one log file, everything else in memory. I wrote it to understand how a store keeps data safe across r"
+      },
+      "error": null,
+      "seconds": 0.000146
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In a few sentences, what does emberkv do and how are its modules structured in emberkv?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 2.2e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 1. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 1 stays generic or unclear without concrete emberkv specifics.",
+        "follow_up": "Walking one step deeper in emberkv, how does replay in src/wal.cpp trace execution from input to output?",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.001773
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (emberkv), awaiting interview confirmation: Built a single-node key-value store from scratch: an open-addressing hash table with tombs",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/store.hpp",
+                "start_line": 7,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a write-ahead log with CRC-32 checksums, crash recovery and log compaction."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (emberkv): Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys.",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (emberkv): 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction.",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (emberkv), awaiting interview confirmation: Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombston",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "bench/bench.cpp",
+                "start_line": 5,
+                "end_line": 8
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/wal.cpp",
+                "start_line": 44,
+                "end_line": 69
+              },
+              {
+                "type": "resume",
+                "quote": "- Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the table."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for emberkv: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (pagesim), awaiting interview confirmation: Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/opt.cpp",
+                "start_line": 4,
+                "end_line": 7
+              },
+              {
+                "type": "resume",
+                "quote": "- Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault counts."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (pagesim), awaiting interview confirmation: Implemented LRU with a linked list and a hash map so that each access is O(1).",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/lru.cpp",
+                "start_line": 18,
+                "end_line": 32
+              },
+              {
+                "type": "resume",
+                "quote": "- Implemented LRU with a linked list and a hash map so that each access is O(1)."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (pagesim): Wrote a regression script that checks the output against saved results, including the textbook refer",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- Wrote a regression script that checks the output against saved results, including the textbook reference string."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for pagesim: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (emberkv, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.9e-05
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "Walking one step deeper in emberkv, how does replay in src/wal.cpp trace execution from input to output?",
+        "reason": "Follows up on emberkv opening to test level-2 mechanism knowledge.",
+        "area": "understanding",
+        "project": "emberkv",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "emberkv",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "emberkv",
+            "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575"
+          },
+          {
+            "type": "code",
+            "repo": "emberkv",
+            "path": "src/wal.cpp",
+            "start_line": 71,
+            "end_line": 106
+          }
+        ],
+        "answer_key_hint": "A small persistent key value store in C++17. One process, one log file, everything else in memory. I wrote it to understand how a store keeps data safe across r"
+      },
+      "error": null,
+      "seconds": 0.00018
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "Walking one step deeper in emberkv, how does replay in src/wal.cpp trace execution from input to output?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 1.6e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 2. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 2 stays generic or unclear without concrete emberkv specifics.",
+        "follow_up": null,
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.001266
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (emberkv), awaiting interview confirmation: Built a single-node key-value store from scratch: an open-addressing hash table with tombs",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/store.hpp",
+                "start_line": 7,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a write-ahead log with CRC-32 checksums, crash recovery and log compaction."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (emberkv): Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys.",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (emberkv): 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction.",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (emberkv), awaiting interview confirmation: Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombston",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "bench/bench.cpp",
+                "start_line": 5,
+                "end_line": 8
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/wal.cpp",
+                "start_line": 44,
+                "end_line": 69
+              },
+              {
+                "type": "resume",
+                "quote": "- Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the table."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for emberkv: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (pagesim), awaiting interview confirmation: Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/opt.cpp",
+                "start_line": 4,
+                "end_line": 7
+              },
+              {
+                "type": "resume",
+                "quote": "- Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault counts."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (pagesim), awaiting interview confirmation: Implemented LRU with a linked list and a hash map so that each access is O(1).",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/lru.cpp",
+                "start_line": 18,
+                "end_line": 32
+              },
+              {
+                "type": "resume",
+                "quote": "- Implemented LRU with a linked list and a hash map so that each access is O(1)."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (pagesim): Wrote a regression script that checks the output against saved results, including the textbook refer",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- Wrote a regression script that checks the output against saved results, including the textbook reference string."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for pagesim: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (emberkv, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 2 (emberkv, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.9e-05
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In pagesim, where does read_trace in src/trace.cpp hand off to other modules, and what was the hardest edge case inside it?",
+        "reason": "Probes module handoff and implementation difficulty in src/trace.cpp.",
+        "area": "ownership",
+        "project": "pagesim",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "pagesim",
+            "path": "src/trace.cpp",
+            "start_line": 6,
+            "end_line": 41
+          },
+          {
+            "type": "code",
+            "repo": "pagesim",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ],
+        "answer_key_hint": "module src/trace.cpp (read_trace) interacts with neighboring modules"
+      },
+      "error": null,
+      "seconds": 0.001316
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In pagesim, where does read_trace in src/trace.cpp hand off to other modules, and what was the hardest edge case inside it?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 1.7e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 3. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 3 stays generic or unclear without concrete pagesim specifics.",
+        "follow_up": "Zooming into that module in pagesim, what data structure or contract crosses the boundary with its caller?",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000908
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (emberkv), awaiting interview confirmation: Built a single-node key-value store from scratch: an open-addressing hash table with tombs",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/store.hpp",
+                "start_line": 7,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a write-ahead log with CRC-32 checksums, crash recovery and log compaction."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (emberkv): Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys.",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (emberkv): 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction.",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (emberkv), awaiting interview confirmation: Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombston",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "bench/bench.cpp",
+                "start_line": 5,
+                "end_line": 8
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/wal.cpp",
+                "start_line": 44,
+                "end_line": 69
+              },
+              {
+                "type": "resume",
+                "quote": "- Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the table."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for emberkv: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (pagesim), awaiting interview confirmation: Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/opt.cpp",
+                "start_line": 4,
+                "end_line": 7
+              },
+              {
+                "type": "resume",
+                "quote": "- Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault counts."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (pagesim), awaiting interview confirmation: Implemented LRU with a linked list and a hash map so that each access is O(1).",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/lru.cpp",
+                "start_line": 18,
+                "end_line": 32
+              },
+              {
+                "type": "resume",
+                "quote": "- Implemented LRU with a linked list and a hash map so that each access is O(1)."
+              }
+            ]
+          },
+          {
+            "text": "Unverified claim (pagesim): Wrote a regression script that checks the output against saved results, including the textbook refer",
+            "evidence": [
+              {
+                "type": "resume",
+                "quote": "- Wrote a regression script that checks the output against saved results, including the textbook reference string."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for pagesim: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (emberkv, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 2 (emberkv, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 3 (pagesim, ownership): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.9e-05
+    },
+    {
+      "method": "report",
+      "params": {},
+      "result": {
+        "verdict": "Inconclusive",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the candidate said."
+          },
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the candidate said."
+          },
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the candidate said."
+          },
+          {
+            "type": "code",
+            "repo": "emberkv",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "emberkv",
+            "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575"
+          },
+          {
+            "type": "code",
+            "repo": "pagesim",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ],
+        "summary": "Verdict: Inconclusive across 3 interview turn(s). Evidence is incomplete or mixed, so the conservative default Inconclusive applies. Null skill levels: ownership: not covered well enough (1 scored turn(s)); understanding: asked and did not reach level 1; design_reasoning: not covered well enough (0 scored turn(s)). What would resolve this: Explain the missing piece or fix for emberkv build error. | Additional grounded turns in ownership (currently 1 scored turn(s)). | Additional grounded turns in understanding (currently 2 scored turn(s)).",
+        "projects": [
+          {
+            "name": "emberkv",
+            "repo": "emberkv",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "commit",
+                "repo": "emberkv",
+                "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575"
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "name": "pagesim",
+            "repo": "pagesim",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "commit",
+                "repo": "pagesim",
+                "commit": "3a3b3f8d52218cda3536fd403f663bb536008639"
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ],
+        "skills": {
+          "ownership": {
+            "level": null,
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          },
+          "understanding": {
+            "level": null,
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          "design_reasoning": {
+            "level": null,
+            "evidence": []
+          }
+        },
+        "job_fit": [
+          {
+            "requirement": "Programming: you have written a complete program or service on your own, in any language, organised in more than one file.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/store.hpp",
+                "start_line": 7,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/opt.cpp",
+                "start_line": 4,
+                "end_line": 7
+              }
+            ]
+          },
+          {
+            "requirement": "Testing: you write automated tests for your own code and can say what they cover and what they do not.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "requirement": "Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/store.cpp",
+                "start_line": 11,
+                "end_line": 14
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/opt.cpp",
+                "start_line": 4,
+                "end_line": 7
+              }
+            ]
+          },
+          {
+            "requirement": "Version control: you use Git with small, meaningful commits and can explain the history of your own project.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              },
+              {
+                "type": "commit",
+                "repo": "emberkv",
+                "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575"
+              },
+              {
+                "type": "commit",
+                "repo": "pagesim",
+                "commit": "3a3b3f8d52218cda3536fd403f663bb536008639"
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/crc32.cpp",
+                "start_line": 21,
+                "end_line": 24
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/main.cpp",
+                "start_line": 11,
+                "end_line": 13
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with an HTTP API, as its author or as its user.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              },
+              {
+                "type": "code",
+                "repo": "emberkv",
+                "path": "src/wal.cpp",
+                "start_line": 44,
+                "end_line": 69
+              },
+              {
+                "type": "code",
+                "repo": "pagesim",
+                "path": "src/opt.cpp",
+                "start_line": 4,
+                "end_line": 7
+              }
+            ]
+          }
+        ],
+        "heuristics": [
+          {
+            "name": "bulk_first_commit_share:emberkv",
+            "raw_value": 0.0608,
+            "threshold": 0.9,
+            "verdict": "incremental/multi-commit start",
+            "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy"
+          },
+          {
+            "name": "bulk_first_commit_share:pagesim",
+            "raw_value": 0.0857,
+            "threshold": 0.9,
+            "verdict": "incremental/multi-commit start",
+            "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy"
+          },
+          {
+            "name": "generic_overlap",
+            "raw_value": 0.0,
+            "threshold": 0.15,
+            "verdict": "generic phrase",
+            "source": "design choice, not calibrated (to favour vague over wrong and protect terse/non-native authors)"
+          },
+          {
+            "name": "late_docstring_commit:emberkv",
+            "raw_value": 0.1667,
+            "threshold": 0.5,
+            "verdict": "normal commit mix",
+            "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy"
+          },
+          {
+            "name": "late_docstring_commit:pagesim",
+            "raw_value": 0.0,
+            "threshold": 0.5,
+            "verdict": "normal commit mix",
+            "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy"
+          },
+          {
+            "name": "level_credit:emberkv",
+            "raw_value": "turns=2, level=None",
+            "threshold": 2,
+            "verdict": "emberkv stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:req_01",
+            "raw_value": "turns=3, level=None",
+            "threshold": 2,
+            "verdict": "req_01 stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:req_02",
+            "raw_value": "turns=3, level=None",
+            "threshold": 2,
+            "verdict": "req_02 stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:understanding",
+            "raw_value": "turns=2, level=None",
+            "threshold": 2,
+            "verdict": "understanding stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "project_unique_specificity",
+            "raw_value": 0,
+            "threshold": 1,
+            "verdict": "no project-unique token",
+            "source": "design choice, not calibrated (prevents generic engineering phrases from earning Author)"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_01_opening_ladder",
+            "raw_value": 0.125,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_02_altered_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_02_altered_2",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_03_symptom_1",
+            "raw_value": 0.1111,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_03_symptom_2",
+            "raw_value": 0.2,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_04_rejected_1",
+            "raw_value": 0.3846,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_06_break",
+            "raw_value": 0.0714,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_07_constraint",
+            "raw_value": 0.0526,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_08_ownership",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_09_failure",
+            "raw_value": 0.0769,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_02_altered_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_02_altered_2",
+            "raw_value": 0.1429,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_04_rejected_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_05_trace",
+            "raw_value": 0.125,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_06_break",
+            "raw_value": 0.0909,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_07_constraint",
+            "raw_value": 0.0526,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_08_ownership",
+            "raw_value": 0.0833,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "relevance_weights:emberkv",
+            "raw_value": "4 must / 2 nice",
+            "threshold": "3 vs 1",
+            "verdict": "weighted relevance 13.85",
+            "source": "design choice weighting mandatory requirements 3x over nice-to-have"
+          },
+          {
+            "name": "relevance_weights:pagesim",
+            "raw_value": "4 must / 2 nice",
+            "threshold": "3 vs 1",
+            "verdict": "weighted relevance 12.75",
+            "source": "design choice weighting mandatory requirements 3x over nice-to-have"
+          },
+          {
+            "name": "strong_answer_claims:turn_1",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "strong_answer_claims:turn_2",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "strong_answer_claims:turn_3",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "team_shape:emberkv",
+            "raw_value": 1,
+            "threshold": 2,
+            "verdict": "solo repository",
+            "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored"
+          },
+          {
+            "name": "team_shape:pagesim",
+            "raw_value": 1,
+            "threshold": 2,
+            "verdict": "solo repository",
+            "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored"
+          }
+        ],
+        "must_have_flags": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "ownership_strength": {
+          "positive_signals": 0,
+          "concerns": 0
+        },
+        "uncertainty_notes": [
+          "Explain the missing piece or fix for emberkv build error.",
+          "Additional grounded turns in ownership (currently 1 scored turn(s)).",
+          "Additional grounded turns in understanding (currently 2 scored turn(s)).",
+          "Additional grounded turns in design_reasoning (currently 0 scored turn(s)).",
+          "Direct code/test evidence or answer covering must-have: Programming: you have written a complete program or service on your own, in any ",
+          "Direct code/test evidence or answer covering must-have: Testing: you write automated tests for your own code and can say what they cover"
+        ],
+        "evidence_counts": {
+          "verified_claims": 4,
+          "answer_turns": 3,
+          "positive_signal_sources": 0
+        },
+        "turns_scored": 3,
+        "version": "1.0.0",
+        "schema_version": "1.0"
+      },
+      "error": null,
+      "seconds": 0.005554
+    }
+  ],
+  "run_warnings": []
+}

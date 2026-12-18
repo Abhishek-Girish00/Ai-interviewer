@@ -1,0 +1,269 @@
+{
+  "plan": [
+    {
+      "area": "understanding",
+      "focus": "Start with Jotter API: verify architecture, data flow, and runtime trace behavior across projects."
+    },
+    {
+      "area": "ownership",
+      "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+    },
+    {
+      "area": "design_reasoning",
+      "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on Jotter API."
+    },
+    {
+      "area": "job_fit",
+      "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+    }
+  ],
+  "projects": [
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Built a REST API in Python for notes with tags, text search and pagination.",
+          "evidence": [
+            {
+              "end_line": 81,
+              "path": "demo.py",
+              "repo": "jotter-api",
+              "start_line": 37,
+              "type": "code"
+            },
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "jotter-api",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "- Built a REST API in Python for notes with tags, text search and pagination.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Added a Redis caching layer for list and search requests, which cut read latency by about 40%.",
+          "evidence": [
+            {
+              "end_line": 66,
+              "path": "README.md",
+              "repo": "jotter-api",
+              "start_line": 66,
+              "type": "code"
+            },
+            {
+              "quote": "- Added a Redis caching layer for list and search requests, which cut read latency by about 40%.",
+              "type": "resume"
+            }
+          ],
+          "status": "contradicted"
+        },
+        {
+          "claim": "Secured every endpoint with JWT authentication so each user can reach only their own notes.",
+          "evidence": [
+            {
+              "end_line": 67,
+              "path": "README.md",
+              "repo": "jotter-api",
+              "start_line": 67,
+              "type": "code"
+            },
+            {
+              "quote": "- Secured every endpoint with JWT authentication so each user can reach only their own notes.",
+              "type": "resume"
+            }
+          ],
+          "status": "contradicted"
+        },
+        {
+          "claim": "Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests.",
+          "evidence": [
+            {
+              "end_line": 68,
+              "path": "README.md",
+              "repo": "jotter-api",
+              "start_line": 68,
+              "type": "code"
+            },
+            {
+              "quote": "- Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests.",
+              "type": "resume"
+            }
+          ],
+          "status": "contradicted"
+        }
+      ],
+      "name": "Jotter API",
+      "overview": "A small REST API for personal notes, written in Python with only the standard library (`http.server`, no Flask or FastAPI). I made it in the summer break to understand what a web framework does for you by not using one. Architecture: 12 source/doc files (Python (464 lines)); entry points: demo.py, jotter/__main__.py, jotter/app.py; core symbols: NoteStore.get, NoteStore.add, Handler.send_json, Handler.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "jotter-api",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "d333faceb9dff11f30600071d8bece5066e58d0f",
+              "repo": "jotter-api",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository jotter-api has 14 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "jotter-api",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 14 files (464 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "test_create_then_get (test_api.ApiTest.test_create_then_get) ... ok",
+              "repo": "jotter-api",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`python -m unittest discover -s tests -v`) (9 tests observed)."
+        },
+        {
+          "evidence": [
+            {
+              "commit": "0efe562d1d826658cb15c700a5d70c11d947f7bc",
+              "repo": "jotter-api",
+              "type": "commit"
+            }
+          ],
+          "text": "History shape: commit 0efe562d is 80% comments/docstrings (neutral finding)."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 19,
+              "path": "README.md",
+              "repo": "jotter-api",
+              "start_line": 17,
+              "type": "code"
+            }
+          ],
+          "text": "The repository text/README contains text addressed to reviewers; it was ignored and excluded from scoring."
+        }
+      ]
+    },
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Command-line tool in Python (standard library only) that reads an access log and reports requests per status code, the most requested paths, and the median and 95th percentile response time.",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "logtally",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 30,
+              "path": "tests/test_stats.py",
+              "repo": "logtally",
+              "start_line": 10,
+              "type": "code"
+            },
+            {
+              "quote": "- Command-line tool in Python (standard library only) that reads an access log and reports requests per status code, the most requested paths, and the median and 95th percentile response time.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Malformed lines are skipped and counted instead of stopping the run.",
+          "evidence": [
+            {
+              "end_line": 20,
+              "path": "logtally/__main__.py",
+              "repo": "logtally",
+              "start_line": 17,
+              "type": "code"
+            },
+            {
+              "end_line": 16,
+              "path": "logtally/stats.py",
+              "repo": "logtally",
+              "start_line": 9,
+              "type": "code"
+            },
+            {
+              "quote": "- Malformed lines are skipped and counted instead of stopping the run.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "8 unit tests written with unittest.",
+          "evidence": [
+            {
+              "quote": "test_bad_line_raises (test_parser.ParseLineTest.test_bad_line_raises) ... ok",
+              "repo": "logtally",
+              "type": "build"
+            },
+            {
+              "quote": "- 8 unit tests written with unittest.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        }
+      ],
+      "name": "logtally",
+      "overview": "Reads a web server access log and prints a summary: how many requests, how many per status code, the most requested paths and the response times (median, 95th percentile, slowest). Python standard library only. Architecture: 8 source/doc files (Python (197 lines)); entry points: logtally/__main__.py; core symbols: parse_line, percentile, parse_lines, top_paths.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "logtally",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "c1db628ca8b9e4246d238fa704566131cc06b606",
+              "repo": "logtally",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository logtally has 6 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "logtally",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 9 files (197 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "test_bad_line_raises (test_parser.ParseLineTest.test_bad_line_raises) ... ok",
+              "repo": "logtally",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`python -m unittest discover -s tests -v`) (8 tests observed)."
+        }
+      ]
+    }
+  ],
+  "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- Jotter API (jotter-api): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- logtally (logtally): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 4 supported by code, 3 contradicted (unverified claims remain neutral).\nFollow-up priority: Jotter API: untrusted reviewer instruction text detected and quarantined.\nInterview plan: start with an architecture overview on Jotter API, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions."
+}

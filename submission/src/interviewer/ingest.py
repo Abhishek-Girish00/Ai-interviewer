@@ -1,0 +1,722 @@
+"""Phase 2: Input ingestion, PII/education quarantine, JD parsing, build parsing, and repo matching."""
+
+import hashlib
+import os
+import re
+import subprocess
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from .config import GIT_COMMAND_TIMEOUT_S, hardened_git_cmd, is_safe_rel_path, safe_read_host_file
+from .models import BuildFactInfo, CleanInputs, Fact, Quarantine, Requirement, ResumeProject
+from .sanitize import detect_injection_spans
+
+_SECTION_HEADING = re.compile(r"^[A-Z][A-Z0-9 /&-]{2,40}$")
+_BULLET_LINE = re.compile(r"^\s*[-*\u2022]\s+(\S.*)$")
+_MD_HEADING = re.compile(r"^(#+)\s+(\S.*)$")
+_TITLE_END = re.compile(r"\s+[-|\u2013\u2014]+(?:\s+|$)")
+_URL_RE = re.compile(r"https?://\S+|[a-zA-Z0-9.-]+\.[a-z]{2,}/\S+")
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_METRIC_RE = re.compile(
+    r"\b\d+(?:[.,/]\d+)?\s*(?:%|x\b|ms\b|s\b|second|seconds|reads/sec|writes/sec|ops/sec|million|unit tests?|tests?|queries?)",
+    re.IGNORECASE,
+)
+_SCOPE_PHRASES = (
+    "complete backend",
+    "built the",
+    "from scratch",
+    "end-to-end",
+    "entire ",
+    "100%",
+    "deployed on",
+    "every endpoint",
+)
+_ROLE_PHRASES = ("designed", "built", "wrote", "implemented", "added", "secured", "packaged", "benchmarked", "fixed")
+_TECH_DICT = {
+    "python", "java", "javascript", "typescript", "c++", "c++17", "c", "go", "rust", "sql",
+    "sqlite", "sqlite3", "postgresql", "postgres", "mysql", "redis", "docker", "kubernetes",
+    "http", "rest", "json", "jsonl", "csv", "html", "css", "canvas", "node", "node.js",
+    "unittest", "junit", "argparse", "http.server", "jwt", "make", "cmake", "gdb", "valgrind",
+    "posix", "git", "linux", "react", "flask", "fastapi", "django",
+}
+_ERROR_LINE_RE = re.compile(r"(?:error|fatal|no such file|cannot find|undefined reference)", re.IGNORECASE)
+_PRONOUN_SCAN_RE = re.compile(r"\b(?:he|she|him|her|his|hers|himself|herself)\b", re.IGNORECASE)
+_COLLEGE_STOPWORDS = {
+    "institute", "technology", "engineering", "college", "university", "school",
+    "higher", "secondary", "science", "valley", "hills", "memorial", "public",
+    "academy", "vidyapith", "niketan", "b.tech", "computer", "semester", "cgpa",
+    "class", "cbse", "expected", "after", "present", "bachelor", "master",
+    "and", "for", "the", "with", "from", "into", "senior", "junior", "tech",
+    "high", "xii", "diploma", "degree", "honours", "honors", "gpa", "out",
+}
+
+
+def read_utf8_text(path: str) -> str:
+    """Read file bytes safely (rejecting symlinks and bounding size; UTF-8 replace)."""
+    return safe_read_host_file(path).decode("utf-8", "replace")
+
+
+def _sha1_short(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8", "replace")).hexdigest()[:12]
+
+
+def _extract_pdf_fallback(pdf_path: str) -> str:
+    """Fallback PDF text extractor when text_path is absent or empty."""
+    if not pdf_path or not os.path.isfile(pdf_path):
+        return ""
+    try:
+        out = subprocess.check_output(
+            ["pdftotext", "-layout", pdf_path, "-"],
+            stdin=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+        )
+        txt = out.decode("utf-8", "replace")
+        if txt.strip():
+            return txt
+    except Exception:
+        pass
+    try:
+        import pypdf  # type: ignore
+
+        reader = pypdf.PdfReader(pdf_path)
+        return "\n".join(page.extract_text() or "" for page in reader.pages)
+    except Exception:
+        return ""
+
+
+def load_resume_text(resume: Dict[str, str]) -> str:
+    """Read text_path first, falling back to pdf_path only if needed."""
+    text_path = resume.get("text_path", "")
+    if text_path and os.path.isfile(text_path):
+        txt = read_utf8_text(text_path)
+        if txt.strip():
+            return txt
+    return _extract_pdf_fallback(resume.get("pdf_path", ""))
+
+
+def parse_resume_sections(text: str) -> Tuple[List[str], Dict[str, List[str]]]:
+    """Split resume into header block (before first uppercase heading) and sections."""
+    lines = [line.rstrip("\r") for line in text.split("\n")]
+    header: List[str] = []
+    sections: Dict[str, List[str]] = {}
+    current_section: Optional[str] = None
+    for line in lines:
+        stripped = line.strip()
+        if _SECTION_HEADING.fullmatch(stripped):
+            current_section = stripped.upper()
+            sections.setdefault(current_section, [])
+        elif current_section is None:
+            if stripped:
+                header.append(line)
+        else:
+            sections[current_section].append(line)
+    return header, sections
+
+
+def build_quarantine(header: List[str], sections: Dict[str, List[str]], raw_text: str) -> Quarantine:
+    """Move header PII, EDUCATION section, school names, and pronouns into Quarantine."""
+    edu_lines = [ln for ln in sections.get("EDUCATION", []) if ln.strip()]
+    pronouns = sorted(set(m.group(0).lower() for m in _PRONOUN_SCAN_RE.finditer(raw_text)))
+    tokens: Set[str] = set()
+
+    # Extract name parts, cities, emails from header
+    for hline in header:
+        for email in _EMAIL_RE.findall(hline):
+            tokens.add(email.lower())
+            local = email.split("@", 1)[0]
+            for part in re.split(r"[._-]+", local):
+                if len(part) >= 3:
+                    tokens.add(part.lower())
+        # Remove URLs before tokenizing header words
+        no_url = _URL_RE.sub(" ", hline)
+        no_email = _EMAIL_RE.sub(" ", no_url)
+        for word in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", no_email):
+            wl = word.lower()
+            if wl not in {"http", "https", "example", "mailbox", "gitforge"}:
+                tokens.add(wl)
+
+    # Extract college/school/city names from EDUCATION
+    for eline in edu_lines:
+        for word in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", eline):
+            wl = word.lower()
+            if wl not in _COLLEGE_STOPWORDS and not wl.isdigit():
+                tokens.add(wl)
+
+    return Quarantine(
+        header_lines=header,
+        education_lines=edu_lines,
+        pronouns_found=pronouns,
+        blocklist_tokens=tuple(sorted(tokens)),
+    )
+
+
+def _extract_skills_tokens(sections: Dict[str, List[str]]) -> List[str]:
+    skills_lines = sections.get("SKILLS", [])
+    tokens: Set[str] = set()
+    for line in skills_lines:
+        # Remove label prefix like "Languages:"
+        body = line.split(":", 1)[1] if ":" in line else line
+        for part in re.split(r"[,;/()]+", body):
+            cleaned = part.strip().lower()
+            if cleaned and len(cleaned) >= 2:
+                tokens.add(cleaned)
+                for w in cleaned.split():
+                    if len(w) >= 2 and w not in {"basic", "basics", "this", "semester"}:
+                        tokens.add(w)
+    return sorted(tokens)
+
+
+def _extract_projects_from_section(
+    project_lines: List[str],
+    skills_tokens: List[str],
+    fact_store: Dict[str, Fact],
+) -> Tuple[List[ResumeProject], List[Fact]]:
+    """Parse 1..6+ projects from PROJECTS section lines."""
+    # Identify project blocks: a title line followed by optional URL line and bullet lines.
+    blocks: List[Tuple[str, Optional[str], List[str]]] = []
+    i = 0
+    n = len(project_lines)
+    while i < n:
+        line = project_lines[i]
+        stripped = line.strip()
+        if not stripped:
+            i += 1
+            continue
+        if _BULLET_LINE.match(line):
+            # Orphan bullet attached to previous project if any
+            if blocks:
+                blocks[-1][2].append(stripped)
+            i += 1
+            continue
+        # Title line (possibly containing URL on same line or next line)
+        url_match = _URL_RE.search(stripped)
+        url: Optional[str] = url_match.group(0) if url_match else None
+        title_part = stripped[: url_match.start()].strip() if url_match else stripped
+        i += 1
+        if url is None and i < n:
+            nxt = project_lines[i].strip()
+            nxt_url = _URL_RE.search(nxt)
+            if nxt_url and not _BULLET_LINE.match(project_lines[i]):
+                url = nxt_url.group(0)
+                i += 1
+        raw_bullets: List[str] = []
+        while i < n:
+            cur = project_lines[i]
+            cur_s = cur.strip()
+            if not cur_s:
+                # Blank line may end project or appear between bullets; peek next non-empty
+                j = i + 1
+                while j < n and not project_lines[j].strip():
+                    j += 1
+                if j < n and _BULLET_LINE.match(project_lines[j]):
+                    i += 1
+                    continue
+                break
+            if _BULLET_LINE.match(cur):
+                raw_bullets.append(cur_s)
+                i += 1
+            elif raw_bullets and cur[:1] in (" ", "\t"):
+                raw_bullets[-1] += " " + cur_s
+                i += 1
+            else:
+                break
+        name = _TITLE_END.split(title_part)[0].strip(" \t:(") or f"Project {len(blocks) + 1}"
+        blocks.append((name, url, raw_bullets))
+
+    projects: List[ResumeProject] = []
+    resume_facts: List[Fact] = []
+    skills_set = set(skills_tokens)
+    for idx, (name, url, raw_bullets) in enumerate(blocks, 1):
+        bullet_texts: List[str] = []
+        bullet_fact_ids: List[str] = []
+        techs: Set[str] = set()
+        metrics: List[str] = []
+        scopes: List[str] = []
+        roles: List[str] = []
+
+        for b_idx, raw_b in enumerate(raw_bullets, 1):
+            m = _BULLET_LINE.match(raw_b)
+            clean_b = m.group(1).strip() if m else raw_b.strip()
+            fid = f"resume_p{idx}_b{b_idx}_{_sha1_short(raw_b)}"
+            fact = Fact(
+                id=fid,
+                type="resume",
+                exact_text=raw_b,
+                source_hash=_sha1_short(raw_b),
+                trust="trusted",
+                meta={"project": name, "clean_text": clean_b},
+            )
+            fact_store[fid] = fact
+            resume_facts.append(fact)
+            bullet_texts.append(raw_b)
+            bullet_fact_ids.append(fid)
+
+            low = clean_b.lower()
+            for tok in re.findall(r"[a-z0-9+#.-]+", low):
+                t = tok.strip(".,;:()")
+                if t in _TECH_DICT or t in skills_set:
+                    techs.add(t)
+            for mm in _METRIC_RE.findall(clean_b):
+                metrics.append(mm.strip())
+            for sp in _SCOPE_PHRASES:
+                if sp in low:
+                    scopes.append(sp.strip())
+            for rp in _ROLE_PHRASES:
+                if re.search(r"\b" + re.escape(rp) + r"\b", low):
+                    roles.append(rp)
+
+        projects.append(
+            ResumeProject(
+                id=f"proj_{idx:02d}",
+                name=name,
+                link=url,
+                bullets=bullet_texts,
+                bullet_fact_ids=bullet_fact_ids,
+                technologies=sorted(techs),
+                metrics=metrics,
+                scope_phrases=sorted(set(scopes)),
+                role_phrases=sorted(set(roles)),
+            )
+        )
+    return projects, resume_facts
+
+
+def parse_job_description_markdown(
+    jd_text: str, fact_store: Optional[Dict[str, Fact]] = None
+) -> List[Requirement]:
+    """Parse Markdown job description into concrete requirements with must_have rules."""
+    lines = [ln.rstrip("\r") for ln in jd_text.split("\n")]
+    current_heading = ""
+    current_label: Optional[str] = None  # "must" | "nice" | "skip" | None
+    in_requirements_section = False
+    has_requirements_heading = any(
+        (m := _MD_HEADING.fullmatch(ln.strip())) is not None
+        and m.group(2).lower().startswith("requirements")
+        for ln in lines
+    )
+
+    items: List[Tuple[str, Optional[str]]] = []  # (raw_bullet, label)
+    wrapped = False
+
+    for line in lines:
+        stripped = line.strip()
+        h = _MD_HEADING.fullmatch(stripped)
+        if h is not None:
+            current_heading = h.group(2).strip().lower()
+            wrapped = False
+            if "what we offer" in current_heading or "how to apply" in current_heading or "about" in current_heading:
+                current_label = "skip"
+                in_requirements_section = False
+            elif current_heading.startswith("requirements"):
+                in_requirements_section = True
+                current_label = None
+            elif "must have" in current_heading or "required" in current_heading:
+                in_requirements_section = True
+                current_label = "must"
+            elif "nice to have" in current_heading or "preferred" in current_heading or "good to have" in current_heading:
+                in_requirements_section = True
+                current_label = "nice"
+            else:
+                if not has_requirements_heading:
+                    current_label = None
+                else:
+                    in_requirements_section = False
+                    current_label = "skip"
+            continue
+
+        low = stripped.lower()
+        if re.match(r"^(?:must\s*have|required(?:\s+skills)?)\s*:\s*$", low):
+            current_label = "must"
+            wrapped = False
+            continue
+        if re.match(r"^(?:nice\s*to\s*have|preferred|good\s*to\s*have|bonus)\s*:\s*$", low):
+            current_label = "nice"
+            wrapped = False
+            continue
+        if re.match(r"^(?:what we offer|benefits|perks)\s*:\s*$", low):
+            current_label = "skip"
+            wrapped = False
+            continue
+
+        if current_label == "skip":
+            wrapped = False
+            continue
+        if has_requirements_heading and not in_requirements_section and current_label not in ("must", "nice"):
+            wrapped = False
+            continue
+
+        bm = _BULLET_LINE.match(line)
+        if bm is not None:
+            items.append((stripped, current_label))
+            wrapped = True
+        elif wrapped and line[:1] in (" ", "\t") and stripped:
+            prev_raw, prev_lbl = items[-1]
+            items[-1] = (prev_raw + " " + stripped, prev_lbl)
+        else:
+            wrapped = False
+
+    reqs: List[Requirement] = []
+    for idx, (raw_bullet, lbl) in enumerate(items, 1):
+        bm = _BULLET_LINE.match(raw_bullet)
+        clean_text = bm.group(1).strip() if bm else raw_bullet.strip()
+        low = clean_text.lower()
+        if lbl == "must":
+            must_have = True
+            rule = "section_label_must_have"
+        elif lbl == "nice":
+            must_have = False
+            rule = "section_label_nice_to_have"
+        else:
+            if any(cue in low for cue in ("must", "required", "essential")):
+                must_have = True
+                rule = "cue_word_must_required"
+            elif any(cue in low for cue in ("nice", "preferred", "bonus", "plus")):
+                must_have = False
+                rule = "cue_word_nice_preferred"
+            else:
+                must_have = True
+                rule = "default_requirement_must_have"
+
+        fid = f"jd_req_{idx:02d}_{_sha1_short(raw_bullet)}"
+        if fact_store is not None:
+            fact_store[fid] = Fact(
+                id=fid,
+                type="job_description",
+                exact_text=raw_bullet,
+                source_hash=_sha1_short(raw_bullet),
+                trust="trusted",
+            )
+        kws = tuple(
+            sorted(
+                {
+                    w
+                    for w in re.findall(r"[a-z0-9+#.-]{2,}", low)
+                    if w not in {"the", "and", "for", "with", "you", "can", "your", "have", "are", "from", "that", "this"}
+                }
+            )
+        )
+        reqs.append(
+            Requirement(
+                id=f"req_{idx:02d}",
+                text=clean_text,
+                raw_line=raw_bullet,
+                must_have=must_have,
+                weight=3 if must_have else 1,
+                rule=rule,
+                fact_id=fid,
+                keywords=kws,
+            )
+        )
+    return reqs
+
+
+def _parse_build_results(
+    build_results: List[Dict[str, Any]],
+    fact_store: Dict[str, Fact],
+) -> Dict[str, BuildFactInfo]:
+    infos: Dict[str, BuildFactInfo] = {}
+    for entry in build_results:
+        repo = str(entry.get("repo", ""))
+        status = str(entry.get("status", "unknown"))
+        build_log_path = str(entry.get("build_log_path", ""))
+        run_output_path = entry.get("run_output_path")
+        run_command = entry.get("run_command")
+        run_exit_code = entry.get("run_exit_code")
+        build_log = read_utf8_text(build_log_path) if build_log_path and os.path.isfile(build_log_path) else ""
+        error_quote: Optional[str] = None
+        first_nonempty: Optional[str] = None
+        for line in build_log.splitlines():
+            s = line.strip()
+            if not s:
+                continue
+            if first_nonempty is None:
+                first_nonempty = s
+            if status == "failure" and _ERROR_LINE_RE.search(s):
+                error_quote = s[:200]
+                break
+        if status == "failure" and error_quote is None:
+            error_quote = first_nonempty[:200] if first_nonempty else None
+        quote_for_fact = error_quote if status == "failure" else (first_nonempty[:160] if first_nonempty else "")
+        bfid = f"build_{repo}_{_sha1_short(quote_for_fact or status)}"
+        fact_store[bfid] = Fact(
+            id=bfid,
+            type="build",
+            repo=repo,
+            exact_text=quote_for_fact or "",
+            source_hash=_sha1_short(build_log),
+            trust="trusted",
+            meta={"status": status, "build_log": build_log, "run_output": ""},
+        )
+
+        # Parse test counts and runtime facts
+        tests_total: Optional[int] = None
+        tests_passed: Optional[int] = None
+        test_names: List[str] = []
+        run_numbers: List[str] = []
+        run_fact_ids: List[str] = []
+
+        combined_logs = [build_log]
+        # Only read run output if run fields are non-null
+        run_out_text = ""
+        if run_output_path is not None and run_command is not None and os.path.isfile(str(run_output_path)):
+            run_out_text = read_utf8_text(str(run_output_path))
+            combined_logs.append(run_out_text)
+            fact_store[bfid].meta["run_output"] = run_out_text
+
+        for src_text in combined_logs:
+            for line in src_text.splitlines():
+                s = line.strip()
+                if not s:
+                    continue
+                m_ran = re.search(r"\bRan\s+(\d+)\s+tests?\b", s)
+                if m_ran:
+                    tests_total = int(m_ran.group(1))
+                    tests_passed = tests_total
+                m_tap = re.match(r"^(ok|not ok)\s+(\d+)\s+-\s+(.+)$", s)
+                if m_tap:
+                    test_names.append(m_tap.group(3).strip())
+                m_pass = re.match(r"^(PASS|FAIL)\s+([A-Za-z0-9_.$]+)", s)
+                if m_pass:
+                    test_names.append(m_pass.group(2).strip())
+                m_ut = re.match(r"^(test_[A-Za-z0-9_]+)\s+\([^)]+\)\s+\.\.\.\s+(ok|FAIL)", s)
+                if m_ut:
+                    test_names.append(m_ut.group(1))
+                m_ok_line = re.match(r"^ok\s+([^:]+:\s*.*)$", s)
+                if m_ok_line:
+                    test_names.append(m_ok_line.group(1).strip())
+
+        if tests_total is None and test_names:
+            # Count unique PASS/ok lines when no explicit "Ran N tests" summary
+            tests_total = len(test_names)
+            tests_passed = tests_total
+
+        if run_out_text:
+            for line in run_out_text.splitlines():
+                s = line.strip()
+                if not s:
+                    continue
+                nums = re.findall(r"\b\d+(?:\.\d+)?%?", s)
+                if nums:
+                    run_numbers.extend(nums[:5])
+                if len(run_fact_ids) < 8 and (nums or "->" in s or ":" in s):
+                    rfid = f"run_{repo}_{len(run_fact_ids) + 1}_{_sha1_short(s)}"
+                    fact_store[rfid] = Fact(
+                        id=rfid,
+                        type="build",
+                        repo=repo,
+                        exact_text=s[:180],
+                        source_hash=_sha1_short(s),
+                        trust="trusted",
+                        meta={"kind": "run_output_line"},
+                    )
+                    run_fact_ids.append(rfid)
+
+        infos[repo] = BuildFactInfo(
+            repo=repo,
+            status=status,
+            build_command=str(entry.get("build_command", "")),
+            build_exit_code=int(entry.get("build_exit_code", 0)),
+            build_log_path=build_log_path,
+            run_command=run_command,
+            run_exit_code=run_exit_code,
+            run_output_path=run_output_path,
+            error_quote=error_quote,
+            build_fact_id=bfid,
+            run_tests_total=tests_total,
+            run_tests_passed=tests_passed,
+            run_test_names=sorted(set(test_names)),
+            run_numbers=run_numbers[:20],
+            run_fact_ids=run_fact_ids,
+        )
+    return infos
+
+
+def _repo_readme_title_and_keywords(repo_path: str) -> Tuple[str, Set[str]]:
+    """Read README.md and manifest files from main via git for fallback repo matching."""
+    title = ""
+    kws: Set[str] = set()
+    try:
+        listed = subprocess.check_output(
+            hardened_git_cmd(repo_path, "ls-tree", "-r", "-z", "main"),
+            stdin=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=GIT_COMMAND_TIMEOUT_S,
+        )
+        paths = []
+        for entry in listed.split(b"\0"):
+            if b"\t" in entry:
+                mode_part, rel_b = entry.split(b"\t", 1)
+                if not mode_part.startswith(b"100644") and not mode_part.startswith(b"100755"):
+                    continue
+                rel_p = rel_b.decode("utf-8", "replace")
+                if is_safe_rel_path(rel_p):
+                    paths.append(rel_p)
+        for p in sorted(paths):
+            pl = p.lower()
+            if pl in ("readme.md", "readme.txt", "readme") or pl in ("package.json", "pyproject.toml", "makefile"):
+                blob = subprocess.check_output(
+                    hardened_git_cmd(repo_path, "cat-file", "blob", f"main:{p}"),
+                    stdin=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=GIT_COMMAND_TIMEOUT_S,
+                ).decode("utf-8", "replace")
+                if pl.startswith("readme") and not title:
+                    for line in blob.splitlines():
+                        s = line.strip().lstrip("#").strip()
+                        if s:
+                            title = s.lower()
+                            break
+                kws.update(re.findall(r"[a-z0-9]{3,}", blob.lower())[:80])
+    except Exception:
+        pass
+    return title, kws
+
+
+def match_projects_to_repos(
+    projects: List[ResumeProject],
+    repos: List[Dict[str, str]],
+    build_infos: Dict[str, BuildFactInfo],
+) -> Tuple[List[ResumeProject], List[str]]:
+    """Deterministically match resume projects 1-to-1 to repos."""
+    used_repos: Set[str] = set()
+    repo_by_name = {r["name"]: r for r in repos}
+
+    # Pass 1: exact URL match or last URL path segment == repo name
+    for proj in projects:
+        if proj.link:
+            link_clean = proj.link.rstrip("/")
+            last_seg = link_clean.rsplit("/", 1)[-1].lower()
+            matched_repo: Optional[str] = None
+            for r in sorted(repos, key=lambda x: x["name"]):
+                if r["name"] in used_repos:
+                    continue
+                rurl = r.get("url", "").rstrip("/")
+                if rurl and link_clean.lower() == rurl.lower():
+                    matched_repo = r["name"]
+                    break
+                if last_seg == r["name"].lower():
+                    matched_repo = r["name"]
+                    break
+            if matched_repo:
+                proj.repo = matched_repo
+                proj.build_status = build_infos[matched_repo].status if matched_repo in build_infos else "unknown"
+                used_repos.add(matched_repo)
+
+    # Pass 2: token similarity fallback (project name vs repo name, README title, manifest/README keywords)
+    remaining_repos = [r for r in sorted(repos, key=lambda x: x["name"]) if r["name"] not in used_repos]
+    if remaining_repos:
+        repo_meta = {r["name"]: _repo_readme_title_and_keywords(r["path"]) for r in remaining_repos}
+        for proj in projects:
+            if proj.repo is not None:
+                continue
+            p_tokens = set(re.findall(r"[a-z0-9]{2,}", proj.name.lower()))
+            b_tokens = set(re.findall(r"[a-z0-9]{3,}", " ".join(proj.bullets).lower()))
+            scored: List[Tuple[float, str]] = []
+            for r in remaining_repos:
+                rname = r["name"]
+                if rname in used_repos:
+                    continue
+                r_tokens = set(re.findall(r"[a-z0-9]{2,}", rname.lower()))
+                rtitle, rkws = repo_meta[rname]
+                title_tokens = set(re.findall(r"[a-z0-9]{2,}", rtitle))
+                name_overlap = len(p_tokens & (r_tokens | title_tokens))
+                kw_overlap = len(b_tokens & rkws)
+                score = 3.0 * name_overlap + 0.25 * kw_overlap
+                if score > 0:
+                    scored.append((score, rname))
+            if scored:
+                scored.sort(key=lambda item: (-item[0], item[1]))
+                best_repo = scored[0][1]
+                proj.repo = best_repo
+                proj.build_status = build_infos[best_repo].status if best_repo in build_infos else "unknown"
+                used_repos.add(best_repo)
+
+    unmatched_repos = sorted(rname for rname in repo_by_name if rname not in used_repos)
+    return projects, unmatched_repos
+
+
+def ingest_inputs(
+    resume: Dict[str, str],
+    repos: List[Dict[str, str]],
+    job_description: Dict[str, str],
+    build_results: List[Dict[str, Any]],
+    mode: str,
+) -> Tuple[CleanInputs, Quarantine, List[str]]:
+    """Ingest all candidate inputs, isolate PII into Quarantine, and return CleanInputs."""
+    fact_store: Dict[str, Fact] = {}
+    resume_raw = load_resume_text(resume)
+    header, sections = parse_resume_sections(resume_raw)
+    quarantine = build_quarantine(header, sections, resume_raw)
+
+    skills_tokens = _extract_skills_tokens(sections)
+    proj_lines = sections.get("PROJECTS", [])
+    projects, resume_facts = _extract_projects_from_section(proj_lines, skills_tokens, fact_store)
+
+    # Fallback if resume had no PROJECTS heading or 0 parsed projects
+    if not projects and repos:
+        for idx, r in enumerate(sorted(repos, key=lambda x: x["name"]), 1):
+            projects.append(
+                ResumeProject(
+                    id=f"proj_{idx:02d}",
+                    name=r["name"],
+                    link=r.get("url"),
+                    bullets=[],
+                    bullet_fact_ids=[],
+                    technologies=[],
+                    metrics=[],
+                    scope_phrases=[],
+                    role_phrases=[],
+                    repo=r["name"],
+                )
+            )
+
+    jd_text = read_utf8_text(job_description["path"]) if job_description.get("path") else ""
+    requirements = parse_job_description_markdown(jd_text, fact_store)
+    build_infos = _parse_build_results(build_results, fact_store)
+
+    # Check if resume text itself has injection attempts
+    injection_fact_ids: List[str] = []
+    for rf in resume_facts:
+        if detect_injection_spans(rf.exact_text):
+            rf_untrusted = Fact(
+                id=rf.id,
+                type=rf.type,
+                exact_text=rf.exact_text,
+                source_hash=rf.source_hash,
+                trust="untrusted_instruction",
+                meta=rf.meta,
+            )
+            fact_store[rf.id] = rf_untrusted
+            injection_fact_ids.append(rf.id)
+
+    matched_projects, unmatched_repos = match_projects_to_repos(projects, repos, build_infos)
+    # Create synthetic ResumeProject entries for unmatched repos so they are never dropped from verification
+    for idx, rname in enumerate(unmatched_repos, len(matched_projects) + 1):
+        matched_projects.append(
+            ResumeProject(
+                id=f"proj_{idx:02d}",
+                name=f"Unlisted repo: {rname}",
+                link=None,
+                bullets=[],
+                bullet_fact_ids=[],
+                technologies=[],
+                metrics=[],
+                scope_phrases=[],
+                role_phrases=[],
+                repo=rname,
+                build_status=build_infos[rname].status if rname in build_infos else "unknown",
+            )
+        )
+
+    clean = CleanInputs(
+        mode=mode,
+        resume_facts=resume_facts,
+        resume_projects=matched_projects,
+        skills_tokens=skills_tokens,
+        requirements=requirements,
+        repos=sorted(repos, key=lambda r: r["name"]),
+        build_infos=build_infos,
+        fact_store=fact_store,
+        injection_fact_ids=injection_fact_ids,
+    )
+    return clean, quarantine, unmatched_repos

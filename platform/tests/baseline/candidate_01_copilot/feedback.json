@@ -1,0 +1,35 @@
+[
+  {
+    "assessment": "Turn 1 stays generic or unclear without concrete selfchat specifics.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+        "turn": 1,
+        "type": "answer"
+      }
+    ],
+    "follow_up": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?"
+  },
+  {
+    "assessment": "Turn 2 stays generic or unclear without concrete selfchat specifics.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+        "turn": 2,
+        "type": "answer"
+      }
+    ],
+    "follow_up": null
+  },
+  {
+    "assessment": "Turn 3 stays generic or unclear without concrete Tlawng Raft specifics.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+        "turn": 3,
+        "type": "answer"
+      }
+    ],
+    "follow_up": "Zooming into that module in Tlawng Raft, what data structure or contract crosses the boundary with its caller?"
+  }
+]

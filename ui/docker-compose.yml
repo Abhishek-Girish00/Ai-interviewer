@@ -1,0 +1,14 @@
+services:
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/ui/data
+      - ../submission:/app/submission:ro
+      - ../starter-kit:/app/starter-kit:ro
+    environment:
+      - UI_DATA_DIR=/app/ui/data
+      - PYTHONHASHSEED=0

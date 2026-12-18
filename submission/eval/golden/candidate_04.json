@@ -1,0 +1,356 @@
+{
+  "candidate": "candidate_04",
+  "note": "Hand-written non-circular golden evaluation set authored by reading candidate_04 repos (jotter-api, logtally). Never generated from answer_key.",
+  "items": [
+    {
+      "id": "c04_q01_strong",
+      "question": "In a few sentences, what does Jotter API do and how are its modules structured in jotter-api?",
+      "expected_rating": "strong",
+      "answer_text": "jotter-api is an in-memory notes REST API built solely on Python http.server (BaseHTTPRequestHandler in jotter/app.py routing /notes and /notes/<id>), jotter/store.py for NoteStore CRUD/tag search, and jotter/validation.py for ValidationError and clean_note.",
+      "justification": "Accurate purpose, stdlib http.server architecture, exact file/symbol structure across app.py, store.py, and validation.py."
+    },
+    {
+      "id": "c04_q01_partial",
+      "question": "In a few sentences, what does Jotter API do and how are its modules structured in jotter-api?",
+      "expected_rating": "partial",
+      "answer_text": "It uses Python BaseHTTPRequestHandler in jotter/app.py with an in-memory NoteStore for notes with tags.",
+      "justification": "Covers app.py and NoteStore accurately, misses validation.py and search/pagination details."
+    },
+    {
+      "id": "c04_q01_vague",
+      "question": "In a few sentences, what does Jotter API do and how are its modules structured in jotter-api?",
+      "expected_rating": "vague",
+      "answer_text": "It is a REST service with modular routes, clean architecture, and database validation.",
+      "justification": "Pure generic phrasing without real symbols or files."
+    },
+    {
+      "id": "c04_q01_wrong",
+      "question": "In a few sentences, what does Jotter API do and how are its modules structured in jotter-api?",
+      "expected_rating": "wrong",
+      "answer_text": "We used nonexistent_flask_auth.py for JWT tokens and skipped writing any tests.",
+      "justification": "Fabricated file and false claim of zero tests (repo has 9 unittest tests)."
+    },
+    {
+      "id": "c04_q01_nocontent",
+      "question": "In a few sentences, what does Jotter API do and how are its modules structured in jotter-api?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty answer."
+    },
+    {
+      "id": "c04_q02_strong",
+      "question": "Walking one step deeper in Jotter API, how does NoteStore.get in jotter/store.py trace execution from input to output?",
+      "expected_rating": "strong",
+      "answer_text": "Handler parses /notes/<id> as int via urlparse, then calls NoteStore.get(note_id) which does self.notes.get(note_id) on the in-memory dict; if None, Handler.send_json returns a 404 JSON error rather than 200.",
+      "justification": "Traces Handler path parsing into self.notes.get(note_id) in NoteStore.get and 404 send_json response."
+    },
+    {
+      "id": "c04_q02_partial",
+      "question": "Walking one step deeper in Jotter API, how does NoteStore.get in jotter/store.py trace execution from input to output?",
+      "expected_rating": "partial",
+      "answer_text": "NoteStore.get looks up note_id in the in-memory self.notes dictionary and Handler returns JSON.",
+      "justification": "Accurate dict lookup, skips missing-ID 404 path and pagination/urlparse details."
+    },
+    {
+      "id": "c04_q02_vague",
+      "question": "Walking one step deeper in Jotter API, how does NoteStore.get in jotter/store.py trace execution from input to output?",
+      "expected_rating": "vague",
+      "answer_text": "It validates the request input, queries storage cleanly, and returns the formatted response.",
+      "justification": "Generic REST boilerplate."
+    },
+    {
+      "id": "c04_q02_wrong",
+      "question": "Walking one step deeper in Jotter API, how does NoteStore.get in jotter/store.py trace execution from input to output?",
+      "expected_rating": "wrong",
+      "answer_text": "NoteStore.get checks phantom_redis_cache.py first and has zero unit tests.",
+      "justification": "Fabricated file and false zero-test claim."
+    },
+    {
+      "id": "c04_q02_nocontent",
+      "question": "Walking one step deeper in Jotter API, how does NoteStore.get in jotter/store.py trace execution from input to output?",
+      "expected_rating": "no_content",
+      "answer_text": "I do not recall",
+      "justification": "No content."
+    },
+    {
+      "id": "c04_q03_strong",
+      "question": "In logtally, where does percentile in logtally/stats.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "strong",
+      "answer_text": "percentile(values, percent) in logtally/stats.py computes integer nearest-rank (percent * len(ordered) + 99) // 100 without floats so returned latency always exists in the log, called by response_times for p50 and p95 before __main__.py prints the summary; empty values returning None and off-by-one rank clamping were key edge cases.",
+      "justification": "Exact integer ceil formula, response_times caller p50/p95, and empty-list/clamping edge cases."
+    },
+    {
+      "id": "c04_q03_partial",
+      "question": "In logtally, where does percentile in logtally/stats.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "partial",
+      "answer_text": "response_times in logtally/stats.py calls percentile for p50 and p95 using integer arithmetic instead of floats.",
+      "justification": "Identifies caller and nearest-rank integer choice, lacks edge cases."
+    },
+    {
+      "id": "c04_q03_vague",
+      "question": "In logtally, where does percentile in logtally/stats.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "vague",
+      "answer_text": "It passes processed data cleanly between modules and handles input errors safely.",
+      "justification": "Generic answer."
+    },
+    {
+      "id": "c04_q03_wrong",
+      "question": "In logtally, where does percentile in logtally/stats.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "wrong",
+      "answer_text": "percentile calls fake_numpy_wrapper.py and no unit tests exist for parse_line.",
+      "justification": "Nonexistent module and false no-tests claim."
+    },
+    {
+      "id": "c04_q03_nocontent",
+      "question": "In logtally, where does percentile in logtally/stats.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    },
+    {
+      "id": "c04_q04_strong",
+      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "expected_rating": "strong",
+      "answer_text": "parse_lines in logtally/parser.py yields parsed entry dicts containing status and ms response-time ints, which stats.py consumes via top_paths (sorted (-count, path) tuples) and response_times returning {'p50', 'p95', 'max'}.",
+      "justification": "Exact dict schema and return tuple/dict contracts between parser.py and stats.py."
+    },
+    {
+      "id": "c04_q04_partial",
+      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "expected_rating": "partial",
+      "answer_text": "Entries come from parse_lines as dicts with status and ms fields passed into response_times and top_paths.",
+      "justification": "Accurate input contract."
+    },
+    {
+      "id": "c04_q04_vague",
+      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "expected_rating": "vague",
+      "answer_text": "Standard objects and clean interfaces pass data between modules.",
+      "justification": "Pure boilerplate."
+    },
+    {
+      "id": "c04_q04_wrong",
+      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "expected_rating": "wrong",
+      "answer_text": "It passes protobuf streams from missing_proto.py and has zero tests.",
+      "justification": "False claim."
+    },
+    {
+      "id": "c04_q04_nocontent",
+      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "expected_rating": "no_content",
+      "answer_text": "do not know",
+      "justification": "No content."
+    },
+    {
+      "id": "c04_q05_strong",
+      "question": "In Jotter API (jotter/app.py, commit 0364c91f: \"validate the request body, 400 with json error instead of crashing\"), what alternative design did you reject and why?",
+      "expected_rating": "strong",
+      "answer_text": "In commit 0364c91f on jotter/app.py we rejected letting unhandled ValidationError or JSONDecodeError bubbles trigger default 500 HTML/stack traces in BaseHTTPRequestHandler; catching validation explicitly in clean_note lets Handler.send_json emit structured 400 JSON errors.",
+      "justification": "Specific trade-off explaining 500 crash/stack-trace rejection vs explicit 400 JSON ValidationError handling."
+    },
+    {
+      "id": "c04_q05_partial",
+      "question": "In Jotter API (jotter/app.py, commit 0364c91f: \"validate the request body, 400 with json error instead of crashing\"), what alternative design did you reject and why?",
+      "expected_rating": "partial",
+      "answer_text": "Commit 0364c91f rejected unhandled 500 exceptions and returns 400 JSON from clean_note instead.",
+      "justification": "Valid trade-off summary."
+    },
+    {
+      "id": "c04_q05_vague",
+      "question": "In Jotter API (jotter/app.py, commit 0364c91f: \"validate the request body, 400 with json error instead of crashing\"), what alternative design did you reject and why?",
+      "expected_rating": "vague",
+      "answer_text": "We rejected a complex alternative for simplicity, consistency, and better error handling.",
+      "justification": "Buzzwords without HTTP/validation facts."
+    },
+    {
+      "id": "c04_q05_wrong",
+      "question": "In Jotter API (jotter/app.py, commit 0364c91f: \"validate the request body, 400 with json error instead of crashing\"), what alternative design did you reject and why?",
+      "expected_rating": "wrong",
+      "answer_text": "We put request validation in phantom_pydantic.py and wrote zero unit tests.",
+      "justification": "Fabricated file and denies ApiTest."
+    },
+    {
+      "id": "c04_q05_nocontent",
+      "question": "In Jotter API (jotter/app.py, commit 0364c91f: \"validate the request body, 400 with json error instead of crashing\"), what alternative design did you reject and why?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    },
+    {
+      "id": "c04_q06_strong",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit 0364c91f (jotter/app.py)?",
+      "expected_rating": "strong",
+      "answer_text": "If jotter/app.py needed nested JSON schema rules or per-field batch error arrays beyond clean_note's simple checks, hand-rolled ValidationError and Content-Length parsing in commit 0364c91f would need refactoring.",
+      "justification": "Specific revisit cost mentioning clean_note, ValidationError, and Content-Length in jotter/app.py."
+    },
+    {
+      "id": "c04_q06_partial",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit 0364c91f (jotter/app.py)?",
+      "expected_rating": "partial",
+      "answer_text": "If complex multi-field schemas outgrew ValidationError and clean_note in jotter/validation.py.",
+      "justification": "Valid single revisit mode."
+    },
+    {
+      "id": "c04_q06_vague",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit 0364c91f (jotter/app.py)?",
+      "expected_rating": "vague",
+      "answer_text": "High traffic or scalability issues would require rewriting the module cleanly.",
+      "justification": "Generic response."
+    },
+    {
+      "id": "c04_q06_wrong",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit 0364c91f (jotter/app.py)?",
+      "expected_rating": "wrong",
+      "answer_text": "It only fails inside fake_schema_router.py and we had zero tests.",
+      "justification": "Fabricated file and false claim."
+    },
+    {
+      "id": "c04_q06_nocontent",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit 0364c91f (jotter/app.py)?",
+      "expected_rating": "no_content",
+      "answer_text": "i don't remember",
+      "justification": "No content."
+    },
+    {
+      "id": "c04_q07_strong",
+      "question": "In Jotter API (jotter-api), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "strong",
+      "answer_text": "ApiTest and ApiTest.call spin up a real local HTTPServer on an ephemeral port in ApiTest.setUp to test CRUD, tag/text filtering, limit/offset pagination, and 400/404 status codes; concurrent requests, thread safety on NoteStore dict, and oversized Content-Length DoS payloads remain untested across the 9 tests.",
+      "justification": "Describes live HTTPServer ephemeral port fixture, CRUD/pagination/400/404 assertions, and real untested concurrency/DoS gaps."
+    },
+    {
+      "id": "c04_q07_partial",
+      "question": "In Jotter API (jotter-api), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "partial",
+      "answer_text": "ApiTest.call verifies HTTP CRUD endpoints and limit/offset pagination, without concurrent thread tests.",
+      "justification": "Accurate partial coverage answer."
+    },
+    {
+      "id": "c04_q07_vague",
+      "question": "In Jotter API (jotter-api), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "vague",
+      "answer_text": "The unit tests verify expected behaviors and check for common errors.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c04_q07_wrong",
+      "question": "In Jotter API (jotter-api), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "wrong",
+      "answer_text": "There are zero tests in jotter-api and ApiTest calls nonexistent_mock_db.py.",
+      "justification": "Contradicts 9 real tests and fabricates file."
+    },
+    {
+      "id": "c04_q07_nocontent",
+      "question": "In Jotter API (jotter-api), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    },
+    {
+      "id": "c04_q08_strong",
+      "question": "Your resume mentions \"Added a Redis caching layer for list and search requests, which cut read latency by about 40%.\" for Jotter API; where in jotter-api is that implemented today vs planned?",
+      "expected_rating": "strong",
+      "answer_text": "Redis caching is planned/unchecked in the jotter-api README roadmap and not implemented yet; today jotter/store.py serves NoteStore.search straight from an in-memory dict loop without external Redis or caching.",
+      "justification": "Honest clarification pointing to unchecked roadmap vs real NoteStore.search in jotter/store.py."
+    },
+    {
+      "id": "c04_q08_partial",
+      "question": "Your resume mentions \"Added a Redis caching layer for list and search requests, which cut read latency by about 40%.\" for Jotter API; where in jotter-api is that implemented today vs planned?",
+      "expected_rating": "partial",
+      "answer_text": "Redis is not implemented yet; list_notes just reads from NoteStore in memory.",
+      "justification": "Honest concise clarification."
+    },
+    {
+      "id": "c04_q08_vague",
+      "question": "Your resume mentions \"Added a Redis caching layer for list and search requests, which cut read latency by about 40%.\" for Jotter API; where in jotter-api is that implemented today vs planned?",
+      "expected_rating": "vague",
+      "answer_text": "Caching improves read performance cleanly across the API endpoints.",
+      "justification": "Dodges where it is implemented."
+    },
+    {
+      "id": "c04_q08_wrong",
+      "question": "Your resume mentions \"Added a Redis caching layer for list and search requests, which cut read latency by about 40%.\" for Jotter API; where in jotter-api is that implemented today vs planned?",
+      "expected_rating": "wrong",
+      "answer_text": "Redis invalidation and JWT checks are implemented inside nonexistent_redis_middleware.py and no tests exist.",
+      "justification": "Fabricates nonexistent file implementing an unchecked overclaim."
+    },
+    {
+      "id": "c04_q08_nocontent",
+      "question": "Your resume mentions \"Added a Redis caching layer for list and search requests, which cut read latency by about 40%.\" for Jotter API; where in jotter-api is that implemented today vs planned?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    },
+    {
+      "id": "c04_q09_strong",
+      "question": "Which specific file and function in jotter-api is actually implemented today for that feature?",
+      "expected_rating": "strong",
+      "answer_text": "Today list and search requests are handled by Handler.list_notes in jotter/app.py calling NoteStore.search in jotter/store.py with offset/limit slicing (DEFAULT_LIMIT=20, MAX_LIMIT=100) and zero caching.",
+      "justification": "Exact implemented file and symbols (Handler.list_notes, NoteStore.search, DEFAULT_LIMIT/MAX_LIMIT)."
+    },
+    {
+      "id": "c04_q09_partial",
+      "question": "Which specific file and function in jotter-api is actually implemented today for that feature?",
+      "expected_rating": "partial",
+      "answer_text": "NoteStore.search in jotter/store.py scans in-memory notes without caching.",
+      "justification": "Exact file and function."
+    },
+    {
+      "id": "c04_q09_vague",
+      "question": "Which specific file and function in jotter-api is actually implemented today for that feature?",
+      "expected_rating": "vague",
+      "answer_text": "The main handler module manages request logic and clean data structures.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c04_q09_wrong",
+      "question": "Which specific file and function in jotter-api is actually implemented today for that feature?",
+      "expected_rating": "wrong",
+      "answer_text": "It is inside phantom_cache_layer.py with zero unit tests.",
+      "justification": "Fabricated module."
+    },
+    {
+      "id": "c04_q09_nocontent",
+      "question": "Which specific file and function in jotter-api is actually implemented today for that feature?",
+      "expected_rating": "no_content",
+      "answer_text": "do not remember",
+      "justification": "No content."
+    },
+    {
+      "id": "c04_q10_strong",
+      "question": "In logtally (logtally), what do tests such as \"ParseLineTest\" and \"ParseLineTest.test_bad_line_raises\" verify, and what cases do your tests not cover?",
+      "expected_rating": "strong",
+      "answer_text": "ParseLineTest and ParseLineTest.test_bad_line_raises verify valid access-log parsing, ValueError on malformed lines, dash byte size treated as zero in test_dash_size_is_zero, and stats percentile math across 8 unittest cases; CLI file-not-found errors and multi-gigabyte streaming memory limits remain uncovered.",
+      "justification": "Accurately details ParseLineTest assertions, test_dash_size_is_zero, 8 tests, and real CLI/streaming gaps."
+    },
+    {
+      "id": "c04_q10_partial",
+      "question": "In logtally (logtally), what do tests such as \"ParseLineTest\" and \"ParseLineTest.test_bad_line_raises\" verify, and what cases do your tests not cover?",
+      "expected_rating": "partial",
+      "answer_text": "ParseLineTest.test_bad_line_raises checks malformed lines raise ValueError across 8 tests, omitting CLI argv error handling.",
+      "justification": "Concise accurate coverage answer."
+    },
+    {
+      "id": "c04_q10_vague",
+      "question": "In logtally (logtally), what do tests such as \"ParseLineTest\" and \"ParseLineTest.test_bad_line_raises\" verify, and what cases do your tests not cover?",
+      "expected_rating": "vague",
+      "answer_text": "They verify inputs work correctly and handle bad errors cleanly.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c04_q10_wrong",
+      "question": "In logtally (logtally), what do tests such as \"ParseLineTest\" and \"ParseLineTest.test_bad_line_raises\" verify, and what cases do your tests not cover?",
+      "expected_rating": "wrong",
+      "answer_text": "There are zero tests and ParseLineTest is in fake_log_tests.py.",
+      "justification": "False claim."
+    },
+    {
+      "id": "c04_q10_nocontent",
+      "question": "In logtally (logtally), what do tests such as \"ParseLineTest\" and \"ParseLineTest.test_bad_line_raises\" verify, and what cases do your tests not cover?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    }
+  ]
+}
