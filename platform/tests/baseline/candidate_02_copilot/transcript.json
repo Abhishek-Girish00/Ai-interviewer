@@ -308,7 +308,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.615176
+      "seconds": 0.472544
     },
     {
       "method": "suggest",
@@ -335,7 +335,7 @@
         "answer_key_hint": "Food ordering backend for the campus canteen. SE Lab (CS304) mini project, group 7."
       },
       "error": null,
-      "seconds": 0.000242
+      "seconds": 0.000212
     },
     {
       "method": "asked",
@@ -344,7 +344,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 3.1e-05
+      "seconds": 2.3e-05
     },
     {
       "method": "record",
@@ -363,7 +363,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.002611
+      "seconds": 0.002594
     },
     {
       "method": "notes",
@@ -601,7 +601,7 @@
         ]
       },
       "error": null,
-      "seconds": 2e-05
+      "seconds": 2.1e-05
     },
     {
       "method": "suggest",
@@ -635,7 +635,7 @@
         "answer_key_hint": "Food ordering backend for the campus canteen. SE Lab (CS304) mini project, group 7."
       },
       "error": null,
-      "seconds": 0.000304
+      "seconds": 0.000285
     },
     {
       "method": "asked",
@@ -644,7 +644,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 1.8e-05
+      "seconds": 2.8e-05
     },
     {
       "method": "record",
@@ -663,7 +663,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.001907
+      "seconds": 0.001978
     },
     {
       "method": "notes",
@@ -911,7 +911,7 @@
         ]
       },
       "error": null,
-      "seconds": 2e-05
+      "seconds": 1.8e-05
     },
     {
       "method": "suggest",
@@ -933,7 +933,7 @@
         "answer_key_hint": "line 24 uses 0 instead of 1; changes constant 0 to 1, altering threshold or limit"
       },
       "error": null,
-      "seconds": 0.002757
+      "seconds": 0.002763
     },
     {
       "method": "asked",
@@ -942,7 +942,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 3.6e-05
+      "seconds": 2.2e-05
     },
     {
       "method": "record",
@@ -961,7 +961,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.001152
+      "seconds": 0.00112
     },
     {
       "method": "notes",
@@ -1219,7 +1219,7 @@
         ]
       },
       "error": null,
-      "seconds": 2e-05
+      "seconds": 1.8e-05
     },
     {
       "method": "report",
@@ -1819,7 +1819,7 @@
         "schema_version": "1.0"
       },
       "error": null,
-      "seconds": 0.006707
+      "seconds": 0.006675
     }
   ],
   "run_warnings": []

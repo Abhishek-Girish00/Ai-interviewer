@@ -322,7 +322,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.584183
+      "seconds": 0.429022
     },
     {
       "method": "suggest",
@@ -349,7 +349,7 @@
         "answer_key_hint": "Notes for the terminal, like the chat with yourself on your phone. You type a line, it is saved with the time. Later you search for it."
       },
       "error": null,
-      "seconds": 0.000156
+      "seconds": 0.000162
     },
     {
       "method": "asked",
@@ -358,7 +358,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 2e-05
+      "seconds": 1.8e-05
     },
     {
       "method": "record",
@@ -377,7 +377,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.00246
+      "seconds": 0.002463
     },
     {
       "method": "notes",
@@ -629,7 +629,7 @@
         ]
       },
       "error": null,
-      "seconds": 2.1e-05
+      "seconds": 2e-05
     },
     {
       "method": "suggest",
@@ -672,7 +672,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 1.5e-05
+      "seconds": 2e-05
     },
     {
       "method": "record",
@@ -691,7 +691,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.001667
+      "seconds": 0.001565
     },
     {
       "method": "notes",
@@ -953,7 +953,7 @@
         ]
       },
       "error": null,
-      "seconds": 1.5e-05
+      "seconds": 1.4e-05
     },
     {
       "method": "suggest",
@@ -982,7 +982,7 @@
         "answer_key_hint": "module src/rng.js (makeRng) interacts with neighboring modules"
       },
       "error": null,
-      "seconds": 0.002086
+      "seconds": 0.002074
     },
     {
       "method": "asked",
@@ -1010,7 +1010,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.001556
+      "seconds": 0.001616
     },
     {
       "method": "notes",
@@ -1282,7 +1282,7 @@
         ]
       },
       "error": null,
-      "seconds": 2.4e-05
+      "seconds": 1.9e-05
     },
     {
       "method": "report",
@@ -1875,7 +1875,7 @@
         "schema_version": "1.0"
       },
       "error": null,
-      "seconds": 0.006072
+      "seconds": 0.00593
     }
   ],
   "run_warnings": []

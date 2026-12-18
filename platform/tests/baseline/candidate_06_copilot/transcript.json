@@ -289,7 +289,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.527012
+      "seconds": 0.394269
     },
     {
       "method": "suggest",
@@ -316,7 +316,7 @@
         "answer_key_hint": "A small persistent key value store in C++17. One process, one log file, everything else in memory. I wrote it to understand how a store keeps data safe across r"
       },
       "error": null,
-      "seconds": 0.000134
+      "seconds": 0.000143
     },
     {
       "method": "asked",
@@ -325,7 +325,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 2.2e-05
+      "seconds": 3.1e-05
     },
     {
       "method": "record",
@@ -344,7 +344,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.00173
+      "seconds": 0.001684
     },
     {
       "method": "notes",
@@ -563,7 +563,7 @@
         ]
       },
       "error": null,
-      "seconds": 2.1e-05
+      "seconds": 1.9e-05
     },
     {
       "method": "suggest",
@@ -597,7 +597,7 @@
         "answer_key_hint": "A small persistent key value store in C++17. One process, one log file, everything else in memory. I wrote it to understand how a store keeps data safe across r"
       },
       "error": null,
-      "seconds": 0.000167
+      "seconds": 0.000179
     },
     {
       "method": "asked",
@@ -625,7 +625,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.001222
+      "seconds": 0.001072
     },
     {
       "method": "notes",
@@ -854,7 +854,7 @@
         ]
       },
       "error": null,
-      "seconds": 2e-05
+      "seconds": 1.8e-05
     },
     {
       "method": "suggest",
@@ -883,7 +883,7 @@
         "answer_key_hint": "module src/trace.cpp (read_trace) interacts with neighboring modules"
       },
       "error": null,
-      "seconds": 0.001305
+      "seconds": 0.001291
     },
     {
       "method": "asked",
@@ -892,7 +892,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 1.9e-05
+      "seconds": 1.8e-05
     },
     {
       "method": "record",
@@ -911,7 +911,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.000894
+      "seconds": 0.00086
     },
     {
       "method": "notes",
@@ -1150,7 +1150,7 @@
         ]
       },
       "error": null,
-      "seconds": 1.4e-05
+      "seconds": 1.8e-05
     },
     {
       "method": "report",
@@ -1722,7 +1722,7 @@
         "schema_version": "1.0"
       },
       "error": null,
-      "seconds": 0.005531
+      "seconds": 0.005659
     }
   ],
   "run_warnings": []

@@ -70,9 +70,9 @@
                   {
                     "type": "code",
                     "repo": "jotter-api",
-                    "path": "demo.py",
-                    "start_line": 37,
-                    "end_line": 81
+                    "path": "jotter/store.py",
+                    "start_line": 31,
+                    "end_line": 32
                   },
                   {
                     "type": "code",
@@ -323,7 +323,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.506418
+      "seconds": 0.331116
     },
     {
       "method": "suggest",
@@ -350,7 +350,7 @@
         "answer_key_hint": "A small REST API for personal notes, written in Python with only the standard library (`http.server`, no Flask or FastAPI). I made it in the summer break to und"
       },
       "error": null,
-      "seconds": 0.000131
+      "seconds": 0.000132
     },
     {
       "method": "asked",
@@ -359,7 +359,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 2.5e-05
+      "seconds": 2.6e-05
     },
     {
       "method": "record",
@@ -378,7 +378,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.001734
+      "seconds": 0.001665
     },
     {
       "method": "notes",
@@ -393,9 +393,9 @@
               {
                 "type": "code",
                 "repo": "jotter-api",
-                "path": "demo.py",
-                "start_line": 37,
-                "end_line": 81
+                "path": "jotter/store.py",
+                "start_line": 31,
+                "end_line": 32
               },
               {
                 "type": "code",
@@ -609,7 +609,7 @@
         ]
       },
       "error": null,
-      "seconds": 2.6e-05
+      "seconds": 2.2e-05
     },
     {
       "method": "suggest",
@@ -643,7 +643,7 @@
         "answer_key_hint": "A small REST API for personal notes, written in Python with only the standard library (`http.server`, no Flask or FastAPI). I made it in the summer break to und"
       },
       "error": null,
-      "seconds": 0.000187
+      "seconds": 0.000196
     },
     {
       "method": "asked",
@@ -652,7 +652,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 1.6e-05
+      "seconds": 1.7e-05
     },
     {
       "method": "record",
@@ -671,7 +671,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.001138
+      "seconds": 0.001016
     },
     {
       "method": "notes",
@@ -686,9 +686,9 @@
               {
                 "type": "code",
                 "repo": "jotter-api",
-                "path": "demo.py",
-                "start_line": 37,
-                "end_line": 81
+                "path": "jotter/store.py",
+                "start_line": 31,
+                "end_line": 32
               },
               {
                 "type": "code",
@@ -912,7 +912,7 @@
         ]
       },
       "error": null,
-      "seconds": 1.4e-05
+      "seconds": 2e-05
     },
     {
       "method": "suggest",
@@ -941,7 +941,7 @@
         "answer_key_hint": "module logtally/stats.py (percentile) interacts with neighboring modules"
       },
       "error": null,
-      "seconds": 0.001572
+      "seconds": 0.001617
     },
     {
       "method": "asked",
@@ -950,7 +950,7 @@
       },
       "result": {},
       "error": null,
-      "seconds": 2.9e-05
+      "seconds": 2e-05
     },
     {
       "method": "record",
@@ -969,7 +969,7 @@
         ]
       },
       "error": null,
-      "seconds": 0.000891
+      "seconds": 0.000832
     },
     {
       "method": "notes",
@@ -984,9 +984,9 @@
               {
                 "type": "code",
                 "repo": "jotter-api",
-                "path": "demo.py",
-                "start_line": 37,
-                "end_line": 81
+                "path": "jotter/store.py",
+                "start_line": 31,
+                "end_line": 32
               },
               {
                 "type": "code",
@@ -1220,7 +1220,7 @@
         ]
       },
       "error": null,
-      "seconds": 2e-05
+      "seconds": 2.1e-05
     },
     {
       "method": "report",
@@ -1806,7 +1806,7 @@
         "schema_version": "1.0"
       },
       "error": null,
-      "seconds": 0.005838
+      "seconds": 0.00591
     }
   ],
   "run_warnings": []
