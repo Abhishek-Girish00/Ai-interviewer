@@ -119,3 +119,16 @@
 - **Anything not verified**: Real image OCR (optional and off by default); blank PDF `needs_ocr=True` verified directly.
 - **Decisions made and why**: Kept repo URLs cleanly attached as provenance while verifying non-URL profile fields never contain quarantined header tokens; stripped trailing `!?` in addition to `.,;:)>]'"` during link normalization.
 - **Next step**: Step 6 — Repository store and resolver (offline first).
+
+## Step 6: Repository store and resolver (offline first)
+
+- **Step**: 6 — Repository store and resolver (offline first)
+- **What was built**:
+  - `platform/fetch/store.py`: content-addressed read-only store (`repo_store/<host>/<owner>/<repo>@<head_sha>`) with `index.json`, hardened branch normalization to `main` (stripping remotes/tags), signal indexing, and `seed_sample_bundles` loading all 6 sample candidates' 12 repos cleanly.
+  - `platform/fetch/resolver.py`: offline-first `resolve(link, settings, store)` (cache -> optional network -> `NotFound`) plus strict 2-signal `discover_repo_via_profile` (`NAME_SIMILARITY_THRESHOLD = 0.78` AND README/manifest technology overlap >= 1 -> `provenance = "matched via profile"`).
+  - `platform/tests/test_step6_store_resolver.py`: verifies offline resolution of all 12 sample repos, read-only permissions, near-miss rejection, and exact brief SHA-256 parity with Step 0 baseline across all 6 samples.
+- **Commands run and results**:
+  - `make lint && .venv/bin/pytest -q tests/test_step6_store_resolver.py` -> **2 passed in 4.00s** (54 total tests pass), `ruff check .` passed, `mypy` passed (20 source files).
+- **Anything not verified**: None for Step 6.
+- **Decisions made and why**: Enforced strict conjunction of normalized slug/title similarity >= 0.78 and manifest/README technology overlap so near-miss names like `selfchat-v2-cloud` or mismatched stacks fail cleanly to `NotFound`.
+- **Next step**: Step 7 — Safe cloner and branch normaliser.
