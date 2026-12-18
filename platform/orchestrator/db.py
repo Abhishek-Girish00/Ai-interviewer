@@ -75,6 +75,8 @@ CREATE TABLE IF NOT EXISTS uploads (
     candidate_id TEXT NOT NULL REFERENCES candidates(candidate_id) ON DELETE CASCADE,
     original_filename_quarantined TEXT NOT NULL,
     stored_path TEXT NOT NULL,
+    companion_pdf_path TEXT,
+    sample_build_results_json TEXT,
     file_kind TEXT NOT NULL,
     byte_size INTEGER NOT NULL,
     resume_sha256 TEXT NOT NULL,
@@ -444,8 +446,9 @@ class PlatformDB:
                     """
                     INSERT INTO uploads(
                         upload_id, batch_id, candidate_id, original_filename_quarantined,
-                        stored_path, file_kind, byte_size, resume_sha256, upload_order, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        stored_path, companion_pdf_path, sample_build_results_json,
+                        file_kind, byte_size, resume_sha256, upload_order, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         uid,
@@ -453,6 +456,8 @@ class PlatformDB:
                         cid,
                         str(item.get("original_filename", "resume")),
                         str(item["stored_path"]),
+                        item.get("companion_pdf_path"),
+                        _json_dumps(item["sample_build_results"]) if item.get("sample_build_results") is not None else None,
                         str(item.get("file_kind", "txt")),
                         int(item.get("byte_size", 0)),
                         sha,
@@ -496,7 +501,11 @@ class PlatformDB:
         """Return non-quarantined storage metadata (never passes original filename downstream)."""
         with self.transaction() as conn:
             row = conn.execute(
-                "SELECT upload_id, stored_path, file_kind, byte_size, resume_sha256 FROM uploads WHERE candidate_id = ?",
+                """
+                SELECT upload_id, stored_path, companion_pdf_path, sample_build_results_json,
+                       file_kind, byte_size, resume_sha256
+                FROM uploads WHERE candidate_id = ?
+                """,
                 (candidate_id,),
             ).fetchone()
             if not row:
@@ -504,6 +513,12 @@ class PlatformDB:
             return {
                 "upload_id": str(row["upload_id"]),
                 "stored_path": str(row["stored_path"]),
+                "companion_pdf_path": str(row["companion_pdf_path"]) if row["companion_pdf_path"] else None,
+                "sample_build_results": (
+                    json.loads(str(row["sample_build_results_json"]))
+                    if row["sample_build_results_json"]
+                    else None
+                ),
                 "file_kind": str(row["file_kind"]),
                 "byte_size": int(row["byte_size"]),
                 "resume_sha256": str(row["resume_sha256"]),

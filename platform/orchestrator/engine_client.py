@@ -443,6 +443,13 @@ class EngineCoordinator:
         if proc is not None:
             proc.kill()
 
+    def close_interview(self, interview_id: str) -> None:
+        """Gracefully close an idle engine subprocess while retaining its EventStore history for replay."""
+        with self._lock:
+            proc = self._procs.pop(interview_id, None)
+        if proc is not None:
+            proc.close(timeout=EXIT_TIMEOUT_S)
+
     def run_rank(
         self,
         *,
