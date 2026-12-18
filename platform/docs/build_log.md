@@ -79,3 +79,20 @@
 - **Anything not verified**: Docker `--network none` subprocess path tested via command builder unit logic; Docker container runtime execution verified in Step 20.
 - **Decisions made and why**: Enforced `PYTHONHASHSEED=0` on spawned engine subprocesses per Step 2 decision; used dedicated stdout/stderr reader threads with `queue.Queue.get(timeout=...)` for reliable cross-thread wall-clock timeout enforcement.
 - **Next step**: Step 4 — Job description library.
+
+## Step 4: Job description library
+
+- **Step**: 4 — Job description library
+- **What was built**:
+  - `platform/jd_library/data/*.md` (40 curated role descriptions spanning 24+ engineering roles including Junior/Mid/Senior tiers for 8 families, 5–8 must-have and 3–6 nice-to-have bullets each) + `metadata.json`.
+  - `platform/jd_library/parse.py`: read-only wrapper around `interviewer.ingest.parse_job_description_markdown`.
+  - `platform/jd_library/checker.py`: vagueness detector + prose-to-engine-Markdown converter recording per-bullet cue rules (`section_label_*`, `cue_word_*`, `default_requirement_must_have`) with round-trip verification.
+  - `platform/jd_library/matcher.py`: deterministic TF-IDF resume-to-JD matcher returning top 3 matches with matching terms.
+  - `platform/jd_library/library.py`: library CRUD API (`list_jobs`, `search_jobs`, `get_job`, `duplicate_job`, `edit_job` with version archive, `import_job`, `export_job_markdown`, refusing zero-requirement files).
+  - `platform/tests/test_step4_jd_library.py`: 5 test suites covering catalog counts, 10 hand-labelled JDs, checker/converter, 6-sample matcher, and CRUD/versioning.
+- **Commands run and results**:
+  - `.venv/bin/python -m jd_library.seed_data` -> `BUILT_JD_CATALOG count=40`.
+  - `cd platform && make test lint` -> **9 passed in 18.80s**, `ruff check .` passed, `mypy` passed (14 source files).
+- **Anything not verified**: None for Step 4.
+- **Decisions made and why**: Only treat lines as converter headings when not prefixed by bullet markers so bullets containing words like `"Bonus experience..."` remain requirements instead of being skipped as headings.
+- **Next step**: Step 5 — Resume extraction with provenance.
