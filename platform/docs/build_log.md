@@ -66,3 +66,16 @@
 - `make test lint`: **1 passed in 7.44s** (`test_engine_fields_unchanged`), `ruff check .` passed, `mypy` passed.
 - Step 2 Gate: **GREEN**.
 - **Next step**: Step 3 — Engine client and event log.
+
+## Step 3: Engine client and event log
+
+- **Step**: 3 — Engine client and event log
+- **What was built**:
+  - `platform/orchestrator/events.py`: append-only SQLite `events` store (`EventStore`) with WAL mode, atomic per-interview `sequence_number`, canonical SHA-256 hashing.
+  - `platform/orchestrator/engine_client.py`: process-per-interview `EngineProcess` & `EngineCoordinator` with JSON-lines stdin/stdout RPC, `600s` (`start`/`rank`) and `20s` (turn calls) timeouts, `10s` graceful EOF exit check, per-interview `RLock`, crash recovery via SQLite replay, error surfacing, `rank()` stateless runner, `replay()`, and PII/answer-scrubbed structured logs.
+  - `platform/tests/test_step3_engine_client.py`: tests all 12 sample runs (`6 samples x 2 modes`) matching Step 0 SHA-256 baseline, exact replay `'identical'`, SIGKILL mid-interview recovery, timeout kill, error propagation, and zero PII in logs.
+- **Commands run and results**:
+  - `cd platform && make test lint` -> **4 passed** (`test_engine_regression.py` + `test_step3_engine_client.py`), `ruff check .` passed, `mypy` passed (9 source files).
+- **Anything not verified**: Docker `--network none` subprocess path tested via command builder unit logic; Docker container runtime execution verified in Step 20.
+- **Decisions made and why**: Enforced `PYTHONHASHSEED=0` on spawned engine subprocesses per Step 2 decision; used dedicated stdout/stderr reader threads with `queue.Queue.get(timeout=...)` for reliable cross-thread wall-clock timeout enforcement.
+- **Next step**: Step 4 — Job description library.
