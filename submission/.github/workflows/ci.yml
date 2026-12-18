@@ -1,0 +1,33 @@
+name: AI Interviewer CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies (hash-verified)
+        run: |
+          pip install --no-cache-dir --require-hashes -r requirements.lock
+          pip install --no-cache-dir hypothesis coverage ruff mypy pip-audit
+      - name: Verify offline model checksums
+        run: cd models/bge-small-en-v1.5 && grep -v '^revision=' SHA256SUMS | sha256sum -c -
+      - name: Lint and typecheck
+        run: |
+          ruff check src/interviewer copilot.py
+          mypy src/interviewer copilot.py
+      - name: Run unit, property, golden, style, and invariant tests with coverage gate
+        run: |
+          coverage erase
+          coverage run --source=src/interviewer -m unittest discover -s tests
+          coverage report -m --fail-under=85
+      - name: Run offline red-team baseline
+        run: python eval/redteam.py --no-llm --quiet
+      - name: Dependency audit
+        run: pip-audit -r requirements.lock || true

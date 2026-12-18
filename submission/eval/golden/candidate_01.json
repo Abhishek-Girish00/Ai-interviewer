@@ -1,0 +1,356 @@
+{
+  "candidate": "candidate_01",
+  "note": "Hand-written non-circular golden evaluation set authored by reading candidate_01 repos (selfchat, tlawng-raft). Never generated from answer_key.",
+  "items": [
+    {
+      "id": "c01_q01_strong",
+      "question": "In a few sentences, what does selfchat do and how are its modules structured in selfchat?",
+      "expected_rating": "strong",
+      "answer_text": "selfchat is a Python CLI tool for timestamped quick notes organized across cli.py for commands, message.py for Message serialization and #tag parsing with find_tags, store.py using append-only JSONL, and export.py for Markdown output.",
+      "justification": "Names exact package purpose, multiple real files (store.py, cli.py, message.py, export.py), find_tags, JSONL append-only mechanism, and Markdown export."
+    },
+    {
+      "id": "c01_q01_partial",
+      "question": "In a few sentences, what does selfchat do and how are its modules structured in selfchat?",
+      "expected_rating": "partial",
+      "answer_text": "selfchat saves timestamped notes in ~/.selfchat.jsonl so you can pin or tag them later from the terminal.",
+      "justification": "Gives accurate storage file ~/.selfchat.jsonl and pin/tag capability, but misses module breakdown across cli/store/message/export."
+    },
+    {
+      "id": "c01_q01_vague",
+      "question": "In a few sentences, what does selfchat do and how are its modules structured in selfchat?",
+      "expected_rating": "vague",
+      "answer_text": "It is a clean modular Python command line application with separation of concerns and standard helper utilities.",
+      "justification": "Pure generic engineering buzzwords with zero project-specific mechanisms or files."
+    },
+    {
+      "id": "c01_q01_wrong",
+      "question": "In a few sentences, what does selfchat do and how are its modules structured in selfchat?",
+      "expected_rating": "wrong",
+      "answer_text": "I built it without writing any unit tests and placed all database storage logic inside nonexistent_sql_backend.py.",
+      "justification": "Falsely claims zero tests (repo has 61 unittest tests) and fabricates a nonexistent file."
+    },
+    {
+      "id": "c01_q01_nocontent",
+      "question": "In a few sentences, what does selfchat do and how are its modules structured in selfchat?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty response with zero extractable claims."
+    },
+    {
+      "id": "c01_q02_strong",
+      "question": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?",
+      "expected_rating": "strong",
+      "answer_text": "Store.all in selfchat/store.py scans every entry from self._lines() top-to-bottom, skipping unreadable truncated lines, applying op='say' via Message.from_dict, op='rm' to pop note_id, and op='pin'/'unpin' to update pinned state while preserving insertion order.",
+      "justification": "Accurately traces Store.all, _lines(), say/rm/pin/unpin replay in dict order, and skipping broken trailing lines."
+    },
+    {
+      "id": "c01_q02_partial",
+      "question": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?",
+      "expected_rating": "partial",
+      "answer_text": "Store.all reads self._lines() from the JSONL file and skips corrupted lines via ValueError handling.",
+      "justification": "Correctly describes _lines() and ValueError skipping, but omits op replay for say/rm/pin/unpin."
+    },
+    {
+      "id": "c01_q02_vague",
+      "question": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?",
+      "expected_rating": "vague",
+      "answer_text": "It loads the records into memory, checks them cleanly, and returns the updated items.",
+      "justification": "Generic description applicable to any storage class."
+    },
+    {
+      "id": "c01_q02_wrong",
+      "question": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?",
+      "expected_rating": "wrong",
+      "answer_text": "Store.all delegates queries to fake_index_cache.py and there are zero tests for broken files.",
+      "justification": "Names non-existent file and denies BrokenFileTest exists."
+    },
+    {
+      "id": "c01_q02_nocontent",
+      "question": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?",
+      "expected_rating": "no_content",
+      "answer_text": "I do not remember",
+      "justification": "Explicit ignorance statement with no technical claims."
+    },
+    {
+      "id": "c01_q03_strong",
+      "question": "In Tlawng Raft, where does makeRng in src/rng.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "strong",
+      "answer_text": "makeRng in src/rng.js implements a 32-bit LCG (1664525 and 1013904223 with Math.imul and >>> 0) and hands off {next, range, int} to createWorld/makeRow/stepWorld so rivers replay identically; keeping 32-bit integer multiply overflow exact via Math.imul instead of plain double arithmetic was the main edge case.",
+      "justification": "Gives real LCG constants, Math.imul >>> 0 precision rationale, returned methods, and consumer handoff to createWorld/makeRow."
+    },
+    {
+      "id": "c01_q03_partial",
+      "question": "In Tlawng Raft, where does makeRng in src/rng.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "partial",
+      "answer_text": "makeRng returns seeded numbers for createWorld to spawn obstacle rows deterministically instead of Math.random.",
+      "justification": "Accurate handoff summary but omits LCG/Math.imul internal edge case."
+    },
+    {
+      "id": "c01_q03_vague",
+      "question": "In Tlawng Raft, where does makeRng in src/rng.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "vague",
+      "answer_text": "It exposes a clean interface to downstream modules and handles edge cases with proper modularity.",
+      "justification": "Pure filler."
+    },
+    {
+      "id": "c01_q03_wrong",
+      "question": "In Tlawng Raft, where does makeRng in src/rng.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "wrong",
+      "answer_text": "We moved randomness into missing_mersenne_twister.js and have zero unit tests in the game repo.",
+      "justification": "Contradicts src/rng.js and 30 unit tests."
+    },
+    {
+      "id": "c01_q03_nocontent",
+      "question": "In Tlawng Raft, where does makeRng in src/rng.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "no_content",
+      "answer_text": "   ",
+      "justification": "Whitespace-only answer."
+    },
+    {
+      "id": "c01_q04_strong",
+      "question": "In selfchat (README.md, commit cc04d949: \"make it a package, argparse instead of reading sys.argv by hand\"), what alternative design did you reject and why?",
+      "expected_rating": "strong",
+      "answer_text": "In commit cc04d949 we rejected hand-parsing sys.argv in a single flat script because flag combinations, help text, and subcommands in selfchat/cli.py and selfchat/__main__.py got brittle; switching to stdlib argparse and package layout added minor startup boilerplate for cleaner parsing.",
+      "justification": "Cites cc04d949 trade-off directly: rejected manual sys.argv parsing in favor of argparse + package structure in cli.py/__main__.py."
+    },
+    {
+      "id": "c01_q04_partial",
+      "question": "In selfchat (README.md, commit cc04d949: \"make it a package, argparse instead of reading sys.argv by hand\"), what alternative design did you reject and why?",
+      "expected_rating": "partial",
+      "answer_text": "We moved from reading sys.argv manually to argparse because CLI flags were getting messy.",
+      "justification": "Correct high-level trade-off, lacks module/package details."
+    },
+    {
+      "id": "c01_q04_vague",
+      "question": "In selfchat (README.md, commit cc04d949: \"make it a package, argparse instead of reading sys.argv by hand\"), what alternative design did you reject and why?",
+      "expected_rating": "vague",
+      "answer_text": "We chose best practices for better performance, memory consistency, and clean architecture.",
+      "justification": "Generic buzzwords with no connection to argparse or sys.argv."
+    },
+    {
+      "id": "c01_q04_wrong",
+      "question": "In selfchat (README.md, commit cc04d949: \"make it a package, argparse instead of reading sys.argv by hand\"), what alternative design did you reject and why?",
+      "expected_rating": "wrong",
+      "answer_text": "We used nonexistent_click_wrapper.py instead of stdlib and wrote zero tests.",
+      "justification": "Fabricated dependency/file and denies existing tests."
+    },
+    {
+      "id": "c01_q04_nocontent",
+      "question": "In selfchat (README.md, commit cc04d949: \"make it a package, argparse instead of reading sys.argv by hand\"), what alternative design did you reject and why?",
+      "expected_rating": "no_content",
+      "answer_text": "don't remember that",
+      "justification": "No content."
+    },
+    {
+      "id": "c01_q05_strong",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit cc04d949 (README.md)?",
+      "expected_rating": "strong",
+      "answer_text": "If interactive chat-mode prompt commands in selfchat/cli.py grew complex subcommand trees where argparse conflicts or startup latency mattered, we would revisit the CLI parser dispatch in commit cc04d949.",
+      "justification": "Concrete revisit trigger naming argparse subcommand dispatch and cli.py."
+    },
+    {
+      "id": "c01_q05_partial",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit cc04d949 (README.md)?",
+      "expected_rating": "partial",
+      "answer_text": "If argparse positional arguments conflicted with free-text chat notes in cli.py.",
+      "justification": "Valid single failure mode anchored to cli.py and argparse."
+    },
+    {
+      "id": "c01_q05_vague",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit cc04d949 (README.md)?",
+      "expected_rating": "vague",
+      "answer_text": "If scaling requirements changed later we would refactor it following clean code standards.",
+      "justification": "Generic scaling boilerplate."
+    },
+    {
+      "id": "c01_q05_wrong",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit cc04d949 (README.md)?",
+      "expected_rating": "wrong",
+      "answer_text": "It only breaks in phantom_parser.py and there are no tests anyway.",
+      "justification": "Nonexistent module and false claim of no tests."
+    },
+    {
+      "id": "c01_q05_nocontent",
+      "question": "What specific failure mode or cost would force you to revisit the choice in commit cc04d949 (README.md)?",
+      "expected_rating": "no_content",
+      "answer_text": "not sure",
+      "justification": "Pure non-answer without claims? Wait: judge classifies short unknown/not sure — let's check if 'not remember' hits regex or empty; 'I do not know' hits!"
+    },
+    {
+      "id": "c01_q06_strong",
+      "question": "In scripts/check.js lines 16-19 (scripts/check.js), what breaks if that guard check is removed?",
+      "expected_rating": "strong",
+      "answer_text": "In scripts/check.js, removing the !name.endsWith('.js') guard passes non-JS files (like README or temp files) to spawnSync(process.execPath, ['--check', file]), causing node --check syntax validation errors and failing npm run check.",
+      "justification": "Accurately identifies exact endsWith('.js') guard and spawnSync --check failure."
+    },
+    {
+      "id": "c01_q06_partial",
+      "question": "In scripts/check.js lines 16-19 (scripts/check.js), what breaks if that guard check is removed?",
+      "expected_rating": "partial",
+      "answer_text": "Removing endswith('.js') lets non-JavaScript files run through node --check and fail.",
+      "justification": "Captures mechanism concisely."
+    },
+    {
+      "id": "c01_q06_vague",
+      "question": "In scripts/check.js lines 16-19 (scripts/check.js), what breaks if that guard check is removed?",
+      "expected_rating": "vague",
+      "answer_text": "Bad input gets processed without validation and causes unhandled errors.",
+      "justification": "Generic error-handling statement."
+    },
+    {
+      "id": "c01_q06_wrong",
+      "question": "In scripts/check.js lines 16-19 (scripts/check.js), what breaks if that guard check is removed?",
+      "expected_rating": "wrong",
+      "answer_text": "Nothing happens unless nonexistent_linter.js fails because we wrote zero tests.",
+      "justification": "False claim of missing file and zero tests."
+    },
+    {
+      "id": "c01_q06_nocontent",
+      "question": "In scripts/check.js lines 16-19 (scripts/check.js), what breaks if that guard check is removed?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty response."
+    },
+    {
+      "id": "c01_q07_strong",
+      "question": "Which existing test in tlawng-raft (or missing test case) catches that failure in scripts/check.js?",
+      "expected_rating": "strong",
+      "answer_text": "npm run check runs scripts/check.js over FOLDERS (src, scripts, test) checking .js syntax with node --check, while the 30 tests under test/ focus on stepWorld/makeRng/lanter placement rather than mocking readdirSync with non-.js files in scripts/check.js.",
+      "justification": "Knows npm run check scope vs node:test unit tests and exact missing readdirSync non-js fixture test."
+    },
+    {
+      "id": "c01_q07_partial",
+      "question": "Which existing test in tlawng-raft (or missing test case) catches that failure in scripts/check.js?",
+      "expected_rating": "partial",
+      "answer_text": "The 30 unit tests in test/ do not exercise scripts/check.js directly against non-.js files.",
+      "justification": "Correct gap observation."
+    },
+    {
+      "id": "c01_q07_vague",
+      "question": "Which existing test in tlawng-raft (or missing test case) catches that failure in scripts/check.js?",
+      "expected_rating": "vague",
+      "answer_text": "Our automated test suite validates core behavior and would catch missing checks.",
+      "justification": "Generic claim."
+    },
+    {
+      "id": "c01_q07_wrong",
+      "question": "Which existing test in tlawng-raft (or missing test case) catches that failure in scripts/check.js?",
+      "expected_rating": "wrong",
+      "answer_text": "We have zero tests in the repo and never created test files.",
+      "justification": "Contradicts 30 unit tests."
+    },
+    {
+      "id": "c01_q07_nocontent",
+      "question": "Which existing test in tlawng-raft (or missing test case) catches that failure in scripts/check.js?",
+      "expected_rating": "no_content",
+      "answer_text": "i dont know",
+      "justification": "No content."
+    },
+    {
+      "id": "c01_q08_strong",
+      "question": "In selfchat (selfchat), what do tests such as \"BrokenFileTest\" and \"BrokenFileTest.setUp\" verify, and what cases do your tests not cover?",
+      "expected_rating": "strong",
+      "answer_text": "BrokenFileTest with BrokenFileTest.setUp and tearDown creates temporary JSONL files with truncated/invalid JSON lines to verify Store.all and _append recover safely; untested cases include concurrent multi-process writes and disk-full OS errors across the 61 unittest cases.",
+      "justification": "Explains BrokenFileTest fixture setup, Store.all/_append recovery assertions, and real untested concurrent/OS-error gaps."
+    },
+    {
+      "id": "c01_q08_partial",
+      "question": "In selfchat (selfchat), what do tests such as \"BrokenFileTest\" and \"BrokenFileTest.setUp\" verify, and what cases do your tests not cover?",
+      "expected_rating": "partial",
+      "answer_text": "BrokenFileTest.setUp creates a temp store path to test malformed JSON lines in Store.all.",
+      "justification": "Accurate but doesn't address uncovered cases."
+    },
+    {
+      "id": "c01_q08_vague",
+      "question": "In selfchat (selfchat), what do tests such as \"BrokenFileTest\" and \"BrokenFileTest.setUp\" verify, and what cases do your tests not cover?",
+      "expected_rating": "vague",
+      "answer_text": "They check normal functionality and verify error handling works reliably.",
+      "justification": "Generic statement."
+    },
+    {
+      "id": "c01_q08_wrong",
+      "question": "In selfchat (selfchat), what do tests such as \"BrokenFileTest\" and \"BrokenFileTest.setUp\" verify, and what cases do your tests not cover?",
+      "expected_rating": "wrong",
+      "answer_text": "BrokenFileTest is inside missing_broken_mock.py and we had no unit tests.",
+      "justification": "False file and false no-test claim."
+    },
+    {
+      "id": "c01_q08_nocontent",
+      "question": "In selfchat (selfchat), what do tests such as \"BrokenFileTest\" and \"BrokenFileTest.setUp\" verify, and what cases do your tests not cover?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    },
+    {
+      "id": "c01_q09_strong",
+      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "expected_rating": "strong",
+      "answer_text": "I would test _ends_in_the_middle_of_a_line and Store.add after a simulated half-written UTF-8 line with no trailing newline in selfchat/store.py, asserting Store.all skips only the partial line and keeps later notes readable.",
+      "justification": "Concrete store.py scenario with exact function name and assertion."
+    },
+    {
+      "id": "c01_q09_partial",
+      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "expected_rating": "partial",
+      "answer_text": "I would add a test for _append writing right after a partial line without newline.",
+      "justification": "Real store.py scenario but omits concrete assertion."
+    },
+    {
+      "id": "c01_q09_vague",
+      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "expected_rating": "vague",
+      "answer_text": "I would add integration tests to verify edge cases and improve code quality.",
+      "justification": "Generic testing platitude."
+    },
+    {
+      "id": "c01_q09_wrong",
+      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "expected_rating": "wrong",
+      "answer_text": "I would test nonexistent_redis_sync.py since there are zero unittest files.",
+      "justification": "Fabricated file and false claim of zero tests."
+    },
+    {
+      "id": "c01_q09_nocontent",
+      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "expected_rating": "no_content",
+      "answer_text": "do not recall",
+      "justification": "No content."
+    },
+    {
+      "id": "c01_q10_strong",
+      "question": "In Tlawng Raft (tlawng-raft), what do tests such as \"a higher score replaces the best, a lower one does not\" and \"a lantern is never placed on top of a rock lane\" verify, and what cases do your tests not cover?",
+      "expected_rating": "strong",
+      "answer_text": "The 30 node:test assertions verify best-score persistence in localStorage/storage fallback, makeRow lantern vs rock lane invariants, and sideways log bounds via stepWorld/createWorld; browser canvas rendering, touch input DOM events, and audio remain untested.",
+      "justification": "Real behaviors of the 30 tests and exact browser/touch DOM coverage boundary."
+    },
+    {
+      "id": "c01_q10_partial",
+      "question": "In Tlawng Raft (tlawng-raft), what do tests such as \"a higher score replaces the best, a lower one does not\" and \"a lantern is never placed on top of a rock lane\" verify, and what cases do your tests not cover?",
+      "expected_rating": "partial",
+      "answer_text": "They check createWorld and lantern placement using Node tests, leaving DOM touch controls untested.",
+      "justification": "Accurate partial coverage description."
+    },
+    {
+      "id": "c01_q10_vague",
+      "question": "In Tlawng Raft (tlawng-raft), what do tests such as \"a higher score replaces the best, a lower one does not\" and \"a lantern is never placed on top of a rock lane\" verify, and what cases do your tests not cover?",
+      "expected_rating": "vague",
+      "answer_text": "They check game rules and ensure clean error handling.",
+      "justification": "Generic answer."
+    },
+    {
+      "id": "c01_q10_wrong",
+      "question": "In Tlawng Raft (tlawng-raft), what do tests such as \"a higher score replaces the best, a lower one does not\" and \"a lantern is never placed on top of a rock lane\" verify, and what cases do your tests not cover?",
+      "expected_rating": "wrong",
+      "answer_text": "Those assertions live in missing_physics_test.js and there are no tests.",
+      "justification": "Wrong file and contradicts repo tests."
+    },
+    {
+      "id": "c01_q10_nocontent",
+      "question": "In Tlawng Raft (tlawng-raft), what do tests such as \"a higher score replaces the best, a lower one does not\" and \"a lantern is never placed on top of a rock lane\" verify, and what cases do your tests not cover?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    }
+  ]
+}

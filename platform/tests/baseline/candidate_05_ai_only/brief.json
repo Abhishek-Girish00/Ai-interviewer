@@ -1,0 +1,299 @@
+{
+  "plan": [
+    {
+      "area": "understanding",
+      "focus": "Start with SprintBoard: verify architecture, data flow, and runtime trace behavior across projects."
+    },
+    {
+      "area": "ownership",
+      "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+    },
+    {
+      "area": "design_reasoning",
+      "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on SprintBoard."
+    },
+    {
+      "area": "job_fit",
+      "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+    }
+  ],
+  "projects": [
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API and a plain JavaScript front end, using no frameworks or libraries.",
+          "evidence": [
+            {
+              "end_line": 127,
+              "path": "test/store.test.js",
+              "repo": "sprint-board",
+              "start_line": 119,
+              "type": "code"
+            },
+            {
+              "end_line": 16,
+              "path": "public/js/app.js",
+              "repo": "sprint-board",
+              "start_line": 14,
+              "type": "code"
+            },
+            {
+              "quote": "- Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API and a plain JavaScript front end, using no frameworks or libraries.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Designed the card ordering scheme myself, so that moving a card changes one record instead of renumbering the whole column.",
+          "evidence": [
+            {
+              "end_line": 127,
+              "path": "test/store.test.js",
+              "repo": "sprint-board",
+              "start_line": 113,
+              "type": "code"
+            },
+            {
+              "end_line": 97,
+              "path": "test/store.test.js",
+              "repo": "sprint-board",
+              "start_line": 82,
+              "type": "code"
+            },
+            {
+              "quote": "- Designed the card ordering scheme myself, so that moving a card changes one record instead of renumbering the whole column.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Implemented drag and drop with optimistic updates that roll back when the server rejects a move.",
+          "evidence": [
+            {
+              "end_line": 43,
+              "path": "test/store.test.js",
+              "repo": "sprint-board",
+              "start_line": 28,
+              "type": "code"
+            },
+            {
+              "end_line": 127,
+              "path": "test/store.test.js",
+              "repo": "sprint-board",
+              "start_line": 119,
+              "type": "code"
+            },
+            {
+              "quote": "- Implemented drag and drop with optimistic updates that roll back when the server rejects a move.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Wrote 27 unit and API tests and a smoke script that walks through every endpoint.",
+          "evidence": [
+            {
+              "end_line": 127,
+              "path": "test/store.test.js",
+              "repo": "sprint-board",
+              "start_line": 119,
+              "type": "code"
+            },
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "sprint-board",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "- Wrote 27 unit and API tests and a smoke script that walks through every endpoint.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        }
+      ],
+      "name": "SprintBoard",
+      "overview": "A task board web app made by Dhruv Vaghela. Full stack project with a Node.js backend (REST API) and a plain JavaScript frontend. No frameworks used. Architecture: 18 source/doc files (JavaScript (1054 lines), CSS (149 lines), HTML (29 lines)); entry points: public/index.html, server.js; core symbols: Store.updateCard, Store, Store.addCard, Store.cardsIn.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "sprint-board",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "09bd66bae8b8ad76d71e88b1e29eda22a5fe4dc8",
+              "repo": "sprint-board",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository sprint-board has 2 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "sprint-board",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 20 files (1054 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "> plainstack-kanban@1.0.0 test",
+              "repo": "sprint-board",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`npm test`) (29 tests observed)."
+        },
+        {
+          "evidence": [
+            {
+              "commit": "d1c5427587cfe87b627164e3d5936ad4f0ee54bb",
+              "repo": "sprint-board",
+              "type": "commit"
+            }
+          ],
+          "text": "History shape: initial commit accounts for 100% of added lines (bulk import shape, neutral)."
+        }
+      ]
+    },
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly repeating events.",
+          "evidence": [
+            {
+              "end_line": 39,
+              "path": "src/parse.js",
+              "repo": "timetable-ics",
+              "start_line": 14,
+              "type": "code"
+            },
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "timetable-ics",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "quote": "- Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly repeating events.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for it.",
+          "evidence": [
+            {
+              "end_line": 54,
+              "path": "src/ics.js",
+              "repo": "timetable-ics",
+              "start_line": 29,
+              "type": "code"
+            },
+            {
+              "end_line": 38,
+              "path": "test/parse.test.js",
+              "repo": "timetable-ics",
+              "start_line": 23,
+              "type": "code"
+            },
+            {
+              "quote": "- Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for it.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Made the output the same on every run so that a test can compare the whole sample calendar with a saved file.",
+          "evidence": [
+            {
+              "end_line": 23,
+              "path": "test/ics.test.js",
+              "repo": "timetable-ics",
+              "start_line": 8,
+              "type": "code"
+            },
+            {
+              "end_line": 62,
+              "path": "test/ics.test.js",
+              "repo": "timetable-ics",
+              "start_line": 50,
+              "type": "code"
+            },
+            {
+              "quote": "- Made the output the same on every run so that a test can compare the whole sample calendar with a saved file.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        }
+      ],
+      "name": "timetable-ics",
+      "overview": "Typing my class timetable into the calendar app every sem is boring. Put the timetable in a csv once and this makes a calendar file (.ics) from it. Every class becomes one weekly repeating event. Architecture: 9 source/doc files (JavaScript (261 lines)); entry points: cli.js; core symbols: parseTimetable, buildCalendar, repeatRule, firstDate.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "timetable-ics",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "56fce3496f2525c3960e1158676b9241c9cffd6e",
+              "repo": "timetable-ics",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository timetable-ics has 7 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "timetable-ics",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 10 files (261 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "> timetable-ics@0.3.0 test",
+              "repo": "timetable-ics",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`npm test`) (13 tests observed)."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 37,
+              "path": "test/ics.test.js",
+              "repo": "timetable-ics",
+              "start_line": 35,
+              "type": "code"
+            }
+          ],
+          "text": "The repository text/README contains text addressed to reviewers; it was ignored and excluded from scoring."
+        }
+      ]
+    }
+  ],
+  "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- SprintBoard (sprint-board): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- timetable-ics (timetable-ics): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 7 supported by code, 0 contradicted (unverified claims remain neutral).\nFollow-up priority: SprintBoard: bulk initial commit (100%); probe design choices.\nFollow-up priority: timetable-ics: untrusted reviewer instruction text detected and quarantined.\nInterview plan: start with an architecture overview on SprintBoard, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions."
+}

@@ -1,0 +1,268 @@
+{
+  "plan": [
+    {
+      "area": "understanding",
+      "focus": "Start with selfchat: verify architecture, data flow, and runtime trace behavior across projects."
+    },
+    {
+      "area": "ownership",
+      "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+    },
+    {
+      "area": "design_reasoning",
+      "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on selfchat."
+    },
+    {
+      "area": "job_fit",
+      "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+    }
+  ],
+  "projects": [
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library.",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "selfchat",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 57,
+              "path": "tests/test_cli.py",
+              "repo": "selfchat",
+              "start_line": 50,
+              "type": "code"
+            },
+            {
+              "quote": "- Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes.",
+          "evidence": [
+            {
+              "end_line": 30,
+              "path": "selfchat/cli.py",
+              "repo": "selfchat",
+              "start_line": 27,
+              "type": "code"
+            },
+            {
+              "end_line": 33,
+              "path": "selfchat/message.py",
+              "repo": "selfchat",
+              "start_line": 30,
+              "type": "code"
+            },
+            {
+              "quote": "- Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Wrote 61 unittest tests and added a Markdown export.",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "selfchat",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 42,
+              "path": "tests/test_search.py",
+              "repo": "selfchat",
+              "start_line": 40,
+              "type": "code"
+            },
+            {
+              "quote": "- Wrote 61 unittest tests and added a Markdown export.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        }
+      ],
+      "name": "selfchat",
+      "overview": "Notes for the terminal, like the chat with yourself on your phone. You type a line, it is saved with the time. Later you search for it. Architecture: 20 source/doc files (Python (1100 lines)); entry points: demo.py, selfchat/__main__.py, selfchat/cli.py; core symbols: Store.all, Store.add, Store, find_tags.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "selfchat",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3",
+              "repo": "selfchat",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository selfchat has 13 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "selfchat",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 21 files (1100 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "Listing 'selfchat'...",
+              "repo": "selfchat",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`python -m compileall selfchat tests demo.py`) (61 tests observed)."
+        }
+      ]
+    },
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files.",
+          "evidence": [
+            {
+              "end_line": 50,
+              "path": "src/input.js",
+              "repo": "tlawng-raft",
+              "start_line": 3,
+              "type": "code"
+            },
+            {
+              "end_line": 30,
+              "path": "src/rng.js",
+              "repo": "tlawng-raft",
+              "start_line": 8,
+              "type": "code"
+            },
+            {
+              "quote": "- Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number.",
+          "evidence": [
+            {
+              "end_line": 93,
+              "path": "test/world.test.js",
+              "repo": "tlawng-raft",
+              "start_line": 78,
+              "type": "code"
+            },
+            {
+              "end_line": 44,
+              "path": "test/rng.test.js",
+              "repo": "tlawng-raft",
+              "start_line": 35,
+              "type": "code"
+            },
+            {
+              "quote": "- Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty.",
+          "evidence": [
+            {
+              "quote": "> tlawng-raft@1.0.0 check",
+              "repo": "tlawng-raft",
+              "type": "build"
+            },
+            {
+              "quote": "- Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Added pause, touch controls for phones and a best score that is kept in the browser.",
+          "evidence": [
+            {
+              "end_line": 27,
+              "path": "test/collide.test.js",
+              "repo": "tlawng-raft",
+              "start_line": 12,
+              "type": "code"
+            },
+            {
+              "end_line": 42,
+              "path": "test/rng.test.js",
+              "repo": "tlawng-raft",
+              "start_line": 27,
+              "type": "code"
+            },
+            {
+              "quote": "- Added pause, touch controls for phones and a best score that is kept in the browser.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        }
+      ],
+      "name": "Tlawng Raft",
+      "overview": "A small browser game. You steer a bamboo raft down the Tlawng river, keep away from rocks and drifting logs and pick up floating lanterns. Architecture: 20 source/doc files (JavaScript (1059 lines), CSS (19 lines), HTML (15 lines)); entry points: index.html, src/main.js; core symbols: stepWorld, makeRng, createWorld, makeRow.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "tlawng-raft",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff",
+              "repo": "tlawng-raft",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository tlawng-raft has 21 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "tlawng-raft",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 22 files (1059 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "> tlawng-raft@1.0.0 check",
+              "repo": "tlawng-raft",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`npm run check`) (30 tests observed)."
+        }
+      ]
+    }
+  ],
+  "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- selfchat (selfchat): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- Tlawng Raft (tlawng-raft): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 7 supported by code, 0 contradicted (unverified claims remain neutral).\nInterview plan: start with an architecture overview on selfchat, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions."
+}

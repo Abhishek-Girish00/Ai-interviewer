@@ -1,0 +1,74 @@
+[
+  {
+    "answer_key_hint": "A small persistent key value store in C++17. One process, one log file, everything else in memory. I wrote it to understand how a store keeps data safe across r",
+    "area": "understanding",
+    "evidence": [
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "emberkv",
+        "start_line": 1,
+        "type": "code"
+      },
+      {
+        "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575",
+        "repo": "emberkv",
+        "type": "commit"
+      }
+    ],
+    "project": "emberkv",
+    "question": "In a few sentences, what does emberkv do and how are its modules structured in emberkv?",
+    "reason": "Opening baseline on emberkv (emberkv) for level-1 understanding."
+  },
+  {
+    "answer_key_hint": "A small persistent key value store in C++17. One process, one log file, everything else in memory. I wrote it to understand how a store keeps data safe across r",
+    "area": "understanding",
+    "evidence": [
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "emberkv",
+        "start_line": 1,
+        "type": "code"
+      },
+      {
+        "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575",
+        "repo": "emberkv",
+        "type": "commit"
+      },
+      {
+        "end_line": 106,
+        "path": "src/wal.cpp",
+        "repo": "emberkv",
+        "start_line": 71,
+        "type": "code"
+      }
+    ],
+    "project": "emberkv",
+    "question": "Walking one step deeper in emberkv, how does replay in src/wal.cpp trace execution from input to output?",
+    "reason": "Follows up on emberkv opening to test level-2 mechanism knowledge."
+  },
+  {
+    "answer_key_hint": "module src/trace.cpp (read_trace) interacts with neighboring modules",
+    "area": "ownership",
+    "evidence": [
+      {
+        "end_line": 41,
+        "path": "src/trace.cpp",
+        "repo": "pagesim",
+        "start_line": 6,
+        "type": "code"
+      },
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "pagesim",
+        "start_line": 1,
+        "type": "code"
+      }
+    ],
+    "project": "pagesim",
+    "question": "In pagesim, where does read_trace in src/trace.cpp hand off to other modules, and what was the hardest edge case inside it?",
+    "reason": "Probes module handoff and implementation difficulty in src/trace.cpp."
+  }
+]

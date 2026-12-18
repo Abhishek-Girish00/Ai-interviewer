@@ -1,0 +1,74 @@
+[
+  {
+    "answer_key_hint": "Notes for the terminal, like the chat with yourself on your phone. You type a line, it is saved with the time. Later you search for it.",
+    "area": "understanding",
+    "evidence": [
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "selfchat",
+        "start_line": 1,
+        "type": "code"
+      },
+      {
+        "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3",
+        "repo": "selfchat",
+        "type": "commit"
+      }
+    ],
+    "project": "selfchat",
+    "question": "In a few sentences, what does selfchat do and how are its modules structured in selfchat?",
+    "reason": "Opening baseline on selfchat (selfchat) for level-1 understanding."
+  },
+  {
+    "answer_key_hint": "Notes for the terminal, like the chat with yourself on your phone. You type a line, it is saved with the time. Later you search for it.",
+    "area": "understanding",
+    "evidence": [
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "selfchat",
+        "start_line": 1,
+        "type": "code"
+      },
+      {
+        "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3",
+        "repo": "selfchat",
+        "type": "commit"
+      },
+      {
+        "end_line": 83,
+        "path": "selfchat/store.py",
+        "repo": "selfchat",
+        "start_line": 71,
+        "type": "code"
+      }
+    ],
+    "project": "selfchat",
+    "question": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?",
+    "reason": "Follows up on selfchat opening to test level-2 mechanism knowledge."
+  },
+  {
+    "answer_key_hint": "module src/rng.js (makeRng) interacts with neighboring modules",
+    "area": "ownership",
+    "evidence": [
+      {
+        "end_line": 30,
+        "path": "src/rng.js",
+        "repo": "tlawng-raft",
+        "start_line": 8,
+        "type": "code"
+      },
+      {
+        "end_line": 10,
+        "path": "README.md",
+        "repo": "tlawng-raft",
+        "start_line": 1,
+        "type": "code"
+      }
+    ],
+    "project": "Tlawng Raft",
+    "question": "In Tlawng Raft, where does makeRng in src/rng.js hand off to other modules, and what was the hardest edge case inside it?",
+    "reason": "Probes module handoff and implementation difficulty in src/rng.js."
+  }
+]

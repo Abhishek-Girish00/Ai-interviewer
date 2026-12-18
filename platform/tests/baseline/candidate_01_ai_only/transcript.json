@@ -1,0 +1,1882 @@
+{
+  "candidate": "candidate_01",
+  "mode": "class",
+  "interview_mode": "ai_only",
+  "lenient": false,
+  "failure": null,
+  "calls": [
+    {
+      "method": "start",
+      "params": {
+        "resume": {
+          "pdf_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/resume.pdf",
+          "text_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/resume.txt"
+        },
+        "repos": [
+          {
+            "name": "tlawng-raft",
+            "url": "https://gitforge.example/puii-chhangte/tlawng-raft",
+            "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/repos/tlawng-raft"
+          },
+          {
+            "name": "selfchat",
+            "url": "https://gitforge.example/puii-chhangte/selfchat",
+            "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/repos/selfchat"
+          }
+        ],
+        "job_description": {
+          "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/job_description.md"
+        },
+        "build_results": [
+          {
+            "repo": "tlawng-raft",
+            "status": "success",
+            "environment": "Docker image node:22.12.0-bookworm-slim",
+            "build_command": "npm run check",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/build_results/tlawng-raft/build.log",
+            "run_command": "npm test && npm run headless",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/build_results/tlawng-raft/run_output.txt"
+          },
+          {
+            "repo": "selfchat",
+            "status": "success",
+            "environment": "Docker image python:3.12.7-slim-bookworm",
+            "build_command": "python -m compileall selfchat tests demo.py",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/build_results/selfchat/build.log",
+            "run_command": "python -m unittest discover -s tests -t . -v && python demo.py",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_01_ai_only/data/build_results/selfchat/run_output.txt"
+          }
+        ],
+        "mode": "ai_only"
+      },
+      "result": {
+        "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- selfchat (selfchat): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- Tlawng Raft (tlawng-raft): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 7 supported by code, 0 contradicted (unverified claims remain neutral).\nInterview plan: start with an architecture overview on selfchat, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions.",
+        "projects": [
+          {
+            "name": "selfchat",
+            "repo": "selfchat",
+            "overview": "Notes for the terminal, like the chat with yourself on your phone. You type a line, it is saved with the time. Later you search for it. Architecture: 20 source/doc files (Python (1100 lines)); entry points: demo.py, selfchat/__main__.py, selfchat/cli.py; core symbols: Store.all, Store.add, Store, find_tags.",
+            "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "selfchat",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "code",
+                    "repo": "selfchat",
+                    "path": "tests/test_cli.py",
+                    "start_line": 50,
+                    "end_line": 57
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library."
+                  }
+                ]
+              },
+              {
+                "claim": "Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "selfchat",
+                    "path": "selfchat/cli.py",
+                    "start_line": 27,
+                    "end_line": 30
+                  },
+                  {
+                    "type": "code",
+                    "repo": "selfchat",
+                    "path": "selfchat/message.py",
+                    "start_line": 30,
+                    "end_line": 33
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes."
+                  }
+                ]
+              },
+              {
+                "claim": "Wrote 61 unittest tests and added a Markdown export.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "selfchat",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "code",
+                    "repo": "selfchat",
+                    "path": "tests/test_search.py",
+                    "start_line": 40,
+                    "end_line": 42
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Wrote 61 unittest tests and added a Markdown export."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "Repository selfchat has 13 commit(s) and 1 distinct committer(s) on main.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "selfchat",
+                    "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+                  }
+                ]
+              },
+              {
+                "text": "Codebase spans 21 files (1100 code lines); primary symbols indexed.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "selfchat",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  }
+                ]
+              },
+              {
+                "text": "Build succeeded (`python -m compileall selfchat tests demo.py`) (61 tests observed).",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "selfchat",
+                    "quote": "Listing 'selfchat'..."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Tlawng Raft",
+            "repo": "tlawng-raft",
+            "overview": "A small browser game. You steer a bamboo raft down the Tlawng river, keep away from rocks and drifting logs and pick up floating lanterns. Architecture: 20 source/doc files (JavaScript (1059 lines), CSS (19 lines), HTML (15 lines)); entry points: index.html, src/main.js; core symbols: stepWorld, makeRng, createWorld, makeRow.",
+            "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "tlawng-raft",
+                    "path": "src/input.js",
+                    "start_line": 3,
+                    "end_line": 50
+                  },
+                  {
+                    "type": "code",
+                    "repo": "tlawng-raft",
+                    "path": "src/rng.js",
+                    "start_line": 8,
+                    "end_line": 30
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files."
+                  }
+                ]
+              },
+              {
+                "claim": "Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "tlawng-raft",
+                    "path": "test/world.test.js",
+                    "start_line": 78,
+                    "end_line": 93
+                  },
+                  {
+                    "type": "code",
+                    "repo": "tlawng-raft",
+                    "path": "test/rng.test.js",
+                    "start_line": 35,
+                    "end_line": 44
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number."
+                  }
+                ]
+              },
+              {
+                "claim": "Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "tlawng-raft",
+                    "quote": "> tlawng-raft@1.0.0 check"
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty."
+                  }
+                ]
+              },
+              {
+                "claim": "Added pause, touch controls for phones and a best score that is kept in the browser.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "tlawng-raft",
+                    "path": "test/collide.test.js",
+                    "start_line": 12,
+                    "end_line": 27
+                  },
+                  {
+                    "type": "code",
+                    "repo": "tlawng-raft",
+                    "path": "test/rng.test.js",
+                    "start_line": 27,
+                    "end_line": 42
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Added pause, touch controls for phones and a best score that is kept in the browser."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "Repository tlawng-raft has 21 commit(s) and 1 distinct committer(s) on main.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "tlawng-raft",
+                    "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+                  }
+                ]
+              },
+              {
+                "text": "Codebase spans 22 files (1059 code lines); primary symbols indexed.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "tlawng-raft",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  }
+                ]
+              },
+              {
+                "text": "Build succeeded (`npm run check`) (30 tests observed).",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "tlawng-raft",
+                    "quote": "> tlawng-raft@1.0.0 check"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "plan": [
+          {
+            "area": "understanding",
+            "focus": "Start with selfchat: verify architecture, data flow, and runtime trace behavior across projects."
+          },
+          {
+            "area": "ownership",
+            "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+          },
+          {
+            "area": "design_reasoning",
+            "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on selfchat."
+          },
+          {
+            "area": "job_fit",
+            "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.584183
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In a few sentences, what does selfchat do and how are its modules structured in selfchat?",
+        "reason": "Opening baseline on selfchat (selfchat) for level-1 understanding.",
+        "area": "understanding",
+        "project": "selfchat",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "selfchat",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "selfchat",
+            "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+          }
+        ],
+        "answer_key_hint": "Notes for the terminal, like the chat with yourself on your phone. You type a line, it is saved with the time. Later you search for it."
+      },
+      "error": null,
+      "seconds": 0.000156
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In a few sentences, what does selfchat do and how are its modules structured in selfchat?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 2e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 1. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 1 stays generic or unclear without concrete selfchat specifics.",
+        "follow_up": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.00246
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Wrote a Python command-line tool for quick notes with tags, word search, pinning and a cha",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "tests/test_cli.py",
+                "start_line": 50,
+                "end_line": 57
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Notes are stored in an append-only file with one JSON object per line, so a save that is c",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/cli.py",
+                "start_line": 27,
+                "end_line": 30
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/message.py",
+                "start_line": 30,
+                "end_line": 33
+              },
+              {
+                "type": "resume",
+                "quote": "- Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Wrote 61 unittest tests and added a Markdown export.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "tests/test_search.py",
+                "start_line": 40,
+                "end_line": 42
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 61 unittest tests and added a Markdown export."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for selfchat: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image f",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "src/input.js",
+                "start_line": 3,
+                "end_line": 50
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "src/rng.js",
+                "start_line": 8,
+                "end_line": 30
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Used a fixed timestep of 1/60 second and a seeded random number generator, so that any riv",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/world.test.js",
+                "start_line": 78,
+                "end_line": 93
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/rng.test.js",
+                "start_line": 35,
+                "end_line": 44
+              },
+              {
+                "type": "resume",
+                "quote": "- Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node wit",
+            "evidence": [
+              {
+                "type": "build",
+                "repo": "tlawng-raft",
+                "quote": "> tlawng-raft@1.0.0 check"
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Added pause, touch controls for phones and a best score that is kept in the browser.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/collide.test.js",
+                "start_line": 12,
+                "end_line": 27
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/rng.test.js",
+                "start_line": 27,
+                "end_line": 42
+              },
+              {
+                "type": "resume",
+                "quote": "- Added pause, touch controls for phones and a best score that is kept in the browser."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for Tlawng Raft: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (selfchat, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 2.1e-05
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?",
+        "reason": "Follows up on selfchat opening to test level-2 mechanism knowledge.",
+        "area": "understanding",
+        "project": "selfchat",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "selfchat",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "selfchat",
+            "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+          },
+          {
+            "type": "code",
+            "repo": "selfchat",
+            "path": "selfchat/store.py",
+            "start_line": 71,
+            "end_line": 83
+          }
+        ],
+        "answer_key_hint": "Notes for the terminal, like the chat with yourself on your phone. You type a line, it is saved with the time. Later you search for it."
+      },
+      "error": null,
+      "seconds": 0.000217
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "Walking one step deeper in selfchat, how does Store.all in selfchat/store.py trace execution from input to output?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 1.5e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 2. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 2 stays generic or unclear without concrete selfchat specifics.",
+        "follow_up": null,
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.001667
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Wrote a Python command-line tool for quick notes with tags, word search, pinning and a cha",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "tests/test_cli.py",
+                "start_line": 50,
+                "end_line": 57
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Notes are stored in an append-only file with one JSON object per line, so a save that is c",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/cli.py",
+                "start_line": 27,
+                "end_line": 30
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/message.py",
+                "start_line": 30,
+                "end_line": 33
+              },
+              {
+                "type": "resume",
+                "quote": "- Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Wrote 61 unittest tests and added a Markdown export.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "tests/test_search.py",
+                "start_line": 40,
+                "end_line": 42
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 61 unittest tests and added a Markdown export."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for selfchat: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image f",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "src/input.js",
+                "start_line": 3,
+                "end_line": 50
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "src/rng.js",
+                "start_line": 8,
+                "end_line": 30
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Used a fixed timestep of 1/60 second and a seeded random number generator, so that any riv",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/world.test.js",
+                "start_line": 78,
+                "end_line": 93
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/rng.test.js",
+                "start_line": 35,
+                "end_line": 44
+              },
+              {
+                "type": "resume",
+                "quote": "- Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node wit",
+            "evidence": [
+              {
+                "type": "build",
+                "repo": "tlawng-raft",
+                "quote": "> tlawng-raft@1.0.0 check"
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Added pause, touch controls for phones and a best score that is kept in the browser.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/collide.test.js",
+                "start_line": 12,
+                "end_line": 27
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/rng.test.js",
+                "start_line": 27,
+                "end_line": 42
+              },
+              {
+                "type": "resume",
+                "quote": "- Added pause, touch controls for phones and a best score that is kept in the browser."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for Tlawng Raft: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (selfchat, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 2 (selfchat, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.5e-05
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In Tlawng Raft, where does makeRng in src/rng.js hand off to other modules, and what was the hardest edge case inside it?",
+        "reason": "Probes module handoff and implementation difficulty in src/rng.js.",
+        "area": "ownership",
+        "project": "Tlawng Raft",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "tlawng-raft",
+            "path": "src/rng.js",
+            "start_line": 8,
+            "end_line": 30
+          },
+          {
+            "type": "code",
+            "repo": "tlawng-raft",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ],
+        "answer_key_hint": "module src/rng.js (makeRng) interacts with neighboring modules"
+      },
+      "error": null,
+      "seconds": 0.002086
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In Tlawng Raft, where does makeRng in src/rng.js hand off to other modules, and what was the hardest edge case inside it?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 1.8e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 3. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 3 stays generic or unclear without concrete Tlawng Raft specifics.",
+        "follow_up": "Zooming into that module in Tlawng Raft, what data structure or contract crosses the boundary with its caller?",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.001556
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Wrote a Python command-line tool for quick notes with tags, word search, pinning and a cha",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "tests/test_cli.py",
+                "start_line": 50,
+                "end_line": 57
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Notes are stored in an append-only file with one JSON object per line, so a save that is c",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/cli.py",
+                "start_line": 27,
+                "end_line": 30
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/message.py",
+                "start_line": 30,
+                "end_line": 33
+              },
+              {
+                "type": "resume",
+                "quote": "- Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (selfchat), awaiting interview confirmation: Wrote 61 unittest tests and added a Markdown export.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "tests/test_search.py",
+                "start_line": 40,
+                "end_line": 42
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 61 unittest tests and added a Markdown export."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for selfchat: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image f",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "src/input.js",
+                "start_line": 3,
+                "end_line": 50
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "src/rng.js",
+                "start_line": 8,
+                "end_line": 30
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Used a fixed timestep of 1/60 second and a seeded random number generator, so that any riv",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/world.test.js",
+                "start_line": 78,
+                "end_line": 93
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/rng.test.js",
+                "start_line": 35,
+                "end_line": 44
+              },
+              {
+                "type": "resume",
+                "quote": "- Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node wit",
+            "evidence": [
+              {
+                "type": "build",
+                "repo": "tlawng-raft",
+                "quote": "> tlawng-raft@1.0.0 check"
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (Tlawng Raft), awaiting interview confirmation: Added pause, touch controls for phones and a best score that is kept in the browser.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/collide.test.js",
+                "start_line": 12,
+                "end_line": 27
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/rng.test.js",
+                "start_line": 27,
+                "end_line": 42
+              },
+              {
+                "type": "resume",
+                "quote": "- Added pause, touch controls for phones and a best score that is kept in the browser."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for Tlawng Raft: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (selfchat, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 2 (selfchat, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 3 (Tlawng Raft, ownership): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 2.4e-05
+    },
+    {
+      "method": "report",
+      "params": {},
+      "result": {
+        "verdict": "Inconclusive",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the candidate said."
+          },
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the candidate said."
+          },
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the candidate said."
+          },
+          {
+            "type": "code",
+            "repo": "selfchat",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "selfchat",
+            "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+          },
+          {
+            "type": "code",
+            "repo": "tlawng-raft",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ],
+        "summary": "Verdict: Inconclusive across 3 interview turn(s). Evidence is incomplete or mixed, so the conservative default Inconclusive applies. Null skill levels: ownership: not covered well enough (1 scored turn(s)); understanding: asked and did not reach level 1; design_reasoning: not covered well enough (0 scored turn(s)). What would resolve this: Additional grounded turns in ownership (currently 1 scored turn(s)). | Additional grounded turns in understanding (currently 2 scored turn(s)). | Additional grounded turns in design_reasoning (currently 0 scored turn(s)).",
+        "projects": [
+          {
+            "name": "selfchat",
+            "repo": "selfchat",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "commit",
+                "repo": "selfchat",
+                "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "name": "Tlawng Raft",
+            "repo": "tlawng-raft",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "commit",
+                "repo": "tlawng-raft",
+                "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ],
+        "skills": {
+          "ownership": {
+            "level": null,
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          },
+          "understanding": {
+            "level": null,
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          "design_reasoning": {
+            "level": null,
+            "evidence": []
+          }
+        },
+        "job_fit": [
+          {
+            "requirement": "Programming: you have written a complete program or service on your own, in any language, organised in more than one file.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/store.py",
+                "start_line": 114,
+                "end_line": 124
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/rng.test.js",
+                "start_line": 19,
+                "end_line": 34
+              }
+            ]
+          },
+          {
+            "requirement": "Testing: you write automated tests for your own code and can say what they cover and what they do not.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "tests/test_cli.py",
+                "start_line": 50,
+                "end_line": 57
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/collide.test.js",
+                "start_line": 12,
+                "end_line": 27
+              }
+            ]
+          },
+          {
+            "requirement": "Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/timefmt.py",
+                "start_line": 12,
+                "end_line": 15
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/world.test.js",
+                "start_line": 57,
+                "end_line": 72
+              }
+            ]
+          },
+          {
+            "requirement": "Version control: you use Git with small, meaningful commits and can explain the history of your own project.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              },
+              {
+                "type": "commit",
+                "repo": "selfchat",
+                "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+              },
+              {
+                "type": "commit",
+                "repo": "tlawng-raft",
+                "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/message.py",
+                "start_line": 30,
+                "end_line": 33
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/storage.test.js",
+                "start_line": 5,
+                "end_line": 11
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with an HTTP API, as its author or as its user.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "selfchat/store.py",
+                "start_line": 126,
+                "end_line": 135
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "test/collide.test.js",
+                "start_line": 12,
+                "end_line": 27
+              }
+            ]
+          }
+        ],
+        "heuristics": [
+          {
+            "name": "bulk_first_commit_share:selfchat",
+            "raw_value": 0.0546,
+            "threshold": 0.9,
+            "verdict": "incremental/multi-commit start",
+            "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy"
+          },
+          {
+            "name": "bulk_first_commit_share:tlawng-raft",
+            "raw_value": 0.0458,
+            "threshold": 0.9,
+            "verdict": "incremental/multi-commit start",
+            "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy"
+          },
+          {
+            "name": "generic_overlap",
+            "raw_value": 0.4286,
+            "threshold": 0.15,
+            "verdict": "generic phrase",
+            "source": "design choice, not calibrated (to favour vague over wrong and protect terse/non-native authors)"
+          },
+          {
+            "name": "late_docstring_commit:selfchat",
+            "raw_value": 0.2558,
+            "threshold": 0.5,
+            "verdict": "normal commit mix",
+            "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy"
+          },
+          {
+            "name": "late_docstring_commit:tlawng-raft",
+            "raw_value": 0.2385,
+            "threshold": 0.5,
+            "verdict": "normal commit mix",
+            "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy"
+          },
+          {
+            "name": "level_credit:req_01",
+            "raw_value": "turns=3, level=None",
+            "threshold": 2,
+            "verdict": "req_01 stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:req_02",
+            "raw_value": "turns=3, level=None",
+            "threshold": 2,
+            "verdict": "req_02 stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:selfchat",
+            "raw_value": "turns=2, level=None",
+            "threshold": 2,
+            "verdict": "selfchat stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:understanding",
+            "raw_value": "turns=2, level=None",
+            "threshold": 2,
+            "verdict": "understanding stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "project_unique_specificity",
+            "raw_value": 0,
+            "threshold": 1,
+            "verdict": "no project-unique token",
+            "source": "design choice, not calibrated (prevents generic engineering phrases from earning Author)"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_01_opening_ladder",
+            "raw_value": 0.1667,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_02_altered_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_02_altered_2",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_03_symptom_1",
+            "raw_value": 0.1667,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_04_rejected_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_05_trace",
+            "raw_value": 0.2222,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_06_break",
+            "raw_value": 0.0833,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_07_constraint",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_08_ownership",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_09_jobfit_tests",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_02_altered_1",
+            "raw_value": 0.125,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_02_altered_2",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_03_symptom_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_03_symptom_2",
+            "raw_value": 0.1111,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_04_rejected_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_05_trace",
+            "raw_value": 0.0714,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_06_break",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_07_constraint",
+            "raw_value": 0.0455,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_08_ownership",
+            "raw_value": 0.0667,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_09_jobfit_tests",
+            "raw_value": 0.0556,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "relevance_weights:selfchat",
+            "raw_value": "4 must / 2 nice",
+            "threshold": "3 vs 1",
+            "verdict": "weighted relevance 14.00",
+            "source": "design choice weighting mandatory requirements 3x over nice-to-have"
+          },
+          {
+            "name": "relevance_weights:tlawng-raft",
+            "raw_value": "4 must / 2 nice",
+            "threshold": "3 vs 1",
+            "verdict": "weighted relevance 13.85",
+            "source": "design choice weighting mandatory requirements 3x over nice-to-have"
+          },
+          {
+            "name": "strong_answer_claims:turn_1",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "strong_answer_claims:turn_2",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "strong_answer_claims:turn_3",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "team_shape:selfchat",
+            "raw_value": 1,
+            "threshold": 2,
+            "verdict": "solo repository",
+            "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored"
+          },
+          {
+            "name": "team_shape:tlawng-raft",
+            "raw_value": 1,
+            "threshold": 2,
+            "verdict": "solo repository",
+            "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored"
+          }
+        ],
+        "must_have_flags": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "ownership_strength": {
+          "positive_signals": 0,
+          "concerns": 0
+        },
+        "uncertainty_notes": [
+          "Additional grounded turns in ownership (currently 1 scored turn(s)).",
+          "Additional grounded turns in understanding (currently 2 scored turn(s)).",
+          "Additional grounded turns in design_reasoning (currently 0 scored turn(s)).",
+          "Direct code/test evidence or answer covering must-have: Programming: you have written a complete program or service on your own, in any ",
+          "Direct code/test evidence or answer covering must-have: Testing: you write automated tests for your own code and can say what they cover",
+          "Direct code/test evidence or answer covering must-have: Design reasoning: you can explain why your project is built the way it is and wh"
+        ],
+        "evidence_counts": {
+          "verified_claims": 7,
+          "answer_turns": 3,
+          "positive_signal_sources": 0
+        },
+        "turns_scored": 3,
+        "version": "1.0.0",
+        "schema_version": "1.0"
+      },
+      "error": null,
+      "seconds": 0.006072
+    }
+  ],
+  "run_warnings": []
+}

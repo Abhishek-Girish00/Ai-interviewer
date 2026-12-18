@@ -1,0 +1,235 @@
+{
+  "plan": [
+    {
+      "area": "understanding",
+      "focus": "Start with emberkv: verify architecture, data flow, and runtime trace behavior across projects."
+    },
+    {
+      "area": "ownership",
+      "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+    },
+    {
+      "area": "design_reasoning",
+      "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on emberkv."
+    },
+    {
+      "area": "job_fit",
+      "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+    }
+  ],
+  "projects": [
+    {
+      "build_status": "failure",
+      "claims": [
+        {
+          "claim": "Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a write-ahead log with CRC-32 checksums, crash recovery and log compaction.",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "emberkv",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 10,
+              "path": "src/store.hpp",
+              "repo": "emberkv",
+              "start_line": 7,
+              "type": "code"
+            },
+            {
+              "quote": "- Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a write-ahead log with CRC-32 checksums, crash recovery and log compaction.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys.",
+          "evidence": [
+            {
+              "quote": "- Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys.",
+              "type": "resume"
+            }
+          ],
+          "status": "unverifiable"
+        },
+        {
+          "claim": "100% unit test coverage of the hash table, the write-ahead log, recovery and compaction.",
+          "evidence": [
+            {
+              "quote": "- 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction.",
+              "type": "resume"
+            }
+          ],
+          "status": "unverifiable"
+        },
+        {
+          "claim": "Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the table.",
+          "evidence": [
+            {
+              "end_line": 8,
+              "path": "bench/bench.cpp",
+              "repo": "emberkv",
+              "start_line": 5,
+              "type": "code"
+            },
+            {
+              "end_line": 69,
+              "path": "src/wal.cpp",
+              "repo": "emberkv",
+              "start_line": 44,
+              "type": "code"
+            },
+            {
+              "quote": "- Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the table.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        }
+      ],
+      "name": "emberkv",
+      "overview": "A small persistent key value store in C++17. One process, one log file, everything else in memory. I wrote it to understand how a store keeps data safe across restarts, not to compete with anything real. Architecture: 17 source/doc files (C++ (1066 lines), Shell (26 lines)); entry points: src/main.cpp; core symbols: replay, append, main, find_slot.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "emberkv",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "9f1ea39450e27bbb5e77db2d08d4052a91b75575",
+              "repo": "emberkv",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository emberkv has 22 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "emberkv",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 18 files (1092 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "src/table.cpp:5:10: fatal error: core.hpp: No such file or directory",
+              "repo": "emberkv",
+              "type": "build"
+            }
+          ],
+          "text": "Build failed (`make`, exit 2): src/table.cpp:5:10: fatal error: core.hpp: No such file or directory."
+        }
+      ]
+    },
+    {
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault counts.",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "pagesim",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 7,
+              "path": "src/opt.cpp",
+              "repo": "pagesim",
+              "start_line": 4,
+              "type": "code"
+            },
+            {
+              "quote": "- Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault counts.",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Implemented LRU with a linked list and a hash map so that each access is O(1).",
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "pagesim",
+              "start_line": 1,
+              "type": "code"
+            },
+            {
+              "end_line": 32,
+              "path": "src/lru.cpp",
+              "repo": "pagesim",
+              "start_line": 18,
+              "type": "code"
+            },
+            {
+              "quote": "- Implemented LRU with a linked list and a hash map so that each access is O(1).",
+              "type": "resume"
+            }
+          ],
+          "status": "verified"
+        },
+        {
+          "claim": "Wrote a regression script that checks the output against saved results, including the textbook reference string.",
+          "evidence": [
+            {
+              "quote": "- Wrote a regression script that checks the output against saved results, including the textbook reference string.",
+              "type": "resume"
+            }
+          ],
+          "status": "unverifiable"
+        }
+      ],
+      "name": "pagesim",
+      "overview": "Page replacement simulator. It started as an OS course assignment (FIFO only) and I added the other algorithms to compare them on the same trace. Architecture: 16 source/doc files (C++ (315 lines), Shell (37 lines)); entry points: src/main.cpp; core symbols: main, read_trace, Opt.next_use, Opt.",
+      "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+      "repo": "pagesim",
+      "statements": [
+        {
+          "evidence": [
+            {
+              "commit": "3a3b3f8d52218cda3536fd403f663bb536008639",
+              "repo": "pagesim",
+              "type": "commit"
+            }
+          ],
+          "text": "Repository pagesim has 8 commit(s) and 1 distinct committer(s) on main."
+        },
+        {
+          "evidence": [
+            {
+              "end_line": 10,
+              "path": "README.md",
+              "repo": "pagesim",
+              "start_line": 1,
+              "type": "code"
+            }
+          ],
+          "text": "Codebase spans 17 files (352 code lines); primary symbols indexed."
+        },
+        {
+          "evidence": [
+            {
+              "quote": "g++ -std=c++17 -Wall -Wextra -o pagesim src/main.cpp src/trace.cpp src/fifo.cpp src/lru.cpp src/clock.cpp src/opt.cpp",
+              "repo": "pagesim",
+              "type": "build"
+            }
+          ],
+          "text": "Build succeeded (`make`)."
+        }
+      ]
+    }
+  ],
+  "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- emberkv (emberkv): failed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- pagesim (pagesim): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 4 supported by code, 0 contradicted (unverified claims remain neutral).\nFollow-up priority: emberkv: build failed (src/table.cpp:5:10: fatal error: core.hpp: No such file or directory).\nInterview plan: start with an architecture overview on emberkv, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions."
+}

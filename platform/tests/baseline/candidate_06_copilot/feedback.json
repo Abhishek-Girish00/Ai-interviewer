@@ -1,0 +1,35 @@
+[
+  {
+    "assessment": "Turn 1 stays generic or unclear without concrete emberkv specifics.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+        "turn": 1,
+        "type": "answer"
+      }
+    ],
+    "follow_up": "Walking one step deeper in emberkv, how does replay in src/wal.cpp trace execution from input to output?"
+  },
+  {
+    "assessment": "Turn 2 stays generic or unclear without concrete emberkv specifics.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+        "turn": 2,
+        "type": "answer"
+      }
+    ],
+    "follow_up": null
+  },
+  {
+    "assessment": "Turn 3 stays generic or unclear without concrete pagesim specifics.",
+    "evidence": [
+      {
+        "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+        "turn": 3,
+        "type": "answer"
+      }
+    ],
+    "follow_up": "Zooming into that module in pagesim, what data structure or contract crosses the boundary with its caller?"
+  }
+]

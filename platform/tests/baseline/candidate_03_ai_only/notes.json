@@ -1,0 +1,770 @@
+[
+  {
+    "contradicted": [],
+    "unclear": [
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 59,
+            "path": "tests/test_validate.py",
+            "repo": "parcel-tracker",
+            "start_line": 56,
+            "type": "code"
+          },
+          {
+            "quote": "- Built a REST API in Python for creating parcels and recording tracking events, using only the standard library (http.server and sqlite3), with no web framework.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Built a REST API in Python for creating parcels and recording tracking events, using only"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 40,
+            "path": "parceltrack/server.py",
+            "repo": "parcel-tracker",
+            "start_line": 37,
+            "type": "code"
+          },
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "quote": "- Designed the SQLite schema with a foreign key and a composite index. The current status of a parcel is taken from its latest event with a subquery and is not stored as a column.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Designed the SQLite schema with a foreign key and a composite index. The current status of"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 59,
+            "path": "tests/test_validate.py",
+            "repo": "parcel-tracker",
+            "start_line": 56,
+            "type": "code"
+          },
+          {
+            "end_line": 7,
+            "path": "parceltrack/errors.py",
+            "repo": "parcel-tracker",
+            "start_line": 4,
+            "type": "code"
+          },
+          {
+            "quote": "- Added rules for which status can follow which, request validation, and JSON error replies with the codes 400, 404, 405 and 409.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Added rules for which status can follow which, request validation, and JSON error replies"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 116,
+            "path": "scripts/demo.py",
+            "repo": "parcel-tracker",
+            "start_line": 63,
+            "type": "code"
+          },
+          {
+            "quote": "- Wrote 68 unittest tests, including API tests that run against a live server on a free port. Found and fixed a bug where two events in the same second gave a wrong status.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Wrote 68 unittest tests, including API tests that run against a live server on a free port"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          }
+        ],
+        "text": "Ownership pending for Parcel Tracker: needs concrete module/history answers."
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "roomsplit",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 9,
+            "path": "roomsplit/ledger.py",
+            "repo": "roomsplit",
+            "start_line": 6,
+            "type": "code"
+          },
+          {
+            "quote": "- Command-line tool in Python (argparse, standard library only) that records shared expenses in a JSON file and works out who owes whom.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: Command-line tool in Python (argparse, standard library only) that records shared expenses"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 53,
+            "path": "roomsplit/settle.py",
+            "repo": "roomsplit",
+            "start_line": 31,
+            "type": "code"
+          },
+          {
+            "end_line": 13,
+            "path": "roomsplit/money.py",
+            "repo": "roomsplit",
+            "start_line": 10,
+            "type": "code"
+          },
+          {
+            "quote": "- Stores every amount as an integer number of paise. When a bill does not divide evenly, the extra paise go to a different roommate each time.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: Stores every amount as an integer number of paise. When a bill does not divide evenly, the"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "test_add_then_settle (test_cli.CliTest.test_add_then_settle) ... ok",
+            "repo": "roomsplit",
+            "type": "build"
+          },
+          {
+            "quote": "- The settle command pairs the people who owe with the people who are owed in name order, so the list of payments stays the same from week to week. Covered by 26 unit tests, some with random data.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: The settle command pairs the people who owe with the people who are owed in name order, so"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "roomsplit",
+            "start_line": 1,
+            "type": "code"
+          }
+        ],
+        "text": "Ownership pending for Roomsplit: needs concrete module/history answers."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Experience with an HTTP API, as its author or as its user.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+            "turn": 1,
+            "type": "answer"
+          }
+        ],
+        "text": "Turn 1 (Parcel Tracker, understanding): vague answer; needs concrete evidence."
+      }
+    ],
+    "verified": []
+  },
+  {
+    "contradicted": [],
+    "unclear": [
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 59,
+            "path": "tests/test_validate.py",
+            "repo": "parcel-tracker",
+            "start_line": 56,
+            "type": "code"
+          },
+          {
+            "quote": "- Built a REST API in Python for creating parcels and recording tracking events, using only the standard library (http.server and sqlite3), with no web framework.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Built a REST API in Python for creating parcels and recording tracking events, using only"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 40,
+            "path": "parceltrack/server.py",
+            "repo": "parcel-tracker",
+            "start_line": 37,
+            "type": "code"
+          },
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "quote": "- Designed the SQLite schema with a foreign key and a composite index. The current status of a parcel is taken from its latest event with a subquery and is not stored as a column.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Designed the SQLite schema with a foreign key and a composite index. The current status of"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 59,
+            "path": "tests/test_validate.py",
+            "repo": "parcel-tracker",
+            "start_line": 56,
+            "type": "code"
+          },
+          {
+            "end_line": 7,
+            "path": "parceltrack/errors.py",
+            "repo": "parcel-tracker",
+            "start_line": 4,
+            "type": "code"
+          },
+          {
+            "quote": "- Added rules for which status can follow which, request validation, and JSON error replies with the codes 400, 404, 405 and 409.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Added rules for which status can follow which, request validation, and JSON error replies"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 116,
+            "path": "scripts/demo.py",
+            "repo": "parcel-tracker",
+            "start_line": 63,
+            "type": "code"
+          },
+          {
+            "quote": "- Wrote 68 unittest tests, including API tests that run against a live server on a free port. Found and fixed a bug where two events in the same second gave a wrong status.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Wrote 68 unittest tests, including API tests that run against a live server on a free port"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          }
+        ],
+        "text": "Ownership pending for Parcel Tracker: needs concrete module/history answers."
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "roomsplit",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 9,
+            "path": "roomsplit/ledger.py",
+            "repo": "roomsplit",
+            "start_line": 6,
+            "type": "code"
+          },
+          {
+            "quote": "- Command-line tool in Python (argparse, standard library only) that records shared expenses in a JSON file and works out who owes whom.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: Command-line tool in Python (argparse, standard library only) that records shared expenses"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 53,
+            "path": "roomsplit/settle.py",
+            "repo": "roomsplit",
+            "start_line": 31,
+            "type": "code"
+          },
+          {
+            "end_line": 13,
+            "path": "roomsplit/money.py",
+            "repo": "roomsplit",
+            "start_line": 10,
+            "type": "code"
+          },
+          {
+            "quote": "- Stores every amount as an integer number of paise. When a bill does not divide evenly, the extra paise go to a different roommate each time.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: Stores every amount as an integer number of paise. When a bill does not divide evenly, the"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "test_add_then_settle (test_cli.CliTest.test_add_then_settle) ... ok",
+            "repo": "roomsplit",
+            "type": "build"
+          },
+          {
+            "quote": "- The settle command pairs the people who owe with the people who are owed in name order, so the list of payments stays the same from week to week. Covered by 26 unit tests, some with random data.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: The settle command pairs the people who owe with the people who are owed in name order, so"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "roomsplit",
+            "start_line": 1,
+            "type": "code"
+          }
+        ],
+        "text": "Ownership pending for Roomsplit: needs concrete module/history answers."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Experience with an HTTP API, as its author or as its user.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+            "turn": 1,
+            "type": "answer"
+          }
+        ],
+        "text": "Turn 1 (Parcel Tracker, understanding): vague answer; needs concrete evidence."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+            "turn": 2,
+            "type": "answer"
+          }
+        ],
+        "text": "Turn 2 (Parcel Tracker, understanding): vague answer; needs concrete evidence."
+      }
+    ],
+    "verified": []
+  },
+  {
+    "contradicted": [],
+    "unclear": [
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 59,
+            "path": "tests/test_validate.py",
+            "repo": "parcel-tracker",
+            "start_line": 56,
+            "type": "code"
+          },
+          {
+            "quote": "- Built a REST API in Python for creating parcels and recording tracking events, using only the standard library (http.server and sqlite3), with no web framework.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Built a REST API in Python for creating parcels and recording tracking events, using only"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 40,
+            "path": "parceltrack/server.py",
+            "repo": "parcel-tracker",
+            "start_line": 37,
+            "type": "code"
+          },
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "quote": "- Designed the SQLite schema with a foreign key and a composite index. The current status of a parcel is taken from its latest event with a subquery and is not stored as a column.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Designed the SQLite schema with a foreign key and a composite index. The current status of"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 59,
+            "path": "tests/test_validate.py",
+            "repo": "parcel-tracker",
+            "start_line": 56,
+            "type": "code"
+          },
+          {
+            "end_line": 7,
+            "path": "parceltrack/errors.py",
+            "repo": "parcel-tracker",
+            "start_line": 4,
+            "type": "code"
+          },
+          {
+            "quote": "- Added rules for which status can follow which, request validation, and JSON error replies with the codes 400, 404, 405 and 409.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Added rules for which status can follow which, request validation, and JSON error replies"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 116,
+            "path": "scripts/demo.py",
+            "repo": "parcel-tracker",
+            "start_line": 63,
+            "type": "code"
+          },
+          {
+            "quote": "- Wrote 68 unittest tests, including API tests that run against a live server on a free port. Found and fixed a bug where two events in the same second gave a wrong status.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Parcel Tracker), awaiting interview confirmation: Wrote 68 unittest tests, including API tests that run against a live server on a free port"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "parcel-tracker",
+            "start_line": 1,
+            "type": "code"
+          }
+        ],
+        "text": "Ownership pending for Parcel Tracker: needs concrete module/history answers."
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "roomsplit",
+            "start_line": 1,
+            "type": "code"
+          },
+          {
+            "end_line": 9,
+            "path": "roomsplit/ledger.py",
+            "repo": "roomsplit",
+            "start_line": 6,
+            "type": "code"
+          },
+          {
+            "quote": "- Command-line tool in Python (argparse, standard library only) that records shared expenses in a JSON file and works out who owes whom.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: Command-line tool in Python (argparse, standard library only) that records shared expenses"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 53,
+            "path": "roomsplit/settle.py",
+            "repo": "roomsplit",
+            "start_line": 31,
+            "type": "code"
+          },
+          {
+            "end_line": 13,
+            "path": "roomsplit/money.py",
+            "repo": "roomsplit",
+            "start_line": 10,
+            "type": "code"
+          },
+          {
+            "quote": "- Stores every amount as an integer number of paise. When a bill does not divide evenly, the extra paise go to a different roommate each time.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: Stores every amount as an integer number of paise. When a bill does not divide evenly, the"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "test_add_then_settle (test_cli.CliTest.test_add_then_settle) ... ok",
+            "repo": "roomsplit",
+            "type": "build"
+          },
+          {
+            "quote": "- The settle command pairs the people who owe with the people who are owed in name order, so the list of payments stays the same from week to week. Covered by 26 unit tests, some with random data.",
+            "type": "resume"
+          }
+        ],
+        "text": "Resume claim matches repo (Roomsplit), awaiting interview confirmation: The settle command pairs the people who owe with the people who are owed in name order, so"
+      },
+      {
+        "evidence": [
+          {
+            "end_line": 10,
+            "path": "README.md",
+            "repo": "roomsplit",
+            "start_line": 1,
+            "type": "code"
+          }
+        ],
+        "text": "Ownership pending for Roomsplit: needs concrete module/history answers."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own"
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "- Experience with an HTTP API, as its author or as its user.",
+            "type": "job_description"
+          }
+        ],
+        "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "Placeholder answer 1. Replace this with what the candidate said.",
+            "turn": 1,
+            "type": "answer"
+          }
+        ],
+        "text": "Turn 1 (Parcel Tracker, understanding): vague answer; needs concrete evidence."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "Placeholder answer 2. Replace this with what the candidate said.",
+            "turn": 2,
+            "type": "answer"
+          }
+        ],
+        "text": "Turn 2 (Parcel Tracker, understanding): vague answer; needs concrete evidence."
+      },
+      {
+        "evidence": [
+          {
+            "quote": "Placeholder answer 3. Replace this with what the candidate said.",
+            "turn": 3,
+            "type": "answer"
+          }
+        ],
+        "text": "Turn 3 (Roomsplit, ownership): vague answer; needs concrete evidence."
+      }
+    ],
+    "verified": []
+  }
+]

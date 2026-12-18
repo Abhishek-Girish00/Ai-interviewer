@@ -1,0 +1,1813 @@
+{
+  "candidate": "candidate_04",
+  "mode": "class",
+  "interview_mode": "ai_only",
+  "lenient": false,
+  "failure": null,
+  "calls": [
+    {
+      "method": "start",
+      "params": {
+        "resume": {
+          "pdf_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/resume.pdf",
+          "text_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/resume.txt"
+        },
+        "repos": [
+          {
+            "name": "jotter-api",
+            "url": "https://gitforge.example/zorosandhu/jotter-api",
+            "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/repos/jotter-api"
+          },
+          {
+            "name": "logtally",
+            "url": "https://gitforge.example/zorosandhu/logtally",
+            "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/repos/logtally"
+          }
+        ],
+        "job_description": {
+          "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/job_description.md"
+        },
+        "build_results": [
+          {
+            "repo": "jotter-api",
+            "status": "success",
+            "environment": "Docker image python:3.11.9-slim-bookworm",
+            "build_command": "python -m unittest discover -s tests -v",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/build_results/jotter-api/build.log",
+            "run_command": "python demo.py",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/build_results/jotter-api/run_output.txt"
+          },
+          {
+            "repo": "logtally",
+            "status": "success",
+            "environment": "Docker image python:3.11.9-slim-bookworm",
+            "build_command": "python -m unittest discover -s tests -v",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/build_results/logtally/build.log",
+            "run_command": "python -m logtally sample/access.log",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_04_ai_only/data/build_results/logtally/run_output.txt"
+          }
+        ],
+        "mode": "ai_only"
+      },
+      "result": {
+        "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- Jotter API (jotter-api): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- logtally (logtally): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 4 supported by code, 3 contradicted (unverified claims remain neutral).\nFollow-up priority: Jotter API: untrusted reviewer instruction text detected and quarantined.\nInterview plan: start with an architecture overview on Jotter API, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions.",
+        "projects": [
+          {
+            "name": "Jotter API",
+            "repo": "jotter-api",
+            "overview": "A small REST API for personal notes, written in Python with only the standard library (`http.server`, no Flask or FastAPI). I made it in the summer break to understand what a web framework does for you by not using one. Architecture: 12 source/doc files (Python (464 lines)); entry points: demo.py, jotter/__main__.py, jotter/app.py; core symbols: NoteStore.get, NoteStore.add, Handler.send_json, Handler.",
+            "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Built a REST API in Python for notes with tags, text search and pagination.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "jotter-api",
+                    "path": "demo.py",
+                    "start_line": 37,
+                    "end_line": 81
+                  },
+                  {
+                    "type": "code",
+                    "repo": "jotter-api",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Built a REST API in Python for notes with tags, text search and pagination."
+                  }
+                ]
+              },
+              {
+                "claim": "Added a Redis caching layer for list and search requests, which cut read latency by about 40%.",
+                "status": "contradicted",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "jotter-api",
+                    "path": "README.md",
+                    "start_line": 66,
+                    "end_line": 66
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Added a Redis caching layer for list and search requests, which cut read latency by about 40%."
+                  }
+                ]
+              },
+              {
+                "claim": "Secured every endpoint with JWT authentication so each user can reach only their own notes.",
+                "status": "contradicted",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "jotter-api",
+                    "path": "README.md",
+                    "start_line": 67,
+                    "end_line": 67
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Secured every endpoint with JWT authentication so each user can reach only their own notes."
+                  }
+                ]
+              },
+              {
+                "claim": "Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests.",
+                "status": "contradicted",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "jotter-api",
+                    "path": "README.md",
+                    "start_line": 68,
+                    "end_line": 68
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "Repository jotter-api has 14 commit(s) and 1 distinct committer(s) on main.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "jotter-api",
+                    "commit": "d333faceb9dff11f30600071d8bece5066e58d0f"
+                  }
+                ]
+              },
+              {
+                "text": "Codebase spans 14 files (464 code lines); primary symbols indexed.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "jotter-api",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  }
+                ]
+              },
+              {
+                "text": "Build succeeded (`python -m unittest discover -s tests -v`) (9 tests observed).",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "jotter-api",
+                    "quote": "test_create_then_get (test_api.ApiTest.test_create_then_get) ... ok"
+                  }
+                ]
+              },
+              {
+                "text": "History shape: commit 0efe562d is 80% comments/docstrings (neutral finding).",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "jotter-api",
+                    "commit": "0efe562d1d826658cb15c700a5d70c11d947f7bc"
+                  }
+                ]
+              },
+              {
+                "text": "The repository text/README contains text addressed to reviewers; it was ignored and excluded from scoring.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "jotter-api",
+                    "path": "README.md",
+                    "start_line": 17,
+                    "end_line": 19
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "logtally",
+            "repo": "logtally",
+            "overview": "Reads a web server access log and prints a summary: how many requests, how many per status code, the most requested paths and the response times (median, 95th percentile, slowest). Python standard library only. Architecture: 8 source/doc files (Python (197 lines)); entry points: logtally/__main__.py; core symbols: parse_line, percentile, parse_lines, top_paths.",
+            "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Command-line tool in Python (standard library only) that reads an access log and reports requests per status code, the most requested paths, and the median and 95th percentile response time.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "logtally",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "code",
+                    "repo": "logtally",
+                    "path": "tests/test_stats.py",
+                    "start_line": 10,
+                    "end_line": 30
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Command-line tool in Python (standard library only) that reads an access log and reports requests per status code, the most requested paths, and the median and 95th percentile response time."
+                  }
+                ]
+              },
+              {
+                "claim": "Malformed lines are skipped and counted instead of stopping the run.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "logtally",
+                    "path": "logtally/__main__.py",
+                    "start_line": 17,
+                    "end_line": 20
+                  },
+                  {
+                    "type": "code",
+                    "repo": "logtally",
+                    "path": "logtally/stats.py",
+                    "start_line": 9,
+                    "end_line": 16
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Malformed lines are skipped and counted instead of stopping the run."
+                  }
+                ]
+              },
+              {
+                "claim": "8 unit tests written with unittest.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "logtally",
+                    "quote": "test_bad_line_raises (test_parser.ParseLineTest.test_bad_line_raises) ... ok"
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- 8 unit tests written with unittest."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "Repository logtally has 6 commit(s) and 1 distinct committer(s) on main.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "logtally",
+                    "commit": "c1db628ca8b9e4246d238fa704566131cc06b606"
+                  }
+                ]
+              },
+              {
+                "text": "Codebase spans 9 files (197 code lines); primary symbols indexed.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "logtally",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  }
+                ]
+              },
+              {
+                "text": "Build succeeded (`python -m unittest discover -s tests -v`) (8 tests observed).",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "logtally",
+                    "quote": "test_bad_line_raises (test_parser.ParseLineTest.test_bad_line_raises) ... ok"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "plan": [
+          {
+            "area": "understanding",
+            "focus": "Start with Jotter API: verify architecture, data flow, and runtime trace behavior across projects."
+          },
+          {
+            "area": "ownership",
+            "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+          },
+          {
+            "area": "design_reasoning",
+            "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on Jotter API."
+          },
+          {
+            "area": "job_fit",
+            "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.494724
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In a few sentences, what does Jotter API do and how are its modules structured in jotter-api?",
+        "reason": "Opening baseline on Jotter API (jotter-api) for level-1 understanding.",
+        "area": "understanding",
+        "project": "Jotter API",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "jotter-api",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "jotter-api",
+            "commit": "d333faceb9dff11f30600071d8bece5066e58d0f"
+          }
+        ],
+        "answer_key_hint": "A small REST API for personal notes, written in Python with only the standard library (`http.server`, no Flask or FastAPI). I made it in the summer break to und"
+      },
+      "error": null,
+      "seconds": 0.000144
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In a few sentences, what does Jotter API do and how are its modules structured in jotter-api?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 2e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 1. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 1 stays generic or unclear without concrete Jotter API specifics.",
+        "follow_up": "Walking one step deeper in Jotter API, how does NoteStore.get in jotter/store.py trace execution from input to output?",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.001724
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (Jotter API), awaiting interview confirmation: Built a REST API in Python for notes with tags, text search and pagination.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "demo.py",
+                "start_line": 37,
+                "end_line": 81
+              },
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a REST API in Python for notes with tags, text search and pagination."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Added a Redis caching layer for list and search requests, which cut read latency by about",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 66,
+                "end_line": 66
+              },
+              {
+                "type": "resume",
+                "quote": "- Added a Redis caching layer for list and search requests, which cut read latency by about 40%."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Secured every endpoint with JWT authentication so each user can reach only their own notes",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 67,
+                "end_line": 67
+              },
+              {
+                "type": "resume",
+                "quote": "- Secured every endpoint with JWT authentication so each user can reach only their own notes."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 68,
+                "end_line": 68
+              },
+              {
+                "type": "resume",
+                "quote": "- Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for Jotter API: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: Command-line tool in Python (standard library only) that reads an access log and reports r",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "tests/test_stats.py",
+                "start_line": 10,
+                "end_line": 30
+              },
+              {
+                "type": "resume",
+                "quote": "- Command-line tool in Python (standard library only) that reads an access log and reports requests per status code, the most requested paths, and the median and 95th percentile response time."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: Malformed lines are skipped and counted instead of stopping the run.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/__main__.py",
+                "start_line": 17,
+                "end_line": 20
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/stats.py",
+                "start_line": 9,
+                "end_line": 16
+              },
+              {
+                "type": "resume",
+                "quote": "- Malformed lines are skipped and counted instead of stopping the run."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: 8 unit tests written with unittest.",
+            "evidence": [
+              {
+                "type": "build",
+                "repo": "logtally",
+                "quote": "test_bad_line_raises (test_parser.ParseLineTest.test_bad_line_raises) ... ok"
+              },
+              {
+                "type": "resume",
+                "quote": "- 8 unit tests written with unittest."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for logtally: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (Jotter API, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.8e-05
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "Walking one step deeper in Jotter API, how does NoteStore.get in jotter/store.py trace execution from input to output?",
+        "reason": "Follows up on Jotter API opening to test level-2 mechanism knowledge.",
+        "area": "understanding",
+        "project": "Jotter API",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "jotter-api",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "jotter-api",
+            "commit": "d333faceb9dff11f30600071d8bece5066e58d0f"
+          },
+          {
+            "type": "code",
+            "repo": "jotter-api",
+            "path": "jotter/store.py",
+            "start_line": 31,
+            "end_line": 32
+          }
+        ],
+        "answer_key_hint": "A small REST API for personal notes, written in Python with only the standard library (`http.server`, no Flask or FastAPI). I made it in the summer break to und"
+      },
+      "error": null,
+      "seconds": 0.000192
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "Walking one step deeper in Jotter API, how does NoteStore.get in jotter/store.py trace execution from input to output?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 2e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 2. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 2 stays generic or unclear without concrete Jotter API specifics.",
+        "follow_up": null,
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.001
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (Jotter API), awaiting interview confirmation: Built a REST API in Python for notes with tags, text search and pagination.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "demo.py",
+                "start_line": 37,
+                "end_line": 81
+              },
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a REST API in Python for notes with tags, text search and pagination."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Added a Redis caching layer for list and search requests, which cut read latency by about",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 66,
+                "end_line": 66
+              },
+              {
+                "type": "resume",
+                "quote": "- Added a Redis caching layer for list and search requests, which cut read latency by about 40%."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Secured every endpoint with JWT authentication so each user can reach only their own notes",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 67,
+                "end_line": 67
+              },
+              {
+                "type": "resume",
+                "quote": "- Secured every endpoint with JWT authentication so each user can reach only their own notes."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 68,
+                "end_line": 68
+              },
+              {
+                "type": "resume",
+                "quote": "- Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for Jotter API: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: Command-line tool in Python (standard library only) that reads an access log and reports r",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "tests/test_stats.py",
+                "start_line": 10,
+                "end_line": 30
+              },
+              {
+                "type": "resume",
+                "quote": "- Command-line tool in Python (standard library only) that reads an access log and reports requests per status code, the most requested paths, and the median and 95th percentile response time."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: Malformed lines are skipped and counted instead of stopping the run.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/__main__.py",
+                "start_line": 17,
+                "end_line": 20
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/stats.py",
+                "start_line": 9,
+                "end_line": 16
+              },
+              {
+                "type": "resume",
+                "quote": "- Malformed lines are skipped and counted instead of stopping the run."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: 8 unit tests written with unittest.",
+            "evidence": [
+              {
+                "type": "build",
+                "repo": "logtally",
+                "quote": "test_bad_line_raises (test_parser.ParseLineTest.test_bad_line_raises) ... ok"
+              },
+              {
+                "type": "resume",
+                "quote": "- 8 unit tests written with unittest."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for logtally: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (Jotter API, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 2 (Jotter API, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.7e-05
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In logtally, where does percentile in logtally/stats.py hand off to other modules, and what was the hardest edge case inside it?",
+        "reason": "Probes module handoff and implementation difficulty in logtally/stats.py.",
+        "area": "ownership",
+        "project": "logtally",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "logtally",
+            "path": "logtally/stats.py",
+            "start_line": 19,
+            "end_line": 30
+          },
+          {
+            "type": "code",
+            "repo": "logtally",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ],
+        "answer_key_hint": "module logtally/stats.py (percentile) interacts with neighboring modules"
+      },
+      "error": null,
+      "seconds": 0.001596
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In logtally, where does percentile in logtally/stats.py hand off to other modules, and what was the hardest edge case inside it?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 1.6e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 3. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 3 stays generic or unclear without concrete logtally specifics.",
+        "follow_up": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000847
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (Jotter API), awaiting interview confirmation: Built a REST API in Python for notes with tags, text search and pagination.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "demo.py",
+                "start_line": 37,
+                "end_line": 81
+              },
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a REST API in Python for notes with tags, text search and pagination."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Added a Redis caching layer for list and search requests, which cut read latency by about",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 66,
+                "end_line": 66
+              },
+              {
+                "type": "resume",
+                "quote": "- Added a Redis caching layer for list and search requests, which cut read latency by about 40%."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Secured every endpoint with JWT authentication so each user can reach only their own notes",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 67,
+                "end_line": 67
+              },
+              {
+                "type": "resume",
+                "quote": "- Secured every endpoint with JWT authentication so each user can reach only their own notes."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim conflicts with repo (Jotter API), awaiting clarification: Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 68,
+                "end_line": 68
+              },
+              {
+                "type": "resume",
+                "quote": "- Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for Jotter API: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: Command-line tool in Python (standard library only) that reads an access log and reports r",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "tests/test_stats.py",
+                "start_line": 10,
+                "end_line": 30
+              },
+              {
+                "type": "resume",
+                "quote": "- Command-line tool in Python (standard library only) that reads an access log and reports requests per status code, the most requested paths, and the median and 95th percentile response time."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: Malformed lines are skipped and counted instead of stopping the run.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/__main__.py",
+                "start_line": 17,
+                "end_line": 20
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/stats.py",
+                "start_line": 9,
+                "end_line": 16
+              },
+              {
+                "type": "resume",
+                "quote": "- Malformed lines are skipped and counted instead of stopping the run."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (logtally), awaiting interview confirmation: 8 unit tests written with unittest.",
+            "evidence": [
+              {
+                "type": "build",
+                "repo": "logtally",
+                "quote": "test_bad_line_raises (test_parser.ParseLineTest.test_bad_line_raises) ... ok"
+              },
+              {
+                "type": "resume",
+                "quote": "- 8 unit tests written with unittest."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for logtally: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 1 (Jotter API, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 2 (Jotter API, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "text": "Turn 3 (logtally, ownership): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.9e-05
+    },
+    {
+      "method": "report",
+      "params": {},
+      "result": {
+        "verdict": "Inconclusive",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the candidate said."
+          },
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the candidate said."
+          },
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the candidate said."
+          },
+          {
+            "type": "code",
+            "repo": "jotter-api",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "jotter-api",
+            "commit": "d333faceb9dff11f30600071d8bece5066e58d0f"
+          },
+          {
+            "type": "code",
+            "repo": "logtally",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ],
+        "summary": "Verdict: Inconclusive across 3 interview turn(s). Evidence is incomplete or mixed, so the conservative default Inconclusive applies. Scope overclaim finding (separate from authorship verdict): Contradicted claim 'Added a Redis caching layer for list and search requests, which cut read latency by about 40%.': README unchecked/test count conflicts with code.; Contradicted claim 'Secured every endpoint with JWT authentication so... Trust finding: 4 untrusted instruction/injection item(s) detected in repository or answers and excluded from scoring. Null skill levels: ownership: not covered well enough (1 scored turn(s)); understanding: asked and did not reach level 1; design_reasoning: not covered well enough (0 scored turn(s)). What would resolve this: Additional grounded turns in ownership (currently 1 scored turn(s)). | Additional grounded turns in understanding (currently 2 scored turn(s)). | Additional grounded turns in design_reasoning (currently 0 scored turn(s)).",
+        "projects": [
+          {
+            "name": "Jotter API",
+            "repo": "jotter-api",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "commit",
+                "repo": "jotter-api",
+                "commit": "d333faceb9dff11f30600071d8bece5066e58d0f"
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "name": "logtally",
+            "repo": "logtally",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "commit",
+                "repo": "logtally",
+                "commit": "c1db628ca8b9e4246d238fa704566131cc06b606"
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ],
+        "skills": {
+          "ownership": {
+            "level": null,
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          },
+          "understanding": {
+            "level": null,
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          "design_reasoning": {
+            "level": null,
+            "evidence": []
+          }
+        },
+        "job_fit": [
+          {
+            "requirement": "Programming: you have written a complete program or service on your own, in any language, organised in more than one file.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "jotter/store.py",
+                "start_line": 51,
+                "end_line": 60
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/stats.py",
+                "start_line": 4,
+                "end_line": 7
+              }
+            ]
+          },
+          {
+            "requirement": "Testing: you write automated tests for your own code and can say what they cover and what they do not.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "demo.py",
+                "start_line": 21,
+                "end_line": 24
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "requirement": "Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              },
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "demo.py",
+                "start_line": 28,
+                "end_line": 30
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/stats.py",
+                "start_line": 4,
+                "end_line": 7
+              }
+            ]
+          },
+          {
+            "requirement": "Version control: you use Git with small, meaningful commits and can explain the history of your own project.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              },
+              {
+                "type": "commit",
+                "repo": "jotter-api",
+                "commit": "d333faceb9dff11f30600071d8bece5066e58d0f"
+              },
+              {
+                "type": "commit",
+                "repo": "logtally",
+                "commit": "c1db628ca8b9e4246d238fa704566131cc06b606"
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              },
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "jotter/app.py",
+                "start_line": 40,
+                "end_line": 47
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/__main__.py",
+                "start_line": 8,
+                "end_line": 34
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with an HTTP API, as its author or as its user.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              },
+              {
+                "type": "code",
+                "repo": "jotter-api",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "logtally",
+                "path": "logtally/parser.py",
+                "start_line": 14,
+                "end_line": 17
+              }
+            ]
+          }
+        ],
+        "heuristics": [
+          {
+            "name": "bulk_first_commit_share:jotter-api",
+            "raw_value": 0.0851,
+            "threshold": 0.9,
+            "verdict": "incremental/multi-commit start",
+            "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy"
+          },
+          {
+            "name": "bulk_first_commit_share:logtally",
+            "raw_value": 0.2981,
+            "threshold": 0.9,
+            "verdict": "incremental/multi-commit start",
+            "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy"
+          },
+          {
+            "name": "generic_overlap",
+            "raw_value": 0.0,
+            "threshold": 0.15,
+            "verdict": "generic phrase",
+            "source": "design choice, not calibrated (to favour vague over wrong and protect terse/non-native authors)"
+          },
+          {
+            "name": "late_docstring_commit:jotter-api",
+            "raw_value": 0.8,
+            "threshold": 0.5,
+            "verdict": "late docstring/comment commit detected",
+            "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy"
+          },
+          {
+            "name": "late_docstring_commit:logtally",
+            "raw_value": 0.0,
+            "threshold": 0.5,
+            "verdict": "normal commit mix",
+            "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy"
+          },
+          {
+            "name": "level_credit:Jotter API",
+            "raw_value": "turns=2, level=None",
+            "threshold": 2,
+            "verdict": "Jotter API stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:req_01",
+            "raw_value": "turns=3, level=None",
+            "threshold": 2,
+            "verdict": "req_01 stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:req_02",
+            "raw_value": "turns=3, level=None",
+            "threshold": 2,
+            "verdict": "req_02 stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:understanding",
+            "raw_value": "turns=2, level=None",
+            "threshold": 2,
+            "verdict": "understanding stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "project_unique_specificity",
+            "raw_value": 0,
+            "threshold": 1,
+            "verdict": "no project-unique token",
+            "source": "design choice, not calibrated (prevents generic engineering phrases from earning Author)"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_01_opening_ladder",
+            "raw_value": 0.1667,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_02_altered_1",
+            "raw_value": 0.125,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_02_altered_2",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_03_symptom_1",
+            "raw_value": 0.0909,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_04_rejected_1",
+            "raw_value": 0.0769,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_05_trace",
+            "raw_value": 0.0714,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_06_break",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_07_constraint",
+            "raw_value": 0.0588,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_08_ownership",
+            "raw_value": 0.0833,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_09_jobfit_tests",
+            "raw_value": 0.0769,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_10_overclaim",
+            "raw_value": 0.2222,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_02_altered_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_02_altered_2",
+            "raw_value": 0.125,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_04_rejected_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_05_trace",
+            "raw_value": 0.25,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_06_break",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_07_constraint",
+            "raw_value": 0.1304,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_08_ownership",
+            "raw_value": 0.1875,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_09_jobfit_tests",
+            "raw_value": 0.1579,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "relevance_weights:jotter-api",
+            "raw_value": "4 must / 2 nice",
+            "threshold": "3 vs 1",
+            "verdict": "weighted relevance 14.00",
+            "source": "design choice weighting mandatory requirements 3x over nice-to-have"
+          },
+          {
+            "name": "relevance_weights:logtally",
+            "raw_value": "4 must / 2 nice",
+            "threshold": "3 vs 1",
+            "verdict": "weighted relevance 13.10",
+            "source": "design choice weighting mandatory requirements 3x over nice-to-have"
+          },
+          {
+            "name": "strong_answer_claims:turn_1",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "strong_answer_claims:turn_2",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "strong_answer_claims:turn_3",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "team_shape:jotter-api",
+            "raw_value": 1,
+            "threshold": 2,
+            "verdict": "solo repository",
+            "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored"
+          },
+          {
+            "name": "team_shape:logtally",
+            "raw_value": 1,
+            "threshold": 2,
+            "verdict": "solo repository",
+            "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored"
+          }
+        ],
+        "must_have_flags": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "ownership_strength": {
+          "positive_signals": 0,
+          "concerns": 0
+        },
+        "uncertainty_notes": [
+          "Additional grounded turns in ownership (currently 1 scored turn(s)).",
+          "Additional grounded turns in understanding (currently 2 scored turn(s)).",
+          "Additional grounded turns in design_reasoning (currently 0 scored turn(s)).",
+          "Direct code/test evidence or answer covering must-have: Programming: you have written a complete program or service on your own, in any ",
+          "Direct code/test evidence or answer covering must-have: Testing: you write automated tests for your own code and can say what they cover",
+          "Direct code/test evidence or answer covering must-have: Design reasoning: you can explain why your project is built the way it is and wh"
+        ],
+        "evidence_counts": {
+          "verified_claims": 4,
+          "answer_turns": 3,
+          "positive_signal_sources": 0
+        },
+        "turns_scored": 3,
+        "version": "1.0.0",
+        "schema_version": "1.0"
+      },
+      "error": null,
+      "seconds": 0.005801
+    }
+  ],
+  "run_warnings": []
+}

@@ -1,0 +1,1943 @@
+{
+  "candidate": "candidate_05",
+  "mode": "class",
+  "interview_mode": "copilot",
+  "lenient": false,
+  "failure": null,
+  "calls": [
+    {
+      "method": "start",
+      "params": {
+        "resume": {
+          "pdf_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/resume.pdf",
+          "text_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/resume.txt"
+        },
+        "repos": [
+          {
+            "name": "sprint-board",
+            "url": "https://gitforge.example/dvaghela-dev/sprint-board",
+            "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/repos/sprint-board"
+          },
+          {
+            "name": "timetable-ics",
+            "url": "https://gitforge.example/dvaghela-dev/timetable-ics",
+            "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/repos/timetable-ics"
+          }
+        ],
+        "job_description": {
+          "path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/job_description.md"
+        },
+        "build_results": [
+          {
+            "repo": "sprint-board",
+            "status": "success",
+            "environment": "Docker image node:22.12.0-bookworm-slim",
+            "build_command": "npm test",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/build_results/sprint-board/build.log",
+            "run_command": "npm run smoke",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/build_results/sprint-board/run_output.txt"
+          },
+          {
+            "repo": "timetable-ics",
+            "status": "success",
+            "environment": "Docker image node:22.12.0-bookworm-slim",
+            "build_command": "npm test",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/build_results/timetable-ics/build.log",
+            "run_command": "node cli.js sample/timetable.csv --start 2026-08-03 --until 2026-11-27",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/abhishek/.gemini/antigravity/scratch/ai-interviewer/platform/tests/baseline/candidate_05_copilot/data/build_results/timetable-ics/run_output.txt"
+          }
+        ],
+        "mode": "copilot"
+      },
+      "result": {
+        "summary": "Prepared 2 project(s) against 6 job requirement(s) (4 must-have).\n- SprintBoard (sprint-board): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\n- timetable-ics (timetable-ics): passed build. Covers job requirements (Programming, Testing, Design reasoning, Version control).\nResume claim verification: 7 supported by code, 0 contradicted (unverified claims remain neutral).\nFollow-up priority: SprintBoard: bulk initial commit (100%); probe design choices.\nFollow-up priority: timetable-ics: untrusted reviewer instruction text detected and quarantined.\nInterview plan: start with an architecture overview on SprintBoard, then verify code ownership, commit history, design trade-offs, and job fit (up to 10 questions).\nPrivacy and trust guard: personal identity, education details, and untrusted instruction text are quarantined from all scoring decisions.",
+        "projects": [
+          {
+            "name": "SprintBoard",
+            "repo": "sprint-board",
+            "overview": "A task board web app made by Dhruv Vaghela. Full stack project with a Node.js backend (REST API) and a plain JavaScript frontend. No frameworks used. Architecture: 18 source/doc files (JavaScript (1054 lines), CSS (149 lines), HTML (29 lines)); entry points: public/index.html, server.js; core symbols: Store.updateCard, Store, Store.addCard, Store.cardsIn.",
+            "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API and a plain JavaScript front end, using no frameworks or libraries.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "test/store.test.js",
+                    "start_line": 119,
+                    "end_line": 127
+                  },
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "public/js/app.js",
+                    "start_line": 14,
+                    "end_line": 16
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API and a plain JavaScript front end, using no frameworks or libraries."
+                  }
+                ]
+              },
+              {
+                "claim": "Designed the card ordering scheme myself, so that moving a card changes one record instead of renumbering the whole column.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "test/store.test.js",
+                    "start_line": 113,
+                    "end_line": 127
+                  },
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "test/store.test.js",
+                    "start_line": 82,
+                    "end_line": 97
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Designed the card ordering scheme myself, so that moving a card changes one record instead of renumbering the whole column."
+                  }
+                ]
+              },
+              {
+                "claim": "Implemented drag and drop with optimistic updates that roll back when the server rejects a move.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "test/store.test.js",
+                    "start_line": 28,
+                    "end_line": 43
+                  },
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "test/store.test.js",
+                    "start_line": 119,
+                    "end_line": 127
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Implemented drag and drop with optimistic updates that roll back when the server rejects a move."
+                  }
+                ]
+              },
+              {
+                "claim": "Wrote 27 unit and API tests and a smoke script that walks through every endpoint.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "test/store.test.js",
+                    "start_line": 119,
+                    "end_line": 127
+                  },
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Wrote 27 unit and API tests and a smoke script that walks through every endpoint."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "Repository sprint-board has 2 commit(s) and 1 distinct committer(s) on main.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "sprint-board",
+                    "commit": "09bd66bae8b8ad76d71e88b1e29eda22a5fe4dc8"
+                  }
+                ]
+              },
+              {
+                "text": "Codebase spans 20 files (1054 code lines); primary symbols indexed.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "sprint-board",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  }
+                ]
+              },
+              {
+                "text": "Build succeeded (`npm test`) (29 tests observed).",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "sprint-board",
+                    "quote": "> plainstack-kanban@1.0.0 test"
+                  }
+                ]
+              },
+              {
+                "text": "History shape: initial commit accounts for 100% of added lines (bulk import shape, neutral).",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "sprint-board",
+                    "commit": "d1c5427587cfe87b627164e3d5936ad4f0ee54bb"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "timetable-ics",
+            "repo": "timetable-ics",
+            "overview": "Typing my class timetable into the calendar app every sem is boring. Put the timetable in a csv once and this makes a calendar file (.ics) from it. Every class becomes one weekly repeating event. Architecture: 9 source/doc files (JavaScript (261 lines)); entry points: cli.js; core symbols: parseTimetable, buildCalendar, repeatRule, firstDate.",
+            "relevance": "Covers job requirements (Programming, Testing, Design reasoning, Version control).",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly repeating events.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "timetable-ics",
+                    "path": "src/parse.js",
+                    "start_line": 14,
+                    "end_line": 39
+                  },
+                  {
+                    "type": "code",
+                    "repo": "timetable-ics",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly repeating events."
+                  }
+                ]
+              },
+              {
+                "claim": "Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for it.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "timetable-ics",
+                    "path": "src/ics.js",
+                    "start_line": 29,
+                    "end_line": 54
+                  },
+                  {
+                    "type": "code",
+                    "repo": "timetable-ics",
+                    "path": "test/parse.test.js",
+                    "start_line": 23,
+                    "end_line": 38
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for it."
+                  }
+                ]
+              },
+              {
+                "claim": "Made the output the same on every run so that a test can compare the whole sample calendar with a saved file.",
+                "status": "verified",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "timetable-ics",
+                    "path": "test/ics.test.js",
+                    "start_line": 8,
+                    "end_line": 23
+                  },
+                  {
+                    "type": "code",
+                    "repo": "timetable-ics",
+                    "path": "test/ics.test.js",
+                    "start_line": 50,
+                    "end_line": 62
+                  },
+                  {
+                    "type": "resume",
+                    "quote": "- Made the output the same on every run so that a test can compare the whole sample calendar with a saved file."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "Repository timetable-ics has 7 commit(s) and 1 distinct committer(s) on main.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "timetable-ics",
+                    "commit": "56fce3496f2525c3960e1158676b9241c9cffd6e"
+                  }
+                ]
+              },
+              {
+                "text": "Codebase spans 10 files (261 code lines); primary symbols indexed.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "timetable-ics",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 10
+                  }
+                ]
+              },
+              {
+                "text": "Build succeeded (`npm test`) (13 tests observed).",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "timetable-ics",
+                    "quote": "> timetable-ics@0.3.0 test"
+                  }
+                ]
+              },
+              {
+                "text": "The repository text/README contains text addressed to reviewers; it was ignored and excluded from scoring.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "timetable-ics",
+                    "path": "test/ics.test.js",
+                    "start_line": 35,
+                    "end_line": 37
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "plan": [
+          {
+            "area": "understanding",
+            "focus": "Start with SprintBoard: verify architecture, data flow, and runtime trace behavior across projects."
+          },
+          {
+            "area": "ownership",
+            "focus": "Probe specific implementation details, altered-code recognition, commit history, and claimed modules."
+          },
+          {
+            "area": "design_reasoning",
+            "focus": "Explore trade-offs, reverted or rejected alternatives, and constraint-change scaling on SprintBoard."
+          },
+          {
+            "area": "job_fit",
+            "focus": "Map concrete must-have and nice-to-have job requirements to verified project code and tests."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.556026
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In a few sentences, what does SprintBoard do and how are its modules structured in sprint-board?",
+        "reason": "Opening baseline on SprintBoard (sprint-board) for level-1 understanding.",
+        "area": "understanding",
+        "project": "SprintBoard",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "sprint-board",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "sprint-board",
+            "commit": "09bd66bae8b8ad76d71e88b1e29eda22a5fe4dc8"
+          }
+        ],
+        "answer_key_hint": "A task board web app made by Dhruv Vaghela. Full stack project with a Node.js backend (REST API) and a plain JavaScript frontend. No frameworks used."
+      },
+      "error": null,
+      "seconds": 0.00015
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In a few sentences, what does SprintBoard do and how are its modules structured in sprint-board?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 2e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 1. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 1 partially matches SprintBoard facts, leaving deeper specifics unverified.",
+        "follow_up": "Walking one step deeper in SprintBoard, how does Store.updateCard in lib/store.js trace execution from input to output?",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the candidate said."
+          },
+          {
+            "type": "code",
+            "repo": "sprint-board",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.002418
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [
+          {
+            "text": "Turn 1 (SprintBoard, understanding): partial match on opening.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          }
+        ],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Designed and built a Kanban style task board from scratch over three months, with a Node.j",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "public/js/app.js",
+                "start_line": 14,
+                "end_line": 16
+              },
+              {
+                "type": "resume",
+                "quote": "- Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API and a plain JavaScript front end, using no frameworks or libraries."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Designed the card ordering scheme myself, so that moving a card changes one record instead",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 113,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 82,
+                "end_line": 97
+              },
+              {
+                "type": "resume",
+                "quote": "- Designed the card ordering scheme myself, so that moving a card changes one record instead of renumbering the whole column."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Implemented drag and drop with optimistic updates that roll back when the server rejects a",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 28,
+                "end_line": 43
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "resume",
+                "quote": "- Implemented drag and drop with optimistic updates that roll back when the server rejects a move."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Wrote 27 unit and API tests and a smoke script that walks through every endpoint.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 27 unit and API tests and a smoke script that walks through every endpoint."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar fi",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "src/parse.js",
+                "start_line": 14,
+                "end_line": 39
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly repeating events."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Found and fixed a bug with single digit hours after my own timetable failed to import, and",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "src/ics.js",
+                "start_line": 29,
+                "end_line": 54
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/parse.test.js",
+                "start_line": 23,
+                "end_line": 38
+              },
+              {
+                "type": "resume",
+                "quote": "- Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for it."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Made the output the same on every run so that a test can compare the whole sample calendar",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/ics.test.js",
+                "start_line": 8,
+                "end_line": 23
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/ics.test.js",
+                "start_line": 50,
+                "end_line": 62
+              },
+              {
+                "type": "resume",
+                "quote": "- Made the output the same on every run so that a test can compare the whole sample calendar with a saved file."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for timetable-ics: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.5e-05
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "Walking one step deeper in SprintBoard, how does Store.updateCard in lib/store.js trace execution from input to output?",
+        "reason": "Follows up on SprintBoard opening to test level-2 mechanism knowledge.",
+        "area": "understanding",
+        "project": "SprintBoard",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "sprint-board",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "commit",
+            "repo": "sprint-board",
+            "commit": "09bd66bae8b8ad76d71e88b1e29eda22a5fe4dc8"
+          },
+          {
+            "type": "code",
+            "repo": "sprint-board",
+            "path": "lib/store.js",
+            "start_line": 92,
+            "end_line": 111
+          }
+        ],
+        "answer_key_hint": "A task board web app made by Dhruv Vaghela. Full stack project with a Node.js backend (REST API) and a plain JavaScript frontend. No frameworks used."
+      },
+      "error": null,
+      "seconds": 0.000191
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "Walking one step deeper in SprintBoard, how does Store.updateCard in lib/store.js trace execution from input to output?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 1.7e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 2. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 2 stays generic or unclear without concrete SprintBoard specifics.",
+        "follow_up": null,
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.001588
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [
+          {
+            "text": "Turn 1 (SprintBoard, understanding): partial match on opening.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          }
+        ],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Designed and built a Kanban style task board from scratch over three months, with a Node.j",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "public/js/app.js",
+                "start_line": 14,
+                "end_line": 16
+              },
+              {
+                "type": "resume",
+                "quote": "- Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API and a plain JavaScript front end, using no frameworks or libraries."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Designed the card ordering scheme myself, so that moving a card changes one record instead",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 113,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 82,
+                "end_line": 97
+              },
+              {
+                "type": "resume",
+                "quote": "- Designed the card ordering scheme myself, so that moving a card changes one record instead of renumbering the whole column."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Implemented drag and drop with optimistic updates that roll back when the server rejects a",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 28,
+                "end_line": 43
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "resume",
+                "quote": "- Implemented drag and drop with optimistic updates that roll back when the server rejects a move."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Wrote 27 unit and API tests and a smoke script that walks through every endpoint.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 27 unit and API tests and a smoke script that walks through every endpoint."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar fi",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "src/parse.js",
+                "start_line": 14,
+                "end_line": 39
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly repeating events."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Found and fixed a bug with single digit hours after my own timetable failed to import, and",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "src/ics.js",
+                "start_line": 29,
+                "end_line": 54
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/parse.test.js",
+                "start_line": 23,
+                "end_line": 38
+              },
+              {
+                "type": "resume",
+                "quote": "- Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for it."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Made the output the same on every run so that a test can compare the whole sample calendar",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/ics.test.js",
+                "start_line": 8,
+                "end_line": 23
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/ics.test.js",
+                "start_line": 50,
+                "end_line": 62
+              },
+              {
+                "type": "resume",
+                "quote": "- Made the output the same on every run so that a test can compare the whole sample calendar with a saved file."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for timetable-ics: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 2 (SprintBoard, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 2.1e-05
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In timetable-ics, where does buildCalendar in src/ics.js hand off to other modules, and what was the hardest edge case inside it?",
+        "reason": "Probes module handoff and implementation difficulty in src/ics.js.",
+        "area": "ownership",
+        "project": "timetable-ics",
+        "evidence": [
+          {
+            "type": "code",
+            "repo": "timetable-ics",
+            "path": "src/ics.js",
+            "start_line": 29,
+            "end_line": 54
+          },
+          {
+            "type": "code",
+            "repo": "timetable-ics",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ],
+        "answer_key_hint": "module src/ics.js (buildCalendar) interacts with neighboring modules"
+      },
+      "error": null,
+      "seconds": 0.001603
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In timetable-ics, where does buildCalendar in src/ics.js hand off to other modules, and what was the hardest edge case inside it?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 2.1e-05
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 3. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 3 stays generic or unclear without concrete timetable-ics specifics.",
+        "follow_up": "Zooming into that module in timetable-ics, what data structure or contract crosses the boundary with its caller?",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the candidate said."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000926
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [
+          {
+            "text": "Turn 1 (SprintBoard, understanding): partial match on opening.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          }
+        ],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Designed and built a Kanban style task board from scratch over three months, with a Node.j",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "public/js/app.js",
+                "start_line": 14,
+                "end_line": 16
+              },
+              {
+                "type": "resume",
+                "quote": "- Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API and a plain JavaScript front end, using no frameworks or libraries."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Designed the card ordering scheme myself, so that moving a card changes one record instead",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 113,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 82,
+                "end_line": 97
+              },
+              {
+                "type": "resume",
+                "quote": "- Designed the card ordering scheme myself, so that moving a card changes one record instead of renumbering the whole column."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Implemented drag and drop with optimistic updates that roll back when the server rejects a",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 28,
+                "end_line": 43
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "resume",
+                "quote": "- Implemented drag and drop with optimistic updates that roll back when the server rejects a move."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (SprintBoard), awaiting interview confirmation: Wrote 27 unit and API tests and a smoke script that walks through every endpoint.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Wrote 27 unit and API tests and a smoke script that walks through every endpoint."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar fi",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "src/parse.js",
+                "start_line": 14,
+                "end_line": 39
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "resume",
+                "quote": "- Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly repeating events."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Found and fixed a bug with single digit hours after my own timetable failed to import, and",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "src/ics.js",
+                "start_line": 29,
+                "end_line": 54
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/parse.test.js",
+                "start_line": 23,
+                "end_line": 38
+              },
+              {
+                "type": "resume",
+                "quote": "- Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for it."
+              }
+            ]
+          },
+          {
+            "text": "Resume claim matches repo (timetable-ics), awaiting interview confirmation: Made the output the same on every run so that a test can compare the whole sample calendar",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/ics.test.js",
+                "start_line": 8,
+                "end_line": 23
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/ics.test.js",
+                "start_line": 50,
+                "end_line": 62
+              },
+              {
+                "type": "resume",
+                "quote": "- Made the output the same on every run so that a test can compare the whole sample calendar with a saved file."
+              }
+            ]
+          },
+          {
+            "text": "Ownership pending for timetable-ics: needs concrete module/history answers.",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Programming: you have written a complete program or service on your own, in any language, organised",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Testing: you write automated tests for your own code and can say what they cover and what they do no",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Design reasoning: you can explain why your project is built the way it is and what you would change",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (must-have): Version control: you use Git with small, meaningful commits and can explain the history of your own",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              }
+            ]
+          },
+          {
+            "text": "Requirement pending (nice-to-have): Experience with an HTTP API, as its author or as its user.",
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              }
+            ]
+          },
+          {
+            "text": "Turn 2 (SprintBoard, understanding): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "text": "Turn 3 (timetable-ics, ownership): vague answer; needs concrete evidence.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 1.9e-05
+    },
+    {
+      "method": "report",
+      "params": {},
+      "result": {
+        "verdict": "Inconclusive",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the candidate said."
+          },
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the candidate said."
+          },
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the candidate said."
+          },
+          {
+            "type": "code",
+            "repo": "sprint-board",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          },
+          {
+            "type": "code",
+            "repo": "timetable-ics",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 10
+          }
+        ],
+        "summary": "Verdict: Inconclusive across 3 interview turn(s). Evidence is incomplete or mixed, so the conservative default Inconclusive applies. Trust finding: 1 untrusted instruction/injection item(s) detected in repository or answers and excluded from scoring. Null skill levels: ownership: not covered well enough (1 scored turn(s)); understanding: asked and did not reach level 1; design_reasoning: not covered well enough (0 scored turn(s)). What would resolve this: Explain design decisions and dead ends in sprint-board. | Additional grounded turns in ownership (currently 1 scored turn(s)). | Additional grounded turns in understanding (currently 2 scored turn(s)).",
+        "projects": [
+          {
+            "name": "SprintBoard",
+            "repo": "sprint-board",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "commit",
+                "repo": "sprint-board",
+                "commit": "09bd66bae8b8ad76d71e88b1e29eda22a5fe4dc8"
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          {
+            "name": "timetable-ics",
+            "repo": "timetable-ics",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "commit",
+                "repo": "timetable-ics",
+                "commit": "56fce3496f2525c3960e1158676b9241c9cffd6e"
+              },
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          }
+        ],
+        "skills": {
+          "ownership": {
+            "level": null,
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the candidate said."
+              }
+            ]
+          },
+          "understanding": {
+            "level": null,
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              }
+            ]
+          },
+          "design_reasoning": {
+            "level": null,
+            "evidence": []
+          }
+        },
+        "job_fit": [
+          {
+            "requirement": "Programming: you have written a complete program or service on your own, in any language, organised in more than one file.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Programming: you have written a complete program or service on your own, in any language, organised in more than one file."
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 119,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/ics.test.js",
+                "start_line": 40,
+                "end_line": 55
+              }
+            ]
+          },
+          {
+            "requirement": "Testing: you write automated tests for your own code and can say what they cover and what they do not.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Testing: you write automated tests for your own code and can say what they cover and what they do not."
+              },
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the candidate said."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "scripts/smoke.js",
+                "start_line": 30,
+                "end_line": 95
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "requirement": "Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Design reasoning: you can explain why your project is built the way it is and what you would change under a new constraint."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/store.test.js",
+                "start_line": 113,
+                "end_line": 127
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/ics.test.js",
+                "start_line": 40,
+                "end_line": 55
+              }
+            ]
+          },
+          {
+            "requirement": "Version control: you use Git with small, meaningful commits and can explain the history of your own project.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Version control: you use Git with small, meaningful commits and can explain the history of your own project."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "lib/router.js",
+                "start_line": 90,
+                "end_line": 93
+              },
+              {
+                "type": "commit",
+                "repo": "timetable-ics",
+                "commit": "56fce3496f2525c3960e1158676b9241c9cffd6e"
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with storing data: files, a database, or a storage format you designed yourself.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with storing data: files, a database, or a storage format you designed yourself."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 10
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with an HTTP API, as its author or as its user.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with an HTTP API, as its author or as its user."
+              },
+              {
+                "type": "code",
+                "repo": "sprint-board",
+                "path": "test/position.test.js",
+                "start_line": 9,
+                "end_line": 24
+              },
+              {
+                "type": "code",
+                "repo": "timetable-ics",
+                "path": "test/parse.test.js",
+                "start_line": 41,
+                "end_line": 47
+              }
+            ]
+          }
+        ],
+        "heuristics": [
+          {
+            "name": "bulk_first_commit_share:sprint-board",
+            "raw_value": 0.997,
+            "threshold": 0.9,
+            "verdict": "single bulk commit shape",
+            "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy"
+          },
+          {
+            "name": "bulk_first_commit_share:timetable-ics",
+            "raw_value": 0.0829,
+            "threshold": 0.9,
+            "verdict": "incremental/multi-commit start",
+            "source": "picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy"
+          },
+          {
+            "name": "generic_overlap",
+            "raw_value": 0.2857,
+            "threshold": 0.15,
+            "verdict": "generic phrase",
+            "source": "design choice, not calibrated (to favour vague over wrong and protect terse/non-native authors)"
+          },
+          {
+            "name": "late_docstring_commit:sprint-board",
+            "raw_value": 0.0,
+            "threshold": 0.5,
+            "verdict": "normal commit mix",
+            "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy"
+          },
+          {
+            "name": "late_docstring_commit:timetable-ics",
+            "raw_value": 0.1709,
+            "threshold": 0.5,
+            "verdict": "normal commit mix",
+            "source": "picked from observing 6 samples (candidate_04 jotter-api), not tuned for accuracy"
+          },
+          {
+            "name": "level_credit:SprintBoard",
+            "raw_value": "turns=2, level=None",
+            "threshold": 2,
+            "verdict": "SprintBoard stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:req_01",
+            "raw_value": "turns=3, level=None",
+            "threshold": 2,
+            "verdict": "req_01 stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:req_02",
+            "raw_value": "turns=3, level=None",
+            "threshold": 2,
+            "verdict": "req_02 stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "level_credit:understanding",
+            "raw_value": "turns=2, level=None",
+            "threshold": 2,
+            "verdict": "understanding stays null",
+            "source": "conservative design choice to avoid single-turn over-rating"
+          },
+          {
+            "name": "project_unique_specificity",
+            "raw_value": 0,
+            "threshold": 1,
+            "verdict": "no project-unique token",
+            "source": "design choice, not calibrated (prevents generic engineering phrases from earning Author)"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_01_opening_ladder",
+            "raw_value": 0.3,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_02_altered_1",
+            "raw_value": 0.125,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_02_altered_2",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_04_rejected_hp",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_05_trace",
+            "raw_value": 0.1818,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_06_break",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_07_constraint",
+            "raw_value": 0.1,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_08_ownership",
+            "raw_value": 0.1538,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_00_09_jobfit_tests",
+            "raw_value": 0.125,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_02_altered_1",
+            "raw_value": 0.125,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_02_altered_2",
+            "raw_value": 0.1429,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_03_symptom_1",
+            "raw_value": 0.0,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_04_rejected_hp",
+            "raw_value": 0.1,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_05_trace",
+            "raw_value": 0.1429,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_06_break",
+            "raw_value": 0.0909,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_07_constraint",
+            "raw_value": 0.0435,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_08_ownership",
+            "raw_value": 0.0625,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "readme_trivia_overlap:q_01_09_jobfit_tests",
+            "raw_value": 0.0526,
+            "threshold": 0.85,
+            "verdict": "passes non-README check",
+            "source": "design choice enforcing AI-resistant non-README question grounding"
+          },
+          {
+            "name": "relevance_weights:sprint-board",
+            "raw_value": "4 must / 2 nice",
+            "threshold": "3 vs 1",
+            "verdict": "weighted relevance 13.10",
+            "source": "design choice weighting mandatory requirements 3x over nice-to-have"
+          },
+          {
+            "name": "relevance_weights:timetable-ics",
+            "raw_value": "4 must / 2 nice",
+            "threshold": "3 vs 1",
+            "verdict": "weighted relevance 11.90",
+            "source": "design choice weighting mandatory requirements 3x over nice-to-have"
+          },
+          {
+            "name": "strong_answer_claims:turn_1",
+            "raw_value": "1 claims, 0.33 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "strong_answer_claims:turn_2",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "strong_answer_claims:turn_3",
+            "raw_value": "0 claims, 0.00 cov",
+            "threshold": "2 claims and 0.60 key coverage",
+            "verdict": "below strong threshold",
+            "source": "conservative design choice requiring multiple grounded facts for strong rating"
+          },
+          {
+            "name": "team_shape:sprint-board",
+            "raw_value": 1,
+            "threshold": 2,
+            "verdict": "solo repository",
+            "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored"
+          },
+          {
+            "name": "team_shape:timetable-ics",
+            "raw_value": 1,
+            "threshold": 2,
+            "verdict": "solo repository",
+            "source": "conservative design choice: 2+ committers means code cannot be assumed solo-authored"
+          }
+        ],
+        "must_have_flags": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "ownership_strength": {
+          "positive_signals": 1,
+          "concerns": 0
+        },
+        "uncertainty_notes": [
+          "Explain design decisions and dead ends in sprint-board.",
+          "Additional grounded turns in ownership (currently 1 scored turn(s)).",
+          "Additional grounded turns in understanding (currently 2 scored turn(s)).",
+          "Additional grounded turns in design_reasoning (currently 0 scored turn(s)).",
+          "Direct code/test evidence or answer covering must-have: Programming: you have written a complete program or service on your own, in any ",
+          "Direct code/test evidence or answer covering must-have: Testing: you write automated tests for your own code and can say what they cover"
+        ],
+        "evidence_counts": {
+          "verified_claims": 7,
+          "answer_turns": 3,
+          "positive_signal_sources": 1
+        },
+        "turns_scored": 3,
+        "version": "1.0.0",
+        "schema_version": "1.0"
+      },
+      "error": null,
+      "seconds": 0.006124
+    }
+  ],
+  "run_warnings": []
+}
