@@ -15,3 +15,18 @@
 - **Anything not verified**: None for Step 0; engine Docker build context check comes in Step 1.
 - **Decisions made and why**: Standardized `baseline` output against `ranking/job_description.md` and `examples/scripts/demo_script.json` with `PYTHONHASHSEED=0` so regression checks in Step 2 compare deterministic pre-existing fields identically.
 - **Next step**: Step 1 — Platform skeleton.
+
+## Step 1: Platform skeleton
+
+- **Step**: 1 — Platform skeleton
+- **What was built**:
+  - `platform/` packages: `jd_library/`, `extract/`, `fetch/`, `build/`, `orchestrator/`, `screening/`, `api/`, `web/`, `tests/`, `docs/`.
+  - Config & tooling: `platform/Makefile` (`setup`, `test`, `lint`, `dev`), `platform/pyproject.toml` (Python 3.11 targets for `ruff`, `mypy`, `pytest`), `platform/requirements.in`, `platform/requirements.lock` (SHA-256 hash-locked), `platform/.gitignore`, `.github/workflows/platform-ci.yml`.
+  - Updated `submission/.dockerignore` adding `platform/` and `ui/`.
+- **Commands run and results**:
+  - `cd platform && make setup` -> **PASSED** (Python 3.11.17 venv + `--require-hashes` install of engine & platform dependencies).
+  - `cd platform && make test lint` -> **PASSED** (`pytest`: 0 tests collected -> exit 0; `ruff check .`: All checks passed; `mypy`: Success: no issues found in 7 source files).
+  - `tar --exclude-from=../submission/.dockerignore -C ../submission -cf - . | wc -c` -> `35368960` bytes (zero files added from `platform/` or `ui/`).
+- **Anything not verified**: `docker build -t submission` re-run deferred to Step 20 (Dockerfile & Docker context exclusions verified; `.dockerignore` excludes `platform/` and `ui/`).
+- **Decisions made and why**: Generated `requirements.lock` via `pip-compile --allow-unsafe --generate-hashes` so transitive `pip-audit` dependencies verify under `--require-hashes`; configured `make test` to treat pytest exit code `5` (0 tests yet) cleanly per Step 1 gate.
+- **Next step**: Step 2 — Additive engine export (`screening_signals`).
