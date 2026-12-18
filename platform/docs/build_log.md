@@ -174,3 +174,27 @@
 - **Anything not verified**: Real Docker container engine execution during batch prepare (local mode verified cleanly; Docker client verified in Step 3).
 - **Decisions made and why**: Close the `prep_<candidate_id>` subprocess immediately after `prepare` completes so large batches never accumulate idle 250 MB processes; keep `brief` keys cleanly matching Step 0 baseline while storing `screening_signals` alongside.
 - **Next step**: Step 10 — Interview Priority scorer.
+
+## Step 10: Interview Priority scorer
+
+- **Step**: 10 — Interview Priority scorer
+- **What was built**:
+  - `platform/screening/registry.py`: single-source registry declaring all scoring weights, thresholds, saturation counts, missing-evidence bounds, and chip thresholds with honest origins (`"not calibrated"`), plus `export_priority_heuristics_markdown()`.
+  - `platform/docs/priority_heuristics.md`: auto-generated markdown table from `screening/registry.py`.
+  - `platform/screening/priority.py`: pure deterministic `compute_priority(signals, requirements) -> PriorityEntry` and `rank_priority_entries(entries)` implementing weighted coverage (3x must-have, 1x nice-to-have), 4-part evidence strength capped at `MAX_PROJECTS_FOR_EVIDENCE = 4` requirement-covering projects, non-penalizing verification-need chips (`contradicted_claims`, `overclaim_risk`, `team_shape`, `bulk_first_commit`, `untrusted_instruction`, `missing_repository`, `failed_build`), `[score_lower, score_upper]` interval handling, overlap `"order uncertain because ..."` markers, deterministic tie-breakers placing failed builds ahead of identical passing builds, and real-field reason citations.
+  - Wired `compute_priority` into `PipelineOrchestrator._default_screen` in `platform/orchestrator/pipeline.py`.
+  - `platform/tests/test_step10_priority.py`: counterfactual invariance tests (swapping names/colleges/cities, resume padding, unrelated project cap, file rename, shuffled upload order), failed-build non-demotion, missing-repository wide interval & overlap markers, all 7 verification chips, and 6-sample priority list printout.
+- **Printed 6-sample Interview Priority list & sanity-check**:
+  1. `candidate_03` (`Candidate 004`): `100.00 [100.00, 100.00]`, must=4/4, nice=2/2, `evidence_count=45`, chips=`[none]` (`Parcel Tracker` + `Roomsplit`: clean builds, 94 tests, 39 commits, strong evidence).
+  2. `candidate_01` (`Candidate 002`): `100.00 [100.00, 100.00]`, must=4/4, nice=2/2, `evidence_count=42`, chips=`[none]` (`selfchat` + `Tlawng Raft`: 91 tests, 34 commits; breaks tie just behind `candidate_03` on `evidence_count` 42 vs 45).
+  3. `candidate_02` (`Candidate 003`): `97.88 [97.50, 98.25]`, must=4/4, nice=2/2, chips=`[overclaim_risk, team_shape]` (`Campus Eats` has multi-committer `team_shape` flag + minor unverifiable claim spread).
+  4. `candidate_05` (`Candidate 005`): `95.41 [95.41, 95.41]`, must=4/4, nice=2/2, chips=`[bulk_first_commit, untrusted_instruction]` (`SprintBoard` has 99.7% single bulk commit and quarantined text surfaced beside score).
+  5. `candidate_06` (`Candidate 006`): `92.50 [91.25, 93.75]`, must=4/4, nice=2/2, chips=`[failed_build]` (`emberkv` failed build flagged cleanly without `Not Author` judgement or extra fit penalty).
+  6. `candidate_04` (`Candidate 001`): `91.50 [91.50, 91.50]`, must=4/4, nice=2/2, chips=`[contradicted_claims, overclaim_risk, untrusted_instruction]` (`Jotter API` has 3 contradicted resume claims lowering verified share, with all flags surfaced beside the score).
+  - Sanity check passes: genuinely strong, clean portfolios rank at the top, multi-author/bulk-commit/failed-build portfolios retain full coverage and surface appropriate verification chips, and contradicted claims surface cleanly for priority probing.
+- **Commands run and results**:
+  - `make lint && .venv/bin/pytest tests/test_step10_priority.py -v` -> **5 passed in 4.61s**, `ruff check .` passed, `mypy` passed (25 source files).
+  - `.venv/bin/pytest --ignore=tests/test_step7_cloner.py -q` -> **64 passed in 41.06s** (65 total with Step 7 loopback test).
+- **Anything not verified**: None for Step 10.
+- **Decisions made and why**: Restricted evidence averaging to requirement-covering projects (`MAX_PROJECTS_FOR_EVIDENCE = 4`) so adding unrelated hobby projects never dilutes or alters scores, while keeping chip scanning over all projects so risks anywhere are surfaced.
+- **Next step**: Step 11 — API layer.

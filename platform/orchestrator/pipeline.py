@@ -20,6 +20,7 @@ from extract.profile import extract_resume_profile
 from extract.text import extract_resume_text
 from fetch.resolver import ResolvedRepo, ResolveSettings, discover_repo_via_profile, resolve
 from fetch.store import RepoStore
+from screening.priority import compute_priority
 
 from orchestrator.db import PlatformDB
 from orchestrator.engine_client import EngineCoordinator
@@ -546,15 +547,23 @@ class PipelineOrchestrator:
     def _default_screen(
         self,
         cand: Dict[str, Any],
-        brief: Dict[str, Any],
+        _brief: Dict[str, Any],
         signals: Dict[str, Any],
     ) -> Optional[Dict[str, Any]]:
-        proj_signals = signals.get("projects") or []
-        return {
-            "candidate_id": cand["candidate_id"],
-            "candidate_label": cand["candidate_label"],
-            "matched_repo_count": len(proj_signals) or len(brief.get("projects") or []),
-        }
+        reqs: Optional[List[Dict[str, Any]]] = None
+        if not signals.get("requirements"):
+            batch = self.db.get_batch(cand["batch_id"])
+            if batch:
+                job = self.db.get_job(batch["job_id"])
+                if job:
+                    reqs = list(job.get("requirements") or [])
+        entry = compute_priority(
+            signals,
+            reqs,
+            candidate_id=cand["candidate_id"],
+            candidate_label=cand["candidate_label"],
+        )
+        return entry.to_dict()
 
     # ---- Stage Execution with Retries & Isolation ----
     def _execute_stage_with_retries(
