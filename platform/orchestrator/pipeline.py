@@ -22,6 +22,7 @@ from fetch.resolver import ResolvedRepo, ResolveSettings, discover_repo_via_prof
 from fetch.store import RepoStore
 
 from orchestrator.db import PlatformDB
+from orchestrator.engine_client import EngineCoordinator
 
 logger = logging.getLogger("platform.orchestrator.pipeline")
 
@@ -223,6 +224,7 @@ class PipelineOrchestrator:
         *,
         concurrency: Optional[ConcurrencyConfig] = None,
         engine_version: Optional[str] = None,
+        engine_coordinator: Optional[EngineCoordinator] = None,
         max_attempts: int = 3,
         backoff_base_s: float = 0.05,
         sse_hub: Optional[SSEHub] = None,
@@ -236,6 +238,7 @@ class PipelineOrchestrator:
         self.repo_store = repo_store
         self.concurrency = concurrency or derive_concurrency()
         self.engine_version = engine_version or compute_engine_version()
+        self.engine_coordinator = engine_coordinator or EngineCoordinator(db.event_store)
         self.max_attempts = max_attempts
         self.backoff_base_s = backoff_base_s
         self.sse = sse_hub or SSEHub()
@@ -447,12 +450,21 @@ class PipelineOrchestrator:
 
     def _default_build(
         self,
-        _cand: Dict[str, Any],
+        cand: Dict[str, Any],
         repos: List[Dict[str, Any]],
         _batch_settings: Dict[str, Any],
     ) -> Dict[str, Any]:
+        upload = self.db.get_candidate_upload(cand["candidate_id"])
+        sample_builds = (upload or {}).get("sample_build_results")
+        if isinstance(sample_builds, list) and sample_builds:
+            return {
+                "mode": "sample",
+                "engine_build_results": list(sample_builds),
+                "repos": {str(b.get("repo", "")): dict(b) for b in sample_builds if isinstance(b, dict)},
+            }
         return {
             "mode": "unknown",
+            "engine_build_results": [],
             "repos": {
                 r["name"]: {
                     "repo": r["name"],
@@ -465,46 +477,83 @@ class PipelineOrchestrator:
             },
         }
 
+    def _materialize_job_path(self, job: Dict[str, Any]) -> str:
+        src = Path(str(job.get("source_path") or ""))
+        if src.is_file():
+            sha = hashlib.sha256(src.read_bytes()).hexdigest()
+            if sha == job.get("sha256"):
+                return str(src)
+        cache_dir = self.db.db_path.parent / "jd_cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        out = cache_dir / f"{job['sha256']}.md"
+        if not out.is_file():
+            out.write_text(str(job.get("markdown_text", "")), encoding="utf-8")
+        return str(out)
+
     def _default_prepare(
         self,
         cand: Dict[str, Any],
-        _job: Dict[str, Any],
-        profile: Dict[str, Any],
+        job: Dict[str, Any],
+        _profile: Dict[str, Any],
         repos: List[Dict[str, Any]],
         build_results: Dict[str, Any],
     ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-        matched_repos = [r for r in repos if r.get("matched")]
-        brief = {
-            "candidate_id": cand["candidate_id"],
-            "candidate_label": cand["candidate_label"],
-            "project_count": len(profile.get("projects", [])),
-            "matched_repo_count": len(matched_repos),
-            "build_mode": build_results.get("mode", "unknown"),
-        }
-        signals = {
-            "schema_version": 1,
-            "requirements": [],
-            "projects": [
+        upload = self.db.get_candidate_upload(cand["candidate_id"])
+        if not upload:
+            raise PermanentStageError("Upload record missing during prepare.")
+
+        resume_param: Dict[str, str] = {}
+        if upload["file_kind"] == "pdf":
+            resume_param["pdf_path"] = str(upload["stored_path"])
+        else:
+            resume_param["text_path"] = str(upload["stored_path"])
+            if upload.get("companion_pdf_path"):
+                resume_param["pdf_path"] = str(upload["companion_pdf_path"])
+
+        repos_param: List[Dict[str, str]] = []
+        for r in repos:
+            if not r.get("matched") or not r.get("path"):
+                continue
+            url = str(r.get("url") or "")
+            name = url.rstrip("/").rsplit("/", 1)[-1] if "/" in url else str(r.get("name") or "repo")
+            repos_param.append({"name": name, "url": url, "path": str(r["path"])})
+
+        jd_path = self._materialize_job_path(job)
+        engine_builds = list(build_results.get("engine_build_results") or [])
+        batch = self.db.get_batch(cand["batch_id"])
+        mode = str((batch or {}).get("mode") or "copilot")
+        prep_iv_id = f"prep_{cand['candidate_id']}"
+
+        try:
+            reply = self.engine_coordinator.call_method(
+                prep_iv_id,
+                "start",
                 {
-                    "repo": r["name"],
-                    "matched": True,
-                    "build_status": build_results.get("repos", {}).get(r["name"], {}).get("status", "unknown"),
-                }
-                for r in matched_repos
-            ],
-        }
+                    "resume": resume_param,
+                    "repos": repos_param,
+                    "job_description": {"path": jd_path},
+                    "build_results": engine_builds,
+                    "mode": mode,
+                },
+            )
+        finally:
+            self.engine_coordinator.close_interview(prep_iv_id)
+
+        signals = dict(reply.get("screening_signals") or {})
+        brief = {k: v for k, v in reply.items() if k != "screening_signals"}
         return brief, signals
 
     def _default_screen(
         self,
         cand: Dict[str, Any],
         brief: Dict[str, Any],
-        _signals: Dict[str, Any],
+        signals: Dict[str, Any],
     ) -> Optional[Dict[str, Any]]:
+        proj_signals = signals.get("projects") or []
         return {
             "candidate_id": cand["candidate_id"],
             "candidate_label": cand["candidate_label"],
-            "matched_repo_count": brief.get("matched_repo_count", 0),
+            "matched_repo_count": len(proj_signals) or len(brief.get("projects") or []),
         }
 
     # ---- Stage Execution with Retries & Isolation ----

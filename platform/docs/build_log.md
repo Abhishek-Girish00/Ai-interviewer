@@ -159,3 +159,18 @@
 - **Anything not verified**: None for Step 8.
 - **Decisions made and why**: Set `usable_mb = max(250, int(avail * 0.5))` so low-RAM hosts run 1 engine worker instead of risking OOM; resolved `ResolvedRepo | NotFound` uniformly via `_resolved_to_dict` and stored extracted PII strictly in quarantined `candidate_identities`.
 - **Next step**: Step 9 — Prepare stage on the batch.
+
+## Step 9: Prepare stage on the batch
+
+- **Step**: 9 — Prepare stage on the batch
+- **What was built**:
+  - `platform/orchestrator/engine_client.py`: added `close_interview(interview_id)` for graceful idle subprocess shutdown while preserving `EventStore` history for instant replay.
+  - `platform/orchestrator/db.py`: added optional `companion_pdf_path` and `sample_build_results_json` columns to `uploads`.
+  - `platform/orchestrator/pipeline.py`: wired `_default_build` (using sample build results when provided or `"unknown"` when omitted) and `_default_prepare` calling `EngineCoordinator.call_method("start", ...)` with canonical `{name, url, path}` repos (`name` = last URL segment), materialized job description `.md` path, resume path(s), and build results; separates and persists `brief` and `screening_signals`.
+  - `platform/tests/test_step9_prepare.py`: runs all 6 sample candidates through full pipeline in both `copilot` and `ai_only` modes (12 runs) plus unknown-build mode (6 runs).
+- **Commands run and results**:
+  - `make lint && .venv/bin/pytest tests/test_step9_prepare.py -v` -> **1 passed in 6.65s**, `ruff check .` and `mypy` passed (23 source files). All 12 sample briefs matched Step 0 baseline SHA-256 hashes identically on pre-existing fields (`summary`, `projects`, `plan`). Unknown-build runs all recorded `build_status: "unknown"`.
+  - `.venv/bin/pytest --ignore=tests/test_step7_cloner.py -q` -> **59 passed in 37.94s** (60 total with Step 7 loopback test).
+- **Anything not verified**: Real Docker container engine execution during batch prepare (local mode verified cleanly; Docker client verified in Step 3).
+- **Decisions made and why**: Close the `prep_<candidate_id>` subprocess immediately after `prepare` completes so large batches never accumulate idle 250 MB processes; keep `brief` keys cleanly matching Step 0 baseline while storing `screening_signals` alongside.
+- **Next step**: Step 10 — Interview Priority scorer.
