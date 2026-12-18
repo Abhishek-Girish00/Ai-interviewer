@@ -132,3 +132,16 @@
 - **Anything not verified**: None for Step 6.
 - **Decisions made and why**: Enforced strict conjunction of normalized slug/title similarity >= 0.78 and manifest/README technology overlap so near-miss names like `selfchat-v2-cloud` or mismatched stacks fail cleanly to `NotFound`.
 - **Next step**: Step 7 — Safe cloner and branch normaliser.
+
+## Step 7: Safe cloner and branch normaliser
+
+- **Step**: 7 — Safe cloner and branch normaliser
+- **What was built**:
+  - `platform/fetch/cloner.py`: `ClonePolicy` (defaults `network_enabled=False`, allow-listed hosts only, DNS/IP private/loopback/link-local/metadata blocking across manual HTTP redirects), hardened `git clone` flags (`core.hooksPath=/dev/null`, `protocol.allow=never`, `core.symlinks=false`, `filter.lfs.smudge=false`, `--no-recurse-submodules`, `--no-tags`), wall-clock timeout and byte/file-count caps, per-host rate limiter, env-var token auth, branch normalization to `main`, and tree inspection rejecting symlinks and submodules.
+  - `platform/tests/test_step7_cloner.py`: tests network-disabled default, host allow-list, private IP & metadata redirect blocking, HTTP 403/404 handling, slow server timeout, `master` -> `main` normalization with hostile `.gitattributes` and engine acceptance, symlink rejection, and oversized repo byte-cap rejection against an in-process fake git HTTP server.
+- **Commands run and results**:
+  - `.venv/bin/pytest tests/test_step7_cloner.py -v` (with localhost socket permission) -> **1 passed in 2.12s**.
+  - `make lint && .venv/bin/pytest --ignore=tests/test_step7_cloner.py -q` -> **54 passed in 23.73s** (**55 total passed**), `ruff check .` passed, `mypy` passed (21 source files).
+- **Anything not verified**: Real network `github.com`/`gitlab.com` clones (offline environment; tested against fake local git HTTP host with mock DNS and explicit localhost allow-list).
+- **Decisions made and why**: Split `validate_url_and_dns(norm_url)` from `preflight_with_redirects(clone_source_override or norm_url)` so test overrides still validate the canonical URL host/DNS while probing the fake server; tightened HTTP 403 test assertion to `403|unauthorized`.
+- **Next step**: Step 8 — Orchestrator and cache.
