@@ -1,35 +1,35 @@
 {
-  "start_seconds": 0.494724,
+  "start_seconds": 0.429482,
   "methods": {
     "start": {
       "count": 1,
-      "mean_seconds": 0.494724,
-      "max_seconds": 0.494724
+      "mean_seconds": 0.429482,
+      "max_seconds": 0.429482
     },
     "suggest": {
       "count": 3,
       "mean_seconds": 0.000644,
-      "max_seconds": 0.001596
+      "max_seconds": 0.001589
     },
     "asked": {
       "count": 3,
-      "mean_seconds": 1.9e-05,
-      "max_seconds": 2e-05
+      "mean_seconds": 2.1e-05,
+      "max_seconds": 2.7e-05
     },
     "record": {
       "count": 3,
-      "mean_seconds": 0.00119,
-      "max_seconds": 0.001724
+      "mean_seconds": 0.001218,
+      "max_seconds": 0.001727
     },
     "notes": {
       "count": 3,
-      "mean_seconds": 1.8e-05,
-      "max_seconds": 1.9e-05
+      "mean_seconds": 2e-05,
+      "max_seconds": 2.2e-05
     },
     "report": {
       "count": 1,
-      "mean_seconds": 0.005801,
-      "max_seconds": 0.005801
+      "mean_seconds": 0.006521,
+      "max_seconds": 0.006521
     }
   },
   "limits": {

@@ -244,4 +244,109 @@ def build_brief(
         "projects": brief_projects,
         "plan": plan.area_plan,
     }
-    return validate_brief(raw_brief, source_index, build_status_map)
+    validated = validate_brief(raw_brief, source_index, build_status_map)
+    validated["screening_signals"] = _build_screening_signals(
+        ordered_projects, profiles, claims_by_project, clean
+    )
+    return validated
+
+
+def _build_screening_signals(
+    ordered_projects: List[ResumeProject],
+    profiles: Dict[str, ProjectProfile],
+    claims_by_project: Dict[str, List[Claim]],
+    clean: CleanInputs,
+) -> Dict[str, Any]:
+    """Build additive, PII-free screening signals from start() data only."""
+    req_entries: List[Dict[str, Any]] = []
+    for req in clean.requirements:
+        covering_project: Any = None
+        covering_projects: List[str] = []
+        ev_count = 0
+        for proj in ordered_projects:
+            prof = profiles.get(proj.repo) if proj.repo else None
+            if prof is None:
+                continue
+            fids = prof.job_coverage.get(req.id)
+            if fids:
+                if covering_project is None:
+                    covering_project = proj.name
+                covering_projects.append(proj.name)
+                ev_count += len(fids)
+        req_entries.append({
+            "id": req.id,
+            "exact_text": req.text,
+            "must_have": bool(req.must_have),
+            "covering_project": covering_project,
+            "covering_projects": covering_projects,
+            "evidence_count": int(ev_count),
+        })
+
+    proj_entries: List[Dict[str, Any]] = []
+    for proj in ordered_projects:
+        prof = profiles.get(proj.repo) if proj.repo else None
+        claims = claims_by_project.get(proj.name, [])
+        verified_c = sum(1 for c in claims if c.status == "verified")
+        contradicted_c = sum(1 for c in claims if c.status == "contradicted")
+        unverifiable_c = sum(1 for c in claims if c.status == "unverifiable")
+        overclaim_claim_c = sum(1 for c in claims if c.overclaim_risk)
+
+        if prof is not None:
+            if prof.build_state and prof.build_state.run_tests_total is not None:
+                test_count = int(prof.build_state.run_tests_total)
+            else:
+                test_count = len(prof.test_names)
+            commit_count = len(prof.commits)
+            distinct_committers = int(prof.distinct_committers)
+            history_flags = {
+                "bulk_initial_commit": bool(prof.first_commit_share >= 0.90),
+                "late_docstring_commit": bool(prof.late_docstring_commit_share >= 0.50),
+                "incremental_shape": bool(prof.incremental_shape),
+                "first_commit_share": round(float(prof.first_commit_share), 4),
+                "late_docstring_commit_share": round(float(prof.late_docstring_commit_share), 4),
+            }
+            untrusted_flag = bool(prof.injection_fact_ids)
+            overclaim_flags = {
+                "has_overclaim_risk": overclaim_claim_c > 0 or bool(prof.overclaim_findings),
+                "overclaim_claim_count": overclaim_claim_c,
+                "findings_count": len(prof.overclaim_findings),
+            }
+        else:
+            test_count = 0
+            commit_count = 0
+            distinct_committers = 0
+            history_flags = {
+                "bulk_initial_commit": False,
+                "late_docstring_commit": False,
+                "incremental_shape": False,
+                "first_commit_share": 0.0,
+                "late_docstring_commit_share": 0.0,
+            }
+            untrusted_flag = False
+            overclaim_flags = {
+                "has_overclaim_risk": overclaim_claim_c > 0,
+                "overclaim_claim_count": overclaim_claim_c,
+                "findings_count": 0,
+            }
+
+        proj_entries.append({
+            "project": proj.name,
+            "repo": proj.repo,
+            "has_repo": bool(prof is not None),
+            "verified_claims": verified_c,
+            "contradicted_claims": contradicted_c,
+            "unverifiable_claims": unverifiable_c,
+            "build_status": proj.build_status,
+            "test_count": test_count,
+            "commit_count": commit_count,
+            "history_shape_flags": history_flags,
+            "distinct_committers": distinct_committers,
+            "untrusted_instruction_flag": untrusted_flag,
+            "overclaim_risk_flags": overclaim_flags,
+        })
+
+    return {
+        "schema_version": "1.0",
+        "requirements": req_entries,
+        "projects": proj_entries,
+    }

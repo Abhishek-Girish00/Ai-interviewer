@@ -25,10 +25,10 @@
           "claim": "Built a REST API in Python for notes with tags, text search and pagination.",
           "evidence": [
             {
-              "end_line": 81,
-              "path": "demo.py",
+              "end_line": 32,
+              "path": "jotter/store.py",
               "repo": "jotter-api",
-              "start_line": 37,
+              "start_line": 31,
               "type": "code"
             },
             {

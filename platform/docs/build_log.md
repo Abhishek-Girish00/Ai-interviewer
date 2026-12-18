@@ -30,3 +30,39 @@
 - **Anything not verified**: `docker build -t submission` re-run deferred to Step 20 (Dockerfile & Docker context exclusions verified; `.dockerignore` excludes `platform/` and `ui/`).
 - **Decisions made and why**: Generated `requirements.lock` via `pip-compile --allow-unsafe --generate-hashes` so transitive `pip-audit` dependencies verify under `--require-hashes`; configured `make test` to treat pytest exit code `5` (0 tests yet) cleanly per Step 1 gate.
 - **Next step**: Step 2 — Additive engine export (`screening_signals`).
+
+## Step 2: Additive engine export (`screening_signals`) — waiting on owner decision
+
+- **Step**: 2 — Additive engine export (`screening_signals`)
+- **What was built**:
+  - `submission/src/interviewer/plan.py`: added `_build_screening_signals(...)` and attached optional `screening_signals` onto `build_brief(...)` after `validate_brief(...)`. Contains `schema_version`, per-requirement (`id`, `exact_text`, `must_have`, `covering_project`, `covering_projects`, `evidence_count`), and per-project (`verified_claims`, `contradicted_claims`, `unverifiable_claims`, `build_status`, `test_count`, `commit_count`, `history_shape_flags`, integer `distinct_committers`, `untrusted_instruction_flag`, `overclaim_risk_flags`). No names, emails, paths, or author data.
+  - `submission/tests/test_step2_screening_signals.py`: 2 unit tests checking both modes, quarantine leak check (`contains_quarantined_token`), and no-repo zero defaults.
+  - `platform/tests/test_engine_regression.py`: regression test comparing all 6 samples x 2 modes against `platform/tests/baseline/hashes.json`.
+- **Commands run and results**:
+  - `cd submission && .venv/bin/coverage run --source=src/interviewer -m unittest discover -s tests && .venv/bin/coverage report --fail-under=85` -> **50 tests passed in 26.312s (OK)**; **TOTAL coverage 88%**.
+  - 12 harness runs (`candidate_01`..`06` x `copilot`, `ai_only`) + `harness check` -> **12/12 passed**, exit code `0`.
+  - `harness repro --candidate candidates/candidate_01 --mode ai_only` -> **PASSED**, exit code `0` (`identical`).
+  - `git worktree` pre-Step-2 (`4723a95`) vs Step-2 comparison under `PYTHONHASHSEED=0` -> **`PRE_VS_POST_SEED0_DIFFS: []`** (zero byte differences in any pre-existing field across all 12 runs).
+  - `platform/.venv/bin/pytest -v tests/test_engine_regression.py` (comparing against Step 0 `baseline/hashes.json`) -> **FAILED** on `candidate_03_copilot` (and `candidate_04` brief check under `PYTHONHASHSEED=0`).
+
+## Engine issues
+
+- **Issue**: Cross-process hash-seed sensitivity (`verify.py` / claim evidence selection) on `candidate_03` and `candidate_04` when `PYTHONHASHSEED` varies.
+- **Impact**: On untouched `submission/` (`4723a95`), running two separate OS processes without `PYTHONHASHSEED=0` selects different 2-item code evidence arrays (`claims[0].evidence`) on `candidate_03` (`parcel-tracker`), while `summary`, `plan`, `verdict`, and claim `status` remain identical. With `PYTHONHASHSEED=0` fixed, repeated runs across both Python 3.9 and Python 3.11 are 100% identical (`3.9_vs_3.11_with_seed_0: True` and `PRE_VS_POST_SEED0_DIFFS: []`).
+- **Exact Reproduction**:
+  ```bash
+  cd starter-kit
+  ../submission/.venv/bin/python -m harness run --class ../submission/copilot.py:AIInterviewerCopilot --candidate candidates/candidate_03 --script examples/scripts/demo_script.json --mode copilot --job-description ranking/job_description.md --out /tmp/r1
+  ../submission/.venv/bin/python -m harness run --class ../submission/copilot.py:AIInterviewerCopilot --candidate candidates/candidate_03 --script examples/scripts/demo_script.json --mode copilot --job-description ranking/job_description.md --out /tmp/r2
+  # Compare claims[0].evidence inside /tmp/r1/transcript.json vs /tmp/r2/transcript.json -> code snippets differ across random PYTHONHASHSEED.
+  # Re-run with PYTHONHASHSEED=0 -> brief hashes match identically across runs and across Python 3.9 vs 3.11.
+  ```
+- **Next step**: Awaiting owner confirmation per Working Agreement B.4 before committing Step 2 and starting Step 3.
+
+### Step 2 Gate Resolution (Owner Approved)
+
+- Owner selected keeping `verify.py` untouched, re-freezing Step 0 baseline from commit `4723a95` with `PYTHONHASHSEED=0`, and running engine subprocesses with `PYTHONHASHSEED=0`.
+- Re-froze `platform/tests/baseline/` from pre-Step-2 `4723a95` under `PYTHONHASHSEED=0` (`REFROZEN_PRE_STEP2_SEED0_OK`).
+- `make test lint`: **1 passed in 7.44s** (`test_engine_fields_unchanged`), `ruff check .` passed, `mypy` passed.
+- Step 2 Gate: **GREEN**.
+- **Next step**: Step 3 — Engine client and event log.
