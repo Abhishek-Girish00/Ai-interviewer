@@ -1,0 +1,16 @@
+# Platform runtime, build, and test ignores
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+data/
+*.db
+*.sqlite*
+web/node_modules/
+web/dist/
+web/test-results/
+.DS_Store
+__MACOSX/

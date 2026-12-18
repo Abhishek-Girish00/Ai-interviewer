@@ -15,3 +15,5 @@ docs/
 .hypothesis/
 *.log
 tmp/
+platform/
+ui/
