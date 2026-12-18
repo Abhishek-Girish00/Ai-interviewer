@@ -198,3 +198,20 @@
 - **Anything not verified**: None for Step 10.
 - **Decisions made and why**: Restricted evidence averaging to requirement-covering projects (`MAX_PROJECTS_FOR_EVIDENCE = 4`) so adding unrelated hobby projects never dilutes or alters scores, while keeping chip scanning over all projects so risks anywhere are surfaced.
 - **Next step**: Step 11 — API layer.
+
+## Step 11: API layer
+
+- **Step**: 11 — API layer
+- **What was built**:
+  - `platform/api/uploads.py`: upload validation enforcing size caps (10 MiB/file, 100 MiB/batch), magic-byte validation (blocking MZ/ELF/Mach-O/script binaries and fake PDFs/ZIPs), safe ZIP extraction (blocking Zip Slip traversal, symlinks, excessive entry count, and >50:1 Zip Bombs), and candidate bundle folder grouping.
+  - `platform/api/evidence.py`: server-side opaque evidence resolvers (`/api/evidence/code|commit|build|answer|resume|job_description`) reading code strictly at branch `main`, stripping commit author identities under blind mode, rejecting `..` path traversal, supporting whitespace-insensitive quote matching, and emitting an explicit `error_chip` when a quote cannot be verified.
+  - `platform/api/main.py`: FastAPI application binding `127.0.0.1` by default, strict `Content-Security-Policy` (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), blind-mode default enforcement, jobs CRUD/checker/converter/matcher, batch/upload/SSE/retry/override/retention endpoints, strict interview protocol state machine enforcing call order (`409 Conflict`) and the 10-question maximum (`400 Bad Request` on 11th question), isolated expiring candidate portal, reproducible engine ranking (blocking mixed JDs), and CSV/JSON/Markdown exports.
+  - `platform/docs/openapi.json`: generated deterministic OpenAPI schema.
+  - `platform/tests/test_step11_api.py`: tests OpenAPI export, CSP headers, upload attacks, full 6-sample ZIP batch workflow, server-side evidence resolution, all wrong-call-order rejections, 11th question block, `ai_only` verbatim enforcement, simulated persona step, reproducible ranking, mixed-JD rejection, portal isolation, and exports.
+- **Commands run and results**:
+  - `export_openapi_schema('docs/openapi.json')` -> generated `platform/docs/openapi.json`.
+  - `make lint && .venv/bin/pytest tests/test_step11_api.py -v` -> **3 passed**, `ruff check .` and `mypy` passed (28 source files).
+  - `.venv/bin/pytest --ignore=tests/test_step7_cloner.py -q` -> **67 passed in 46.84s** (68 total with Step 7 loopback test), zero lint/mypy issues across 28 source files.
+- **Anything not verified**: None for Step 11.
+- **Decisions made and why**: Grouped nested subfolders containing `resume.txt`/`resume.pdf` cleanly so bundled sample archives extract build logs/PDF companions seamlessly while ignoring auxiliary `.bundle` files and still scanning all archive entries for Zip Slip/bomb/executable magic.
+- **Next step**: Step 12 — Frontend shell and job description pages.
