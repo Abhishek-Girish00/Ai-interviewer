@@ -96,3 +96,26 @@
 - **Anything not verified**: None for Step 4.
 - **Decisions made and why**: Only treat lines as converter headings when not prefixed by bullet markers so bullets containing words like `"Bonus experience..."` remain requirements instead of being skipped as headings.
 - **Next step**: Step 5 — Resume extraction with provenance.
+
+## Step 5: Resume extraction with provenance
+
+- **Step**: 5 — Resume extraction with provenance
+- **What was built**:
+  - `platform/extract/text.py`: text-first extraction with `pdftotext` -> `pypdf` fallback, PDF `/Annots` `/URI` extraction, `needs_ocr` detection on no-text PDFs.
+  - `platform/extract/links.py`: `extract_links(text, annotations)` normalizing schemes, `www.`, `.git`, sub-paths to repo root, trailing punctuation, Markdown links, line-wrapped links, bare `owner/repo` beside GitHub/GitLab/Bitbucket, SSH URLs, and configurable host allow-list.
+  - `platform/extract/identity.py`: display-only `extract_identity` + deterministic `Candidate 001`.. SHA-256 sorting.
+  - `platform/extract/profile.py`: `ResumeProfile` reusing read-only engine section/project parsers with line/rule provenance, confidence, zero identity fields, and `apply_manual_override`.
+  - `platform/tests/test_step5_extract.py`: 43 tests (40 parametrized link cases, PDF annotations/OCR, 6-sample engine parity & PII-free non-URL fields, non-English 6-project resume, SHA labeling, overrides).
+- **Commands run and results**:
+  - `.venv/bin/pytest -q tests/test_step5_extract.py` -> **43 passed in 0.11s** (52 total tests pass with Steps 2–5).
+  - `make lint` -> `ruff check .` passed, `mypy` passed (18 source files).
+  - Verified printed `ResumeProfile` across all 6 sample candidates:
+    - `candidate_01`: `Tlawng Raft` (`gitforge.example/puii-chhangte/tlawng-raft`), `selfchat` (`.../selfchat`)
+    - `candidate_02`: `Campus Eats` (`gitforge.example/rimjhim-hz/campus-eats`), `Splitkar` (`.../splitkar`)
+    - `candidate_03`: `Parcel Tracker` (`gitforge.example/ruata-pachuau/parcel-tracker`), `Roomsplit` (`.../roomsplit`)
+    - `candidate_04`: `Jotter API` (`gitforge.example/zorosandhu/jotter-api`), `logtally` (`.../logtally`)
+    - `candidate_05`: `SprintBoard` (`gitforge.example/dvaghela-dev/sprint-board`), `timetable-ics` (`.../timetable-ics`)
+    - `candidate_06`: `emberkv` (`gitforge.example/anjali-nambiar/emberkv`), `pagesim` (`.../pagesim`)
+- **Anything not verified**: Real image OCR (optional and off by default); blank PDF `needs_ocr=True` verified directly.
+- **Decisions made and why**: Kept repo URLs cleanly attached as provenance while verifying non-URL profile fields never contain quarantined header tokens; stripped trailing `!?` in addition to `.,;:)>]'"` during link normalization.
+- **Next step**: Step 6 — Repository store and resolver (offline first).
