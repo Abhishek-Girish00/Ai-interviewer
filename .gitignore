@@ -5,7 +5,8 @@
 **/.mypy_cache/
 **/.ruff_cache/
 **/.hypothesis/
-**/data/
+platform/data/
+ui/data/
 **/dist/
 **/test-results/
 **/.DS_Store
