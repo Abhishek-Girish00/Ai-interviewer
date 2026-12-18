@@ -145,3 +145,17 @@
 - **Anything not verified**: Real network `github.com`/`gitlab.com` clones (offline environment; tested against fake local git HTTP host with mock DNS and explicit localhost allow-list).
 - **Decisions made and why**: Split `validate_url_and_dns(norm_url)` from `preflight_with_redirects(clone_source_override or norm_url)` so test overrides still validate the canonical URL host/DNS while probing the fake server; tightened HTTP 403 test assertion to `403|unauthorized`.
 - **Next step**: Step 8 — Orchestrator and cache.
+
+## Step 8: Orchestrator and cache
+
+- **Step**: 8 — Orchestrator and cache
+- **What was built**:
+  - `platform/orchestrator/db.py`: WAL-mode SQLite persistence schema (`jobs`, `batches`, `candidates`, `uploads`, `candidate_identities`, `pipeline_stages`, `interviews`, `events`, `reports`, `rankings`, `settings`, `overrides`, `prepare_cache`) with deterministic SHA-256-ordered `Candidate NNN` labels and candidate IDs independent of upload order or filename.
+  - `platform/orchestrator/pipeline.py`: memory-bounded `ConcurrencyConfig` (`derive_concurrency`, reserving 50% headroom with ~250 MB per engine worker), 5-stage per-candidate pipeline (`extract -> fetch -> build -> prepare -> screen`), transient-error exponential backoff retries, single-candidate failure isolation + `retry_candidate`/`retry_failed`, pause/resume/cancel controls, `SIGKILL` interrupted-stage crash recovery, `prepare_cache` keyed on `resume_sha256 + job_sha256 + repo_head_shas + engine_version + settings`, and PII-free `SSEHub`.
+  - `platform/tests/test_step8_orchestrator.py`: 36-item batch (6 starter-kit samples + 30 synthetic resumes with local git repos), cache hit & byte-identical shuffled-upload invariance, zero PII in SSE events, corrupt-PDF / transient-fetch isolation & retry, and real child-process `SIGKILL` crash recovery.
+- **Commands run and results**:
+  - `make lint && .venv/bin/pytest tests/test_step8_orchestrator.py -v` -> **4 passed in 6.30s**, `ruff check .` passed, `mypy` passed (23 source files).
+  - `.venv/bin/pytest --ignore=tests/test_step7_cloner.py -q` -> **58 passed in 28.74s** (59 total with Step 7 loopback test).
+- **Anything not verified**: None for Step 8.
+- **Decisions made and why**: Set `usable_mb = max(250, int(avail * 0.5))` so low-RAM hosts run 1 engine worker instead of risking OOM; resolved `ResolvedRepo | NotFound` uniformly via `_resolved_to_dict` and stored extracted PII strictly in quarantined `candidate_identities`.
+- **Next step**: Step 9 — Prepare stage on the batch.
