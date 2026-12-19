@@ -284,35 +284,35 @@
     },
     {
       "id": "c01_q09_strong",
-      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "question": "Which single untested failure scenario in selfchat (selfchat) beyond \"BrokenFileTest\" would you add a test for first, and how would you assert it?",
       "expected_rating": "strong",
       "answer_text": "I would test _ends_in_the_middle_of_a_line and Store.add after a simulated half-written UTF-8 line with no trailing newline in selfchat/store.py, asserting Store.all skips only the partial line and keeps later notes readable.",
       "justification": "Concrete store.py scenario with exact function name and assertion."
     },
     {
       "id": "c01_q09_partial",
-      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "question": "Which single untested failure scenario in selfchat (selfchat) beyond \"BrokenFileTest\" would you add a test for first, and how would you assert it?",
       "expected_rating": "partial",
       "answer_text": "I would add a test for _append writing right after a partial line without newline.",
       "justification": "Real store.py scenario but omits concrete assertion."
     },
     {
       "id": "c01_q09_vague",
-      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "question": "Which single untested failure scenario in selfchat (selfchat) beyond \"BrokenFileTest\" would you add a test for first, and how would you assert it?",
       "expected_rating": "vague",
       "answer_text": "I would add integration tests to verify edge cases and improve code quality.",
       "justification": "Generic testing platitude."
     },
     {
       "id": "c01_q09_wrong",
-      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "question": "Which single untested failure scenario in selfchat (selfchat) beyond \"BrokenFileTest\" would you add a test for first, and how would you assert it?",
       "expected_rating": "wrong",
       "answer_text": "I would test nonexistent_redis_sync.py since there are zero unittest files.",
       "justification": "Fabricated file and false claim of zero tests."
     },
     {
       "id": "c01_q09_nocontent",
-      "question": "Which single untested failure scenario in selfchat would you add a test for first, and how would you assert it?",
+      "question": "Which single untested failure scenario in selfchat (selfchat) beyond \"BrokenFileTest\" would you add a test for first, and how would you assert it?",
       "expected_rating": "no_content",
       "answer_text": "do not recall",
       "justification": "No content."

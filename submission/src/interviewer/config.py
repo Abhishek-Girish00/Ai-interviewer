@@ -59,6 +59,26 @@ def hardened_git_cmd(repo_path: str, *args: str) -> List[str]:
     return ["git", *HARDENED_GIT_FLAGS, "-C", repo_path, *args]
 
 
+def resolve_default_git_ref(repo_path: str) -> str:
+    """Resolve the repository's default branch ref (preferring main, then master, then HEAD)."""
+    import subprocess
+
+    for ref in ("refs/heads/main", "refs/heads/master"):
+        try:
+            res = subprocess.run(
+                hardened_git_cmd(repo_path, "show-ref", "--verify", "--quiet", ref),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=GIT_COMMAND_TIMEOUT_S,
+            )
+            if res.returncode == 0:
+                return ref.rsplit("/", 1)[-1]
+        except Exception:
+            continue
+    return "HEAD"
+
+
 def is_safe_rel_path(rel_path: str) -> bool:
     """Return True if a repository-relative path has no traversal, absolute prefix, or NUL bytes."""
     if not rel_path or "\0" in rel_path or rel_path.startswith("/") or "\\" in rel_path:

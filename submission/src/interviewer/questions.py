@@ -233,12 +233,16 @@ def build_question_pool(
                     module_key=mut["module_key"],
                     target_identifiers=[mut["path"], mut["symbol"]],
                 )
+                mut_head = f"Here is a version of lines {mut['start_line']} to {mut['end_line']} of {mut['path']} ({mut['symbol']}): "
+                mut_tail = ". One thing differs from your repo. What is it, and what does it change?"
+                max_snip = max(20, 315 - len(mut_head) - len(mut_tail))
+                mut_snip = mut["snippet"]
+                if len(mut_snip) > max_snip:
+                    mut_snip = mut_snip[: max_snip - 3].rstrip() + "..."
                 pool.append(
                     Question(
                         id=qid_mut,
-                        text=safe_one_line(
-                            f"Here is a version of lines {mut['start_line']} to {mut['end_line']} of {mut['path']}: {mut['snippet']}. One thing differs from your repo. What is it, and what does it change?"
-                        ),
+                        text=safe_one_line(mut_head + mut_snip + mut_tail, 320),
                         project=proj.name,
                         repo=prof.repo,
                         area="ownership",
@@ -361,7 +365,7 @@ def build_question_pool(
             )
             rej_ladder = _make_ladder(
                 qid_rej,
-                f"What trade-off would change if you switched away from that {hp.kind.replace('_', ' ')} approach in {hp.path}?",
+                f"What trade-off would change if you switched away from that {hp.kind.replace('_', ' ')} approach in {hp.symbol} ({hp.path})?",
                 proj.name,
                 prof.repo,
                 "design_reasoning",
@@ -559,9 +563,14 @@ def build_question_pool(
             expected_numbers=[],
             key_glosses=[(own_fids[0], f"module {own_path} ({own_name}) interacts with neighboring modules")] if own_fids else [],
         )
+        own_ladder_text = (
+            f"Zooming into {own_name} in {own_path} ({prof.repo}) or the module you owned in {proj.name}, what data structure or contract crosses the boundary with its caller?"
+            if is_team
+            else f"Zooming into {own_name} in {own_path} ({prof.repo}), what data structure or contract crosses the boundary with its caller?"
+        )
         own_ladder = _make_ladder(
             qid_own,
-            f"Zooming into that module in {proj.name}, what data structure or contract crosses the boundary with its caller?",
+            own_ladder_text,
             proj.name,
             prof.repo,
             "ownership",
@@ -657,19 +666,20 @@ def build_question_pool(
                 expected_numbers=[str(len(prof.test_names))],
                 key_glosses=[(base_fids[0], f"tests cover {', '.join(t_sample)} while leaving boundary cases untested")] if base_fids else [],
             )
+            t_preview = t_sample[0] if len(t_sample[0]) <= 36 else (t_sample[0][:33].rstrip() + "...")
             jf_ladder = _make_ladder(
                 qid_jf,
-                f"Which single untested failure scenario in {proj.name} would you add a test for first, and how would you assert it?",
+                f"Which single untested failure scenario in {proj.name} ({prof.repo}) beyond \"{t_preview}\" would you add a test for first, and how would you assert it?",
                 proj.name,
                 prof.repo,
                 "job_fit",
                 3,
                 "failure_probe",
-                f"Tests whether candidate knows coverage boundaries for {proj.name}.",
+                f"Tests whether candidate knows coverage boundaries for {proj.name} ({prof.repo}).",
                 ak_jf,
                 base_fids[:1],
                 test_reqs,
-                target_identifiers=[prof.repo] + t_sample[:1],
+                target_identifiers=[prof.repo],
             )
             pool.append(
                 Question(
@@ -842,15 +852,16 @@ def select_next_question(
             if ok:
                 return q
 
-    # Ladder rule: after a vague, generic, or partial answer, ask the ladder follow-up on the same fact
+    # Ladder rule: after a vague, generic, partial, or wrong answer, ask the ladder follow-up on the same fact
     if pending_ladder is not None and pending_ladder.id not in asked_qids:
-        if last_turn is not None and last_turn.rating in ("vague", "partial", "no_content"):
+        if last_turn is not None and last_turn.rating in ("vague", "partial", "no_content", "wrong"):
             ok, _ = lint_question(pending_ladder, clean, quarantine, profiles, heuristics)
             if ok:
                 return pending_ladder
 
     # Dynamic drift check candidate if candidate made a specific claim earlier and we haven't asked a drift_check yet
     if len(turns) >= 3 and "drift_check_used" not in asked_qids:
+        added_drift = False
         for t in turns:
             if t.rating in ("strong", "partial") and t.claims:
                 for cl in t.claims:
@@ -883,8 +894,10 @@ def select_next_question(
                             ok, _ = lint_question(dq, clean, quarantine, profiles, heuristics)
                             if ok and dq_id not in asked_qids:
                                 pool = list(pool) + [dq]
+                                added_drift = True
                                 break
-                break
+                if added_drift:
+                    break
 
     # Compute project turn counts and area target levels
     proj_turns: Dict[str, int] = {}

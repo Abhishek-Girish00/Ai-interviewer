@@ -193,6 +193,7 @@ _COMMON_NON_CODE = {
     "command", "application", "rest", "route", "routes", "interface", "interfaces",
     "missing", "miss", "suite", "automated", "behavior", "behaviour", "modularity",
     "concerns", "concern", "separation", "downstream", "exposes", "expose", "reliable",
+    "remove", "removes", "removed", "removing",
     "reliably", "typical", "workload", "workloads", "readable", "unnecessary", "complexity",
     "integration", "expected", "cover", "covers", "covering", "otherwise",
 }
@@ -428,8 +429,11 @@ class SemanticMatcher:
             if (len(n) >= 2 or "/" in n or "%" in n) and re.search(r"(?<![a-z0-9])" + re.escape(n) + r"(?![a-z0-9])", low):
                 hits.add(n)
 
-        # Rare multi-word phrases
+        # Rare multi-word phrases (exclude phrases made solely of repo name parts or common words)
         for bg in self.repo_unique_phrases.get(repo or "", set()):
+            bg_parts = bg.split()
+            if bg_parts and all(bp in repo_parts or bp in _COMMON_NON_CODE or bp in _STOPWORDS for bp in bg_parts):
+                continue
             if bg in low:
                 hits.add(bg)
 

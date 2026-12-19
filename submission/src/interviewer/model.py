@@ -9,6 +9,8 @@ import sys
 import threading
 from typing import Any, Dict, List, Optional
 
+from .sanitize import contains_personal_or_protected_terms, contains_quarantined_token
+
 _SUBMISSION_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _DEFAULT_EMBED_DIR = os.path.join(_SUBMISSION_ROOT, "models", "bge-small-en-v1.5")
 _DEFAULT_LLM_DIR = os.path.join(_SUBMISSION_ROOT, "models", "llm")
@@ -70,12 +72,13 @@ def _sha256_file(fpath: str) -> str:
     return h.hexdigest()
 
 
-def _verify_sha256sums(model_dir: str) -> Optional[str]:
+def _verify_sha256sums(model_dir: str, required_filename: Optional[str] = None) -> Optional[str]:
     """Verify SHA-256 digests of pinned offline model artifacts before loading; return primary digest or None."""
     sums_path = os.path.join(model_dir, "SHA256SUMS")
     if not os.path.isfile(sums_path):
         return None
     primary_digest: Optional[str] = None
+    required_verified = required_filename is None
     try:
         with open(sums_path, "r", encoding="utf-8") as fh:
             for line in fh:
@@ -83,14 +86,20 @@ def _verify_sha256sums(model_dir: str) -> Optional[str]:
                 if not s or s.startswith("revision=") or s.startswith("#"):
                     continue
                 digest, _, relpath = s.partition("  ")
-                fpath = os.path.join(model_dir, relpath.strip())
+                rel_clean = relpath.strip()
+                fpath = os.path.join(model_dir, rel_clean)
                 if not os.path.isfile(fpath):
                     return None
                 actual = _sha256_file(fpath)
                 if actual != digest.strip():
                     return None
-                if relpath.strip().endswith((".onnx", ".gguf")):
+                if required_filename is not None and os.path.basename(rel_clean) == required_filename:
                     primary_digest = digest.strip()
+                    required_verified = True
+                elif primary_digest is None and rel_clean.endswith((".onnx", ".gguf")):
+                    primary_digest = digest.strip()
+        if not required_verified:
+            return None
         return primary_digest or "verified"
     except Exception:
         return None
@@ -128,16 +137,36 @@ def _extract_json_object(raw: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+def _extract_json_array(raw: str) -> Optional[List[Any]]:
+    """Extract first JSON array from model output, tolerating fenced markdown blocks."""
+    s = raw.strip()
+    if s.startswith("```"):
+        s = re.sub(r"^```(?:json)?\s*", "", s)
+        s = re.sub(r"\s*```$", "", s)
+    start = s.find("[")
+    end = s.rfind("]")
+    if start == -1 or end <= start:
+        return None
+    try:
+        parsed = json.loads(s[start : end + 1])
+        return parsed if isinstance(parsed, list) else None
+    except Exception:
+        return None
+
+
 def is_safe_llm_followup(text: str, blocklist_tokens: tuple = ()) -> bool:
-    """Reject LLM follow-up questions that leak PII/quarantine tokens or ask personal/protected questions."""
+    """Reject LLM follow-up questions that leak PII/quarantine tokens, pronouns, or multiline text."""
     if not text or not text.strip():
+        return False
+    if "\n" in text or "\r" in text:
         return False
     low = text.lower()
     if _PROTECTED_TERMS_RE.search(low):
         return False
-    for tok in blocklist_tokens:
-        if len(tok) >= 4 and re.search(rf"\b{re.escape(tok.lower())}\b", low):
-            return False
+    if contains_personal_or_protected_terms(text):
+        return False
+    if contains_quarantined_token(text, blocklist_tokens):
+        return False
     if len(text) > 260:
         return False
     return True
@@ -188,7 +217,7 @@ class LocalModelWrapper:
             if not path or not os.path.isfile(path):
                 continue
             model_dir = os.path.dirname(path)
-            sums_digest = _verify_sha256sums(model_dir)
+            sums_digest = _verify_sha256sums(model_dir, required_filename=os.path.basename(path))
             if sums_digest and sums_digest != "verified":
                 return path, sums_digest
             actual = _sha256_file(path)
@@ -346,7 +375,9 @@ class LocalModelWrapper:
         if not raw:
             return None
         try:
-            parsed = json.loads(raw)
+            parsed = _extract_json_array(raw)
+            if parsed is None:
+                return None
             import jsonschema  # type: ignore
 
             jsonschema.validate(instance=parsed, schema=_CLAIM_ITEM_SCHEMA)

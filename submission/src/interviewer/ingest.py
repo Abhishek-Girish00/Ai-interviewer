@@ -6,7 +6,7 @@ import re
 import subprocess
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from .config import GIT_COMMAND_TIMEOUT_S, hardened_git_cmd, is_safe_rel_path, safe_read_host_file
+from .config import GIT_COMMAND_TIMEOUT_S, hardened_git_cmd, is_safe_rel_path, resolve_default_git_ref, safe_read_host_file
 from .models import BuildFactInfo, CleanInputs, Fact, Quarantine, Requirement, ResumeProject
 from .sanitize import detect_injection_spans
 
@@ -769,12 +769,13 @@ def _parse_build_results(
 
 
 def _repo_readme_title_and_keywords(repo_path: str) -> Tuple[str, Set[str]]:
-    """Read README.md and manifest files from main via git for fallback repo matching."""
+    """Read README.md and manifest files from default branch via git for fallback repo matching."""
     title = ""
     kws: Set[str] = set()
     try:
+        git_ref = resolve_default_git_ref(repo_path)
         listed = subprocess.check_output(
-            hardened_git_cmd(repo_path, "ls-tree", "-r", "-z", "main"),
+            hardened_git_cmd(repo_path, "ls-tree", "-r", "-z", git_ref),
             stdin=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             timeout=GIT_COMMAND_TIMEOUT_S,
@@ -792,7 +793,7 @@ def _repo_readme_title_and_keywords(repo_path: str) -> Tuple[str, Set[str]]:
             pl = p.lower()
             if pl in ("readme.md", "readme.txt", "readme") or pl in ("package.json", "pyproject.toml", "makefile"):
                 blob = subprocess.check_output(
-                    hardened_git_cmd(repo_path, "cat-file", "blob", f"main:{p}"),
+                    hardened_git_cmd(repo_path, "cat-file", "blob", f"{git_ref}:{p}"),
                     stdin=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                     timeout=GIT_COMMAND_TIMEOUT_S,
