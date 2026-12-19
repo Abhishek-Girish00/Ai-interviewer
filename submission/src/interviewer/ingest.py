@@ -164,6 +164,124 @@ def _extract_pdf_fallback(pdf_path: str) -> str:
         return ""
 
 
+def _extract_pdf_uri_links(pdf_path: str) -> List[str]:
+    """Safely extract repository URLs from PDF /URI hyperlink annotations (pure stdlib + optional pypdf)."""
+    if not pdf_path or not os.path.isfile(pdf_path):
+        return []
+    raw_uris: List[str] = []
+    # Optional pypdf pass when installed
+    try:
+        import pypdf  # type: ignore
+
+        reader = pypdf.PdfReader(pdf_path)
+        for page in reader.pages[:20]:
+            annots = page.get("/Annots") or []
+            for ref in annots:
+                try:
+                    obj = ref.get_object()
+                    act = obj.get("/A") or {}
+                    uri = act.get("/URI")
+                    if uri:
+                        raw_uris.append(str(uri))
+                except Exception:
+                    continue
+    except Exception:
+        pass
+    # Pure-stdlib fallback (works in minimal containers without pypdf)
+    # Handles both inline /URI (...) AND indirect /URI N 0 R object references (Word/Google Docs/LaTeX).
+    try:
+        import zlib
+
+        data = safe_read_host_file(pdf_path)
+        uri_re = re.compile(rb"/URI\s*\(([^()]{8,300})\)")
+        indirect_re = re.compile(rb"/URI\s+(\d+)\s+\d+\s+R\b")
+        obj_str_re = re.compile(rb"(\d+)\s+\d+\s+obj\s*\(([^()]{8,300})\)\s*endobj")
+        obj_hex_re = re.compile(rb"(\d+)\s+\d+\s+obj\s*<([0-9A-Fa-f]{16,600})>\s*endobj")
+
+        def _scan_buf(buf: bytes) -> None:
+            for m in uri_re.findall(buf):
+                raw_uris.append(m.decode("latin-1", "replace"))
+            indirect_ids = set(indirect_re.findall(buf))
+            if indirect_ids:
+                for oid, val in obj_str_re.findall(buf):
+                    if oid in indirect_ids:
+                        raw_uris.append(val.decode("latin-1", "replace"))
+                for oid, hval in obj_hex_re.findall(buf):
+                    if oid in indirect_ids:
+                        try:
+                            raw_uris.append(bytes.fromhex(hval.decode("ascii")).decode("utf-8", "replace"))
+                        except Exception:
+                            pass
+
+        _scan_buf(data)
+        # Scan bounded FlateDecode streams safely (cap decompressed bytes per stream)
+        stream_re = re.compile(rb"stream\r?\n(.*?)\r?\nendstream", re.DOTALL)
+        for sm in stream_re.findall(data)[:64]:
+            if len(sm) > 512 * 1024:
+                continue
+            try:
+                dec = zlib.decompress(sm)
+            except Exception:
+                continue
+            if len(dec) > 2 * 1024 * 1024:
+                continue
+            _scan_buf(dec)
+    except Exception:
+        pass
+
+    repo_url_re = re.compile(
+        r"^https?://(?:www\.)?(github\.com|gitlab\.com|bitbucket\.org|gitforge\.example)/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)",
+        re.IGNORECASE,
+    )
+    cleaned: List[str] = []
+    seen: Set[str] = set()
+    for u in raw_uris:
+        s = u.strip().replace("\\(", "(").replace("\\)", ")")
+        m = repo_url_re.match(s)
+        if not m:
+            continue
+        host, owner, repo = m.group(1).lower(), m.group(2), m.group(3)
+        repo = repo[:-4] if repo.lower().endswith(".git") else repo
+        if owner.lower() in {"explore", "topics", "settings", "features", "pricing", "marketplace", "orgs", "users"}:
+            continue
+        norm = f"https://{host}/{owner}/{repo}"
+        if norm not in seen:
+            seen.add(norm)
+            cleaned.append(norm)
+    return cleaned
+
+
+def _attach_pdf_uri_links(projects: List[ResumeProject], pdf_uris: List[str]) -> None:
+    """Deterministically attach extracted PDF /URI repo links to projects missing an inline link."""
+    if not projects or not pdf_uris:
+        return
+    used: Set[str] = {p.link.lower() for p in projects if p.link}
+    for proj in projects:
+        if proj.link:
+            continue
+        p_norm = re.sub(r"[^a-z0-9]", "", proj.name.lower())
+        p_toks = {w for w in re.findall(r"[a-z0-9]+", proj.name.lower()) if len(w) >= 3}
+        best_url: Optional[str] = None
+        best_score = 0
+        for url in pdf_uris:
+            if url.lower() in used:
+                continue
+            slug = url.rsplit("/", 1)[-1].lower()
+            s_norm = re.sub(r"[^a-z0-9]", "", slug)
+            s_toks = {w for w in re.findall(r"[a-z0-9]+", slug) if len(w) >= 3}
+            score = 0
+            if p_norm and s_norm and (s_norm in p_norm or p_norm in s_norm):
+                score = 10 + len(p_toks & s_toks)
+            elif p_toks and s_toks:
+                score = len(p_toks & s_toks)
+            if score > best_score:
+                best_score = score
+                best_url = url
+        if best_url and best_score >= 1:
+            proj.link = best_url
+            used.add(best_url.lower())
+
+
 def load_resume_text(resume: Dict[str, str]) -> str:
     """Read text_path first, falling back to pdf_path only if needed."""
     text_path = resume.get("text_path", "")
@@ -770,6 +888,7 @@ def ingest_inputs(
     skills_tokens = _extract_skills_tokens(sections)
     proj_lines = sections.get("PROJECTS", [])
     projects, resume_facts = _extract_projects_from_section(proj_lines, skills_tokens, fact_store)
+    _attach_pdf_uri_links(projects, _extract_pdf_uri_links(resume.get("pdf_path", "")))
 
     # Fallback if resume had no PROJECTS heading or 0 parsed projects
     if not projects and repos:

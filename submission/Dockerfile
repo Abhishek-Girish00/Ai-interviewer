@@ -10,7 +10,7 @@ ARG WITH_LLM=0
 ARG LLM_CUDA=0
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git \
+    && apt-get install -y --no-install-recommends git poppler-utils \
     && rm -rf /var/lib/apt/lists/* \
     && git config --system --add safe.directory '*'
 
