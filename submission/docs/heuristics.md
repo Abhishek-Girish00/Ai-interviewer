@@ -4,6 +4,7 @@ Single-source table of every numeric threshold used by the interviewer and ranke
 
 | Name | Raw Signal | Threshold | Effect | Origin |
 | --- | --- | --- | --- | --- |
+| `author_evidence_gate` | fraction of vague/no_content turns and count of strong non-opening turns | `vague_ratio < 0.50 (unless >=3 strong non-opening turns)` | keeps verdict Inconclusive instead of Author when half or more turns stay vague/empty without broad verified depth | conservative design choice, not calibrated: prevents README-only or lucky 1-2 turn hits from earning Author over mostly vague interviews |
 | `bulk_first_commit_share` | first commit added lines divided by total added lines on main | `0.9` | flags single bulk commit shape and triggers design-decision probe; never decides verdict | picked from observing 6 samples (candidate_05 sprint-board 0.997), not tuned for accuracy |
 | `generic_overlap` | project-specific identifier/alias overlap ratio of an extracted claim | `0.15` | marks claim generic when below threshold and generic phrases match; favours vague over wrong | design choice, not calibrated (to favour vague over wrong and protect terse/non-native authors) |
 | `interval_gap` | overlap between adjacent candidates' [lower, upper] score intervals | `0.0` | marks adjacent pair as order uncertain when score intervals overlap | conservative design choice so missing/null evidence surfaces rank uncertainty |

@@ -72,6 +72,13 @@ HEURISTICS_REGISTRY: Dict[str, HeuristicDef] = {
         effect_summary="lifts a partial rating to strong only when grounded repo facts already support the claim; never downgrades strong or invents contradictions",
         origin="conservative design choice keeping deterministic evidence checks authoritative over optional local LLM rubric hints",
     ),
+    "author_evidence_gate": HeuristicDef(
+        name="author_evidence_gate",
+        raw_signal="fraction of vague/no_content turns and count of strong non-opening turns",
+        threshold="vague_ratio < 0.50 (unless >=3 strong non-opening turns)",
+        effect_summary="keeps verdict Inconclusive instead of Author when half or more turns stay vague/empty without broad verified depth",
+        origin="conservative design choice, not calibrated: prevents README-only or lucky 1-2 turn hits from earning Author over mostly vague interviews",
+    ),
     "level_credit": HeuristicDef(
         name="level_credit",
         raw_signal="strong answers (or strong+partial on distinct facts) at level L and scored turns in area",
