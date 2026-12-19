@@ -143,7 +143,7 @@ def normalize_for_fairness(text: str) -> str:
     """Normalize style/tone/fillers/transliteration so decisions ignore surface style."""
     if not text:
         return ""
-    lowered = text.lower()
+    lowered = text.lower().replace("\u2019", "'").replace("\u2018", "'")
     # Expand common English contractions before tokenization so negation/ignorance matches uniformly
     lowered = (
         lowered.replace("don't", "do not")

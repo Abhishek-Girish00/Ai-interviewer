@@ -19,6 +19,7 @@ from .config import (
     hardened_git_cmd,
     is_safe_rel_path,
     log_structured_event,
+    resolve_default_git_ref,
 )
 from .models import BuildFactInfo, CommitInfo, Fact, HotspotInfo, ProjectProfile, SymbolInfo
 from .sanitize import detect_injection_spans
@@ -550,8 +551,9 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
     repo_path = repo_entry["path"]
     result = RepoWorkerResult(repo=repo_name)
 
-    # 1. File tree on main
-    tree_raw = _git_bytes(repo_path, "ls-tree", "-r", "-z", "main")
+    # 1. File tree on default branch (main -> master -> HEAD)
+    git_ref = resolve_default_git_ref(repo_path)
+    tree_raw = _git_bytes(repo_path, "ls-tree", "-r", "-z", git_ref)
     paths: List[str] = []
     for entry in tree_raw.split(b"\0"):
         if not entry:
@@ -575,11 +577,11 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
     all_symbols: List[SymbolInfo] = []
     total_repo_bytes = 0
 
-    # 2. Read blobs from main (never touch working directory untracked files)
+    # 2. Read blobs from default branch (never touch working directory untracked files)
     for path in paths:
         if total_repo_bytes >= MAX_TOTAL_REPO_BYTES:
             break
-        blob_bytes = _git_bytes(repo_path, "cat-file", "blob", f"main:{path}")
+        blob_bytes = _git_bytes(repo_path, "cat-file", "blob", f"{git_ref}:{path}")
         if len(blob_bytes) > MAX_FILE_BYTES:
             continue
         total_repo_bytes += len(blob_bytes)
@@ -873,7 +875,7 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
         for p in paths:
             lc = result.file_line_counts.get(p, 0)
             if lc > 0:
-                lines = result.file_blobs.get(p) or _split_lines_exact(_git_bytes(repo_path, "cat-file", "blob", f"main:{p}"))
+                lines = result.file_blobs.get(p) or _split_lines_exact(_git_bytes(repo_path, "cat-file", "blob", f"{git_ref}:{p}"))
                 cfid = f"code_{repo_name}_head_{_sha1_short(p)}"
                 result.facts.append(
                     Fact(
@@ -898,7 +900,7 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
 
     # 3. Git history analysis (timestamps as data only; author names/emails only counted & blocklisted)
     log_raw = _git_bytes(
-        repo_path, "log", "--reverse", "--format=@@COMMIT@@%H|%an|%ae|%at|%s", "--numstat", "main"
+        repo_path, "log", "--reverse", "--format=@@COMMIT@@%H%x1f%an%x1f%ae%x1f%at%x1f%s", "--numstat", git_ref
     ).decode("utf-8", "replace")
 
     author_identities: Set[str] = set()
@@ -910,7 +912,10 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
         if line.startswith("@@COMMIT@@"):
             if cur is not None:
                 parsed_commits.append(cur)
-            parts = line[len("@@COMMIT@@"):].split("|", 4)
+            parts = line[len("@@COMMIT@@"):].split("\x1f", 4)
+            if len(parts) < 5:
+                cur = None
+                continue
             sha, aname, aemail, ts_s, msg = parts
             author_identities.add(f"{aname.strip().lower()}|{aemail.strip().lower()}")
             for part in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", aname):

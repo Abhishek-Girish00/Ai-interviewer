@@ -19,7 +19,7 @@ from .judge import judge_answer
 from .matcher import SemanticMatcher
 from .model import LocalModelWrapper
 from .plan import InterviewPlan, build_brief, build_interview_plan
-from .questions import build_question_pool, resolve_asked_question, select_next_question
+from .questions import build_question_pool, lint_question, resolve_asked_question, select_next_question
 from .rank import rank_candidates
 from .repo import analyze_repositories
 from .models import CleanInputs, ProjectProfile, Question, Quarantine, Turn
@@ -229,11 +229,20 @@ class AIInterviewerCopilot(object):
         )
         self.turns.append(turn)
         self.tracker.update_on_turn(turn)
-        # Queue ladder if answer was vague/partial/no_content and ladder wasn't already asked
-        if turn.rating in ("vague", "partial", "no_content") and self.current_question.ladder is not None:
-            self.pending_ladder = self.current_question.ladder
+        # Queue ladder if answer was vague/partial/no_content/wrong AND the ladder passes all safety lints
+        ladder_cand = self.current_question.ladder
+        if (
+            turn_number < 10
+            and turn.rating in ("vague", "partial", "no_content", "wrong")
+            and ladder_cand is not None
+            and ladder_cand.id not in self.asked_qids
+            and self.quarantine is not None
+            and lint_question(ladder_cand, self.clean, self.quarantine, self.profiles, self.heuristics)[0]
+        ):
+            self.pending_ladder = ladder_cand
         else:
             self.pending_ladder = None
+            feedback["follow_up"] = None
 
         # Validate feedback evidence before returning
         if "evidence" in feedback:

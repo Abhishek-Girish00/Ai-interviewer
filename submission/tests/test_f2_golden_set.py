@@ -45,17 +45,12 @@ def evaluate_golden_set() -> Dict[str, Any]:
             sess = base_bot
             assert sess.clean is not None and sess.matcher is not None
 
-            # Map exact question text -> Question object by stepping through suggestions
+            # Map exact question text -> Question object directly from prepared pool and ladders
             q_by_text: Dict[str, Any] = {}
-            for _ in range(12):
-                s = base_bot.suggest()
-                if not s.get("question"):
-                    break
-                q_obj = sess.last_suggestion
-                if q_obj is not None:
-                    q_by_text[s["question"]] = q_obj
-                base_bot.asked(s["question"])
-                base_bot.record("stepping probe")
+            for q_obj in sess.pool:
+                q_by_text[q_obj.text] = q_obj
+                if q_obj.ladder is not None:
+                    q_by_text[q_obj.ladder.text] = q_obj
 
             for item in payload["items"]:
                 total += 1

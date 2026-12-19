@@ -109,35 +109,35 @@
     },
     {
       "id": "c04_q04_strong",
-      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "question": "Zooming into percentile in logtally/stats.py (logtally), what data structure or contract crosses the boundary with its caller?",
       "expected_rating": "strong",
       "answer_text": "parse_lines in logtally/parser.py yields parsed entry dicts containing status and ms response-time ints, which stats.py consumes via top_paths (sorted (-count, path) tuples) and response_times returning {'p50', 'p95', 'max'}.",
       "justification": "Exact dict schema and return tuple/dict contracts between parser.py and stats.py."
     },
     {
       "id": "c04_q04_partial",
-      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "question": "Zooming into percentile in logtally/stats.py (logtally), what data structure or contract crosses the boundary with its caller?",
       "expected_rating": "partial",
       "answer_text": "Entries come from parse_lines as dicts with status and ms fields passed into response_times and top_paths.",
       "justification": "Accurate input contract."
     },
     {
       "id": "c04_q04_vague",
-      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "question": "Zooming into percentile in logtally/stats.py (logtally), what data structure or contract crosses the boundary with its caller?",
       "expected_rating": "vague",
       "answer_text": "Standard objects and clean interfaces pass data between modules.",
       "justification": "Pure boilerplate."
     },
     {
       "id": "c04_q04_wrong",
-      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "question": "Zooming into percentile in logtally/stats.py (logtally), what data structure or contract crosses the boundary with its caller?",
       "expected_rating": "wrong",
       "answer_text": "It passes protobuf streams from missing_proto.py and has zero tests.",
       "justification": "False claim."
     },
     {
       "id": "c04_q04_nocontent",
-      "question": "Zooming into that module in logtally, what data structure or contract crosses the boundary with its caller?",
+      "question": "Zooming into percentile in logtally/stats.py (logtally), what data structure or contract crosses the boundary with its caller?",
       "expected_rating": "no_content",
       "answer_text": "do not know",
       "justification": "No content."

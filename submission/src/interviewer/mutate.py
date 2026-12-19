@@ -5,6 +5,7 @@ import re
 import subprocess
 from typing import Any, Dict, List, Optional, Tuple
 
+from .config import GIT_COMMAND_TIMEOUT_S, hardened_git_cmd, resolve_default_git_ref
 from .models import ProjectProfile, SymbolInfo
 from .sanitize import detect_injection_spans, normalize_whitespace
 
@@ -27,13 +28,18 @@ _C_NOT_RE = re.compile(r"\bif\s*\(\s*!([^()]+)\)")
 _C_IF_RE = re.compile(r"^(\s*if\s*\()([^()!=<>]+)(\)\s*\{?)")
 
 
-def _read_blob_lines(repo_path: str, path: str) -> List[str]:
-    done = subprocess.run(
-        ["git", "-c", "safe.directory=*", "-C", repo_path, "cat-file", "blob", f"main:{path}"],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
+def _read_blob_lines(repo_path: str, path: str, git_ref: Optional[str] = None) -> List[str]:
+    ref = git_ref or resolve_default_git_ref(repo_path)
+    try:
+        done = subprocess.run(
+            hardened_git_cmd(repo_path, "cat-file", "blob", f"{ref}:{path}"),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=GIT_COMMAND_TIMEOUT_S,
+        )
+    except Exception:
+        return []
     if done.returncode != 0:
         return []
     parts = done.stdout.split(b"\n")
@@ -192,6 +198,7 @@ def generate_altered_code_probes(
     probes: List[Dict[str, Any]] = []
     seen_modules: set = set()
     blob_cache: Dict[str, List[str]] = {}
+    git_ref = resolve_default_git_ref(repo_path)
 
     for sym in candidates:
         if len(probes) >= max_probes:
@@ -200,7 +207,7 @@ def generate_altered_code_probes(
         if mod_key in seen_modules:
             continue
         if sym.path not in blob_cache:
-            blob_cache[sym.path] = _read_blob_lines(repo_path, sym.path)
+            blob_cache[sym.path] = _read_blob_lines(repo_path, sym.path, git_ref=git_ref)
         lines = blob_cache[sym.path]
         if not lines:
             continue
