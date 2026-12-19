@@ -304,3 +304,21 @@
 - **Anything not verified**: None for Step 17.
 - **Decisions made and why**: Only invoke git tree lookup when `repo.path` exists locally on disk using hardened `core.hooksPath=/dev/null` and `safe.directory=*` flags.
 - **Next step**: Step 18 — Security hardening pass.
+
+
+## Step 18: Security hardening pass
+
+- **Step**: 18 — Security hardening pass
+- **What was built**:
+  - `platform/tests/test_step18_security.py`: consolidated security regression suite covering Zip Slip/Zip Bomb rejection, SSRF blocks (loopback, RFC1918, metadata `169.254.169.254`, IPv6 `::1`, `http://`, `file://`, disallowed hosts), oversized PDF rejection (`> MAX_FILE_BYTES`), CSP headers (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`), XSS payload handling & log scrubbing (zero quarantined identity tokens in `.log`/`.jsonl`), and prompt-injection invariance on priority scores (`untrusted_instruction_flag=True` keeps midpoint/bounds identical and emits `untrusted_instruction` chip).
+  - Upgraded `pypdf` (`5.9.0` -> `6.21.4`) and `pytest` (`8.4.2` -> `9.2.0`) in `platform/requirements.in` and regenerated SHA-256 hash-locked `platform/requirements.lock` after `pip-audit` initially reported 105 CVEs (103 in `pypdf`, 2 in `pytest`).
+- **Commands run and results**:
+  - `pip-audit -r platform/requirements.lock` (before upgrade) -> 105 vulnerabilities (`pypdf 5.9.0`: 103, `pytest 8.4.2`: 2).
+  - `pip-compile --allow-unsafe --generate-hashes --upgrade-package pypdf --upgrade-package pytest --output-file=requirements.lock requirements.in` + `pip install --require-hashes -r requirements.lock` -> installed `pypdf-6.21.4`, `pytest-9.2.0`.
+  - `pip-audit -r platform/requirements.lock` (after upgrade) -> **No known vulnerabilities found**.
+  - `npm audit --omit=dev` (in `platform/web`) -> **found 0 vulnerabilities**.
+  - Secrets scan across `platform/{api,build,extract,fetch,jd_library,orchestrator,screening,web/src}` -> **`NO_SECRETS_FOUND`**.
+  - `.venv/bin/pytest -v tests/test_step5_extract.py tests/test_step18_security.py` -> **47 passed, 1 warning in 1.85s**.
+- **Anything not verified**: None for Step 18.
+- **Decisions made and why**: Stayed on `pypdf 6.x` (`>=6.21.4,<7.0`) rather than major `7.x` to resolve all reported CVEs without introducing major-version API churn; verified link/PDF extraction tests remained green.
+- **Next step**: Step 19 — Scale, reliability and determinism.
