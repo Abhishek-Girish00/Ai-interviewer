@@ -21,7 +21,6 @@ ENV PYTHONUNBUFFERED=1 \
     TOKENIZERS_PARALLELISM=false \
     INTERVIEWER_NO_MODEL=0 \
     INTERVIEWER_USE_LLM=${WITH_LLM} \
-    INTERVIEWER_LLM_GPU_LAYERS=-1 \
     INTERVIEWER_LLM_TIMEOUT_S=8.0
 
 WORKDIR /app
@@ -31,13 +30,13 @@ COPY requirements-llm.txt /app/requirements-llm.txt
 RUN pip install --no-cache-dir --require-hashes -r /app/requirements.lock
 
 RUN if [ "$WITH_LLM" = "1" ]; then \
-        apt-get update \
-        && apt-get install -y --no-install-recommends build-essential cmake \
-        && rm -rf /var/lib/apt/lists/* \
-        && if [ "$LLM_CUDA" = "1" ]; then \
-            CMAKE_ARGS="-DGGML_CUDA=on" pip install --no-cache-dir -r /app/requirements-llm.txt; \
+        if [ "$LLM_CUDA" = "1" ]; then \
+            pip install --no-cache-dir --only-binary=llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124 -r /app/requirements-llm.txt; \
         else \
-            pip install --no-cache-dir -r /app/requirements-llm.txt; \
+            apt-get update \
+            && apt-get install -y --no-install-recommends build-essential cmake \
+            && rm -rf /var/lib/apt/lists/* \
+            && pip install --no-cache-dir -r /app/requirements-llm.txt; \
         fi; \
     fi
 
