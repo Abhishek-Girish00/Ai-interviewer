@@ -1,12 +1,13 @@
 # Deterministic AI Technical Interviewer container
-# Default (CPU-only, fast & small):
-#   docker build -t submission .
-# T4 GPU + pinned local Qwen2.5-3B-Instruct Q4_K_M GGUF (answer grading & follow-up phrasing):
+# Default (includes pinned local Qwen2.5-3B-Instruct Q4_K_M GGUF for answer grading & follow-up phrasing):
 #   python3 tools/setup_llm.py   # (or --use-ollama-blob --copy)
-#   docker build --build-arg WITH_LLM=1 --build-arg LLM_CUDA=1 -t submission .
+#   docker build -t submission .                         # Mac arm64 / CPU Linux
+#   docker build --platform linux/amd64 --build-arg LLM_CUDA=1 -t submission .  # NVIDIA T4 GPU
+# Lightweight CPU-only (ONNX embedder + deterministic rules, no GGUF required):
+#   docker build --build-arg WITH_LLM=0 -t submission .
 FROM python:3.11.18-slim-trixie@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 
-ARG WITH_LLM=0
+ARG WITH_LLM=1
 ARG LLM_CUDA=0
 
 RUN apt-get update \

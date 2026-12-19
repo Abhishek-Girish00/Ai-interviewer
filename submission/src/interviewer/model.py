@@ -178,8 +178,9 @@ class LocalModelWrapper:
     def __init__(self) -> None:
         self.disabled = os.environ.get("INTERVIEWER_NO_MODEL", "0") == "1"
         self.use_llm = (
-            os.environ.get("INTERVIEWER_USE_LLM", "0") == "1"
+            os.environ.get("INTERVIEWER_USE_LLM", "1") == "1"
             and os.environ.get("INTERVIEWER_NO_LLM", "0") != "1"
+            and not self.disabled
         )
         self.llm_timeout_s = float(os.environ.get("INTERVIEWER_LLM_TIMEOUT_S", "8.0"))
         self.ready = False
@@ -275,7 +276,13 @@ class LocalModelWrapper:
         # Optional pinned local 3B-7B quantized GGUF instruct model (answer grading & follow-up phrasing only)
         if self.use_llm:
             verified = self._resolve_verified_gguf()
-            if verified is not None:
+            if verified is None:
+                print(
+                    "[model] pinned GGUF LLM not present; falling back to ONNX embedder + deterministic rules",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            else:
                 gguf_path, gguf_sha = verified
                 n_gpu_layers = _detect_gpu_layers()
                 n_threads = int(os.environ.get("INTERVIEWER_LLM_THREADS", "4"))

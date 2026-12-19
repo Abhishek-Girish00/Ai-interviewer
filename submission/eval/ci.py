@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+os.environ.setdefault("INTERVIEWER_NO_LLM", "1")
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _KIT = os.path.join(os.path.dirname(_ROOT), "starter-kit")

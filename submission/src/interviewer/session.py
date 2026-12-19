@@ -1,5 +1,6 @@
 """Session controller orchestrating the interview lifecycle state machine."""
 
+from dataclasses import replace
 import json
 import os
 import sys
@@ -229,7 +230,9 @@ class AIInterviewerCopilot(object):
         )
         self.turns.append(turn)
         self.tracker.update_on_turn(turn)
-        # Queue ladder if answer was vague/partial/no_content/wrong AND the ladder passes all safety lints
+        # Queue ladder if answer was vague/partial/no_content/wrong AND the ladder passes all safety lints.
+        # If the local LLM rephrased follow_up, verify the rephrased text passes lint_question() too so
+        # record()["follow_up"] and the next suggest()["question"] are always 100% identical.
         ladder_cand = self.current_question.ladder
         if (
             turn_number < 10
@@ -239,7 +242,15 @@ class AIInterviewerCopilot(object):
             and self.quarantine is not None
             and lint_question(ladder_cand, self.clean, self.quarantine, self.profiles, self.heuristics)[0]
         ):
-            self.pending_ladder = ladder_cand
+            chosen_ladder = ladder_cand
+            fu_text = feedback.get("follow_up")
+            if isinstance(fu_text, str) and fu_text.strip() and fu_text.strip() != ladder_cand.text:
+                rephrased = replace(ladder_cand, text=fu_text.strip())
+                if lint_question(rephrased, self.clean, self.quarantine, self.profiles, self.heuristics)[0]:
+                    chosen_ladder = rephrased
+                else:
+                    feedback["follow_up"] = ladder_cand.text
+            self.pending_ladder = chosen_ladder
         else:
             self.pending_ladder = None
             feedback["follow_up"] = None
