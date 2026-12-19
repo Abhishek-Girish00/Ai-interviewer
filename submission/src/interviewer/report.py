@@ -218,6 +218,16 @@ def build_final_report(
     any_contradicted_turn = any(t.rating == "wrong" or t.contradictions_found for t in turns)
     has_non_null_skill = any(skills_out[a]["level"] is not None for a in SKILL_AREAS)
 
+    strong_non_opening = sum(1 for t in turns if t.rating == "strong" and t.question.family != "opening")
+    vague_turns = sum(1 for t in turns if t.rating in ("vague", "no_content"))
+    vague_ratio = vague_turns / max(1, len(turns))
+    fails_author_gate = vague_ratio >= 0.50 and strong_non_opening < 3
+    heuristics.record(
+        "author_evidence_gate",
+        f"vague={vague_turns}/{len(turns)} ({vague_ratio:.2f}), strong_non_open={strong_non_opening}",
+        "kept Inconclusive (too many vague turns)" if fails_author_gate else "passes author evidence gate",
+    )
+
     if any(pv == "Not Author" for pv in proj_verdict_map.values()) and total_pos == 0 and len(turns) >= 2:
         overall_verdict = "Not Author"
     elif (
@@ -226,6 +236,7 @@ def build_final_report(
         and not any_contradicted_turn
         and total_con == 0
         and (own_state.scored_turns + und_state.scored_turns) >= 2
+        and not fails_author_gate
     ):
         overall_verdict = "Author"
     else:

@@ -268,9 +268,21 @@ def judge_answer(
         suffix=f"turn_{turn_number}",
     )
 
+    _generic_unique_filter = {
+        "dict", "list", "set", "tuple", "str", "int", "float", "bool", "none", "null",
+        "after", "before", "without", "within", "right", "left", "leaving", "using",
+        "controls", "control", "untested", "tested", "tests", "testing", "cases",
+    }
     prompt_canon = {ct for ct in _canonical_tokens(question.text) if len(ct) >= 4} | prompt_words
-    all_supported_unique = {ut for c in supported for ut in c.unique_tokens}
-    new_non_prompt_unique = {ut for ut in all_supported_unique if ut not in prompt_canon}
+    all_supported_unique = {
+        ut.strip(".,;:!?'\"()[]{}")
+        for c in supported
+        for ut in c.unique_tokens
+        if ut and len(ut.strip(".,;:!?'\"()[]{}")) >= 2
+    }
+    new_non_prompt_unique = {
+        ut for ut in all_supported_unique if ut not in prompt_canon and ut not in _generic_unique_filter
+    }
     distinct_supported_fids = len({c.matched_fact_id for c in supported if c.matched_fact_id})
 
     if not cleaned_answer or not matched_claims:
