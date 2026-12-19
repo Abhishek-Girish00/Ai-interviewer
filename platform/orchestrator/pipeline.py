@@ -18,6 +18,7 @@ from extract.identity import extract_identity
 from extract.links import extract_links
 from extract.profile import extract_resume_profile
 from extract.text import extract_resume_text
+from fetch.cloner import ClonePolicy, safe_clone
 from fetch.resolver import ResolvedRepo, ResolveSettings, discover_repo_via_profile, resolve
 from fetch.store import RepoStore
 from screening.priority import compute_priority
@@ -409,6 +410,14 @@ class PipelineOrchestrator:
             network_fetch_enabled=bool(batch_settings.get("network_fetch_enabled", False)),
             enable_profile_discovery=bool(batch_settings.get("enable_profile_discovery", False)),
         )
+        network_cloner = None
+        if resolve_settings.network_fetch_enabled:
+            clone_policy = ClonePolicy(network_enabled=True)
+
+            def _cloner(u: str, s: RepoStore) -> Any:
+                return safe_clone(u, clone_policy, s)
+
+            network_cloner = _cloner
         seen_urls: set[str] = set()
         results: List[Dict[str, Any]] = []
 
@@ -425,7 +434,7 @@ class PipelineOrchestrator:
                 if not url or url in seen_urls:
                     continue
                 seen_urls.add(url)
-                res = resolve(url, resolve_settings, self.repo_store)
+                res = resolve(url, resolve_settings, self.repo_store, network_cloner=network_cloner)
                 fallback = str(lk.get("repo", "")) if isinstance(lk, dict) else Path(url).name
                 results.append(self._resolved_to_dict(res, fallback or Path(url).name))
                 matched_for_proj = True
@@ -444,7 +453,7 @@ class PipelineOrchestrator:
             if not url or url in seen_urls:
                 continue
             seen_urls.add(url)
-            res = resolve(url, resolve_settings, self.repo_store)
+            res = resolve(url, resolve_settings, self.repo_store, network_cloner=network_cloner)
             fallback = str(lk.get("repo", "")) if isinstance(lk, dict) else Path(url).name
             results.append(self._resolved_to_dict(res, fallback or Path(url).name))
         return results
