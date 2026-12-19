@@ -2,9 +2,12 @@ import React, { useEffect, useState } from "react";
 import { api, type PlatformSettings } from "./api/client";
 import { Shell, type NavTab } from "./components/Shell";
 import { JobsPage } from "./pages/JobsPage";
+import { BatchesPage } from "./pages/BatchesPage";
+import { CandidateDrawer } from "./components/CandidateDrawer";
+import { EvidenceViewer, type EvidenceTarget } from "./components/EvidenceViewer";
 
 export function App() {
-  const [tab, setTab] = useState<NavTab>("jobs");
+  const [tab, setTab] = useState<NavTab>("batches");
   const [darkMode, setDarkMode] = useState(false);
   const [settings, setSettings] = useState<PlatformSettings>({
     blind_mode: true,
@@ -13,6 +16,10 @@ export function App() {
     allowed_hosts: ["github.com", "gitlab.com", "bitbucket.org"],
     retention_days: 30,
   });
+  const [drawerCandidateId, setDrawerCandidateId] = useState<string | null>(null);
+  const [drawerJobId, setDrawerJobId] = useState<string | null>(null);
+  const [evidenceTarget, setEvidenceTarget] = useState<EvidenceTarget | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
     api.getSettings().then(setSettings).catch(() => {});
@@ -26,10 +33,9 @@ export function App() {
     const next = !settings.blind_mode;
     setSettings((s) => ({ ...s, blind_mode: next }));
     try {
-      const updated = await api.updateSettings({ blind_mode: next });
-      setSettings(updated);
+      setSettings(await api.updateSettings({ blind_mode: next }));
     } catch {
-      // keep local state if offline
+      // ignore offline
     }
   };
 
@@ -42,15 +48,21 @@ export function App() {
       darkMode={darkMode}
       onToggleDark={() => setDarkMode((d) => !d)}
     >
-      {tab === "jobs" && <JobsPage />}
       {tab === "batches" && (
-        <div className="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
-          Batches workspace (Step 13).
-        </div>
+        <BatchesPage
+          key={refreshTick}
+          onOpenCandidate={(cid, jid) => {
+            setDrawerCandidateId(cid);
+            setDrawerJobId(jid || null);
+          }}
+          onStartInterview={() => setTab("candidates")}
+          onOpenRanking={() => setTab("candidates")}
+        />
       )}
+      {tab === "jobs" && <JobsPage />}
       {tab === "candidates" && (
         <div className="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
-          Candidates &amp; interviews workspace (Steps 13–15).
+          Candidates, interviews &amp; rankings workspace (Steps 14–15).
         </div>
       )}
       {tab === "settings" && (
@@ -58,6 +70,20 @@ export function App() {
           Settings view (Step 15).
         </div>
       )}
+
+      <CandidateDrawer
+        candidateId={drawerCandidateId}
+        jobId={drawerJobId}
+        blindMode={settings.blind_mode}
+        onClose={() => setDrawerCandidateId(null)}
+        onOpenEvidence={setEvidenceTarget}
+        onStartInterview={() => {
+          setDrawerCandidateId(null);
+          setTab("candidates");
+        }}
+        onChanged={() => setRefreshTick((n) => n + 1)}
+      />
+      <EvidenceViewer target={evidenceTarget} onClose={() => setEvidenceTarget(null)} />
     </Shell>
   );
 }

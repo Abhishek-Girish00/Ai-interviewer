@@ -230,3 +230,18 @@
 - **Anything not verified**: `color-contrast` axe rule was disabled in E2E helper pending final contrast polish; `/api/jobs/match` scores depend on structured resume sections (`PROJECTS`/`SKILLS`).
 - **Decisions made and why**: Upgraded `@playwright/test` in `platform/web` from `1.52.0` to `1.66.1` to eliminate a `module.register` hang under Node `v26.11.1` and reuse the already-cached Chromium `1260` binary offline. Fixed field mismatches discovered live (`job_id` and `requirements` directly on `/api/jobs`, `matched_terms` on `/api/jobs/match`).
 - **Next step**: Step 13 — Batch page, candidate drawer, evidence viewer.
+
+## Step 13: Batch page, candidate drawer, evidence viewer
+
+- **Step**: 13 — Batch page, candidate drawer, evidence viewer
+- **What was built**:
+  - `platform/web/src/components/EvidenceViewer.tsx`: server-side drawer for `code` (at branch `main` with highlighted lines), `commit`, `build`, `answer`, `resume`, and `job_description`, displaying visible `error_chip` when any quote cannot be matched.
+  - `platform/web/src/components/CandidateDrawer.tsx`: displays extracted profile with provenance, manual override form, matched repos, priority entry with interval & verification chips (`code`, `label`, `detail`), brief, and one-click interview launchers.
+  - `platform/web/src/pages/BatchesPage.tsx`: drop zone for files/folders/ZIPs, job picker or Auto-assign, default mode, single Start button, live polling table, filters, bulk actions (`Retry failed`, `Candidate links`, CSV/JSON exports).
+  - `platform/web/tests/e2e/step13.spec.ts` and screenshots in `platform/docs/screens/{batches,candidate-drawer,evidence-code,evidence-commit,evidence-build,evidence-resume,evidence-jd}.png`.
+- **Commands run and results**:
+  - `npm run build` (`tsc && vite build`) -> **passed in 819ms**.
+  - `npm run e2e -- tests/e2e/step13.spec.ts` -> **1 passed (6.3s)**, **0 broken evidence chips**, **0 Axe violations**.
+- **Anything not verified**: None for Step 13 (Step 17 will add `screening.observations` cleanly before enabling batch observations fetch).
+- **Decisions made and why**: Fixed `verification_chips` rendering (API returns objects `{code, label, severity, detail, project, field_ref}`, not strings) and sequential batch polling (`getBatch` before `listBatchCandidates`) to eliminate completion-race stale state.
+- **Next step**: Step 14 — Interview screens and candidate portal.

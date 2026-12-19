@@ -10,6 +10,7 @@ fs.mkdirSync(SCREENS_DIR, { recursive: true });
 
 test("Step 12: shell navigation, JD library, checker/converter, matcher, dark mode, axe", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Job descriptions" }).click();
   await expect(page.getByRole("heading", { name: "Job Description Library" })).toBeVisible();
   await expect(page.getByText(/Engine-parsed requirements:/)).toBeVisible({ timeout: 15_000 });
 
