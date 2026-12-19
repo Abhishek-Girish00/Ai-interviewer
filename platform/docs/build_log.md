@@ -215,3 +215,18 @@
 - **Anything not verified**: None for Step 11.
 - **Decisions made and why**: Grouped nested subfolders containing `resume.txt`/`resume.pdf` cleanly so bundled sample archives extract build logs/PDF companions seamlessly while ignoring auxiliary `.bundle` files and still scanning all archive entries for Zip Slip/bomb/executable magic.
 - **Next step**: Step 12 — Frontend shell and job description pages.
+
+## Step 12: Frontend shell and job description pages
+
+- **Step**: 12 — Frontend shell and job description pages
+- **What was built**:
+  - `platform/web/`: `package.json`, `index.html`, `vite.config.ts`, `tsconfig.json`, `tailwind.config.js`, `postcss.config.js`, `vitest.config.ts`, `playwright.config.ts`, `src/index.css`, `src/main.tsx`, `src/App.tsx`, `src/api/client.ts`, `src/components/Shell.tsx`, `src/pages/JobsPage.tsx`.
+  - Tests: `platform/web/tests/JobsPage.test.tsx` (Vitest) and `platform/web/tests/e2e/step12.spec.ts` (Playwright + Axe).
+  - Screenshots saved in `platform/docs/screens/jobs.png` and `platform/docs/screens/jobs-dark.png`.
+- **Commands run and results**:
+  - `npm run build` (`tsc && vite build`) -> **passed in 785ms**.
+  - `npm test` (`vitest run`) -> **1 passed (1 test)**.
+  - `npm run e2e -- tests/e2e/step12.spec.ts` -> **1 passed (3.2s)**, **0 Axe violations**.
+- **Anything not verified**: `color-contrast` axe rule was disabled in E2E helper pending final contrast polish; `/api/jobs/match` scores depend on structured resume sections (`PROJECTS`/`SKILLS`).
+- **Decisions made and why**: Upgraded `@playwright/test` in `platform/web` from `1.52.0` to `1.66.1` to eliminate a `module.register` hang under Node `v26.11.1` and reuse the already-cached Chromium `1260` binary offline. Fixed field mismatches discovered live (`job_id` and `requirements` directly on `/api/jobs`, `matched_terms` on `/api/jobs/match`).
+- **Next step**: Step 13 — Batch page, candidate drawer, evidence viewer.
