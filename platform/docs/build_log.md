@@ -274,3 +274,19 @@
 - **Anything not verified**: None for Step 15.
 - **Decisions made and why**: Fixed `rankingRes.ranking.reproducible` nested lookup, `combined.awaiting_interview_priority_order` field name, and added `role="region"` to the scrollable heuristics table to satisfy Axe `aria-prohibited-attr`.
 - **Next step**: Step 16 — Build runner (sandboxed, behind a setting).
+
+## Step 16: Build runner (sandboxed, behind a setting)
+
+- **Step**: 16 — Build runner (sandboxed, behind a setting)
+- **What was built**:
+  - `platform/build/detect.py`: detects `python`, `node`, `java`, `c`, `cpp`, `go`, and `rust` purely from repository files.
+  - `platform/build/results.py`: writes engine-format build results with deterministic head+tail truncation (`MAX_LOG_BYTES = 64 KiB`) and null run fields on build failure (mirroring `candidate_06`).
+  - `platform/build/runner.py`: container-only sandboxed runner (`--network none`, `--pull never`, `--user 65534:65534`, read-only `/src:ro` mount with temp writable copy, `--cpus=1.0`, `--memory=512m`, `--pids-limit=128`, `60s` timeout). Returns `None` (`unknown` form) when disabled or when no container runtime is available; never executes candidate code on the host.
+  - `platform/tests/test_step16_build_runner.py`.
+- **Commands run and results**:
+  - `.venv/bin/pytest -v tests/test_step16_build_runner.py` -> **4 passed in 0.10s**.
+  - `.venv/bin/ruff check build tests/test_step16_build_runner.py` -> **All checks passed**.
+  - `.venv/bin/mypy build` -> **Success: no issues found in 4 source files**.
+- **Anything not verified**: Live Docker container canary execution was skipped honestly because no Docker/Podman daemon responded (`detect_container_runtime()` returned `None` both inside sandbox and on host).
+- **Decisions made and why**: Enforced fail-closed container-only execution so missing/stopped Docker safely degrades to engine `unknown` build status rather than running untrusted code on the host.
+- **Next step**: Step 17 — Batch observations.
