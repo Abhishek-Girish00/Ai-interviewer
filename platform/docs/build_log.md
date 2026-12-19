@@ -245,3 +245,17 @@
 - **Anything not verified**: None for Step 13 (Step 17 will add `screening.observations` cleanly before enabling batch observations fetch).
 - **Decisions made and why**: Fixed `verification_chips` rendering (API returns objects `{code, label, severity, detail, project, field_ref}`, not strings) and sequential batch polling (`getBatch` before `listBatchCandidates`) to eliminate completion-race stale state.
 - **Next step**: Step 14 — Interview screens and candidate portal.
+
+## Step 14: Interview screens and candidate portal
+
+- **Step**: 14 — Interview screens and candidate portal
+- **What was built**:
+  - `platform/web/src/pages/InterviewPage.tsx`: Copilot workspace (brief panel with evidence chips, suggested/edit/own question modes, answer box, feedback + follow-up button, 3-column live notes, `n / 10` counter, Pause/Resume, Replay, End & report) and AI-only driver (persona simulator from `/api/personas`, expiring portal link, single-step & full-run simulation).
+  - `platform/web/src/pages/PortalPage.tsx`: clean token-gated candidate view (`/portal/<token>`) showing only current question, turn counter, and completion screen (zero brief, notes, or verdict).
+  - `platform/web/tests/e2e/step14.spec.ts` and screenshots in `platform/docs/screens/{copilot,portal}.png`.
+- **Commands run and results**:
+  - `npm run build` (`tsc && vite build`) -> **passed in 818ms**.
+  - `npm run e2e -- tests/e2e/step14.spec.ts` -> **1 passed (7.8s)** (10-turn copilot with edited+own questions, 11th blocked with HTTP `400`, exact replay `identical`, AI-only simulated persona marked `SIMULATED` + replay `identical`, portal isolation + **0 Axe violations**).
+- **Anything not verified**: None for Step 14.
+- **Decisions made and why**: Matched the backend's strict state machine (`awaiting_suggest` -> `awaiting_asked` -> `awaiting_record` -> `awaiting_notes` -> `awaiting_suggest`) in both UI controls and E2E flow.
+- **Next step**: Step 15 — Reports, final ranking, exports.
