@@ -280,6 +280,41 @@ class MessyPdfIngestTests(unittest.TestCase):
         self.assertEqual(len(projs[0].bullets), 4)  # subtitle + 3 bullets
         self.assertNotIn("and", projs[0].technologies)
 
+    def test_12_pdf_uri_annotation_extracted_and_attached(self):
+        # Minimal valid PDF with a clickable /URI annotation linking to a GitHub repo (not in plain text)
+        pdf_txt = (
+            "ALEX MORGAN\n"
+            "alex.morgan@example.org\n"
+            "SELECTED PROJECTS\n"
+            "StreamKit | GitHub\n"
+            "Python | CSV streaming\n"
+            "- Built append-only JSONL stream tool in Python with unittest.\n"
+            "TECHNICAL SKILLS\n"
+            "Python, JSON, Git\n"
+        )
+        base = bytearray(_make_text_pdf_bytes(pdf_txt))
+        # Append a raw Link annotation object referencing /URI (stdlib parser tests raw bytes without pypdf)
+        marker = b"%%EOF"
+        idx = base.rfind(marker)
+        annot = (
+            b"\n6 0 obj\n<< /Type /Annot /Subtype /Link /Rect [0 0 100 20] "
+            b"/A << /S /URI /URI (https://github.com/amorgan/streamkit) >> >>\nendobj\n"
+        )
+        patched = bytes(base[:idx]) + annot + bytes(base[idx:])
+        with tempfile.TemporaryDirectory(prefix="uri_pdf_") as td:
+            p = os.path.join(td, "resume.pdf")
+            with open(p, "wb") as fh:
+                fh.write(patched)
+            clean, _, _ = ingest.ingest_inputs(
+                resume={"text_path": "", "pdf_path": p},
+                repos=[],
+                job_description={"path": ""},
+                build_results=[],
+                mode="copilot",
+            )
+            self.assertEqual(len(clean.resume_projects), 1)
+            self.assertEqual(clean.resume_projects[0].link, "https://github.com/amorgan/streamkit")
+
 
 if __name__ == "__main__":
     unittest.main()
