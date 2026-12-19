@@ -4,7 +4,7 @@ __pycache__/
 *$py.class
 .DS_Store
 .git/
-models/**/.cache/
+models/
 runs/
 eval/
 tests/
