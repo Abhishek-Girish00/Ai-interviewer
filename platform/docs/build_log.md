@@ -322,3 +322,33 @@
 - **Anything not verified**: None for Step 18.
 - **Decisions made and why**: Stayed on `pypdf 6.x` (`>=6.21.4,<7.0`) rather than major `7.x` to resolve all reported CVEs without introducing major-version API churn; verified link/PDF extraction tests remained green.
 - **Next step**: Step 19 — Scale, reliability and determinism.
+
+
+## Step 19: Scale, reliability and determinism
+
+- **Step**: 19 — Scale, reliability and determinism
+- **What was built**:
+  - `platform/tests/test_step19_scale.py`: 6-sample x3 isolated full-platform determinism check (hashes briefs, priority lists, and 3-turn AI-only reports) plus simulated mid-batch kill/resume reliability test (12 candidates, crash after 4, `reset_interrupted_running_stages` + `retry_failed` + resume -> 12/12 `Screened`).
+  - `platform/scripts/bench_step19.py`: headless 500-synthetic-resume benchmark runner using local `RepoStore` bundles, measuring wall-clock time, throughput, peak RSS (`resource.getrusage`), bounded concurrency config, and byte-for-byte priority list determinism across 2 runs.
+  - Real-world extraction hardening in `platform/extract/{identity,profile}.py` (zero edits to `submission/src/interviewer/`): added leading-header fallback for ALL-CAPS resume names, section aliases (`SELECTED PROJECTS`, `TECHNICAL SKILLS`, etc.), Unicode bullet normalization (`•` -> `-`), and 2-line project header merging (`Title | GitHub` + subtitle line).
+- **Commands run and results**:
+  - `.venv/bin/pytest -v -s tests/test_step19_scale.py` -> **2 passed, 1 warning in 57.14s**.
+    - All 3 isolated runs produced identical SHA-256 hashes:
+      - `briefs_sha256`: `c944fb95c7ea8236da3bf3cbef55f04ea7532b29f9ef8bd3d4babf1a19dca248`
+      - `priorities_sha256`: `cadf18066a785f4a922ea6c697b21597c41e1f7b1afc4bc30536f68660579a58`
+      - `reports_sha256`: `85a3bfb867fa5f8425dd602904d7276c9f9c750bea90e133e3918b332921b3b2`
+  - `.venv/bin/python scripts/bench_step19.py 500` -> **exit 0**:
+    - `synthetic_count`: `500`, `priority_byte_identical`: `true`, `peak_rss_mb`: `102.14` MiB.
+    - Bounded concurrency: `extract=8, fetch=4, build=2, prepare=4, screen=4`.
+    - Run 1: `500/500 Screened, 0 failed, 161.24s (3.10/s)`, `priority_sha256=1ee2375f5c7e335a1c020d3fca3a4ae0474a3f34d352ab574c0f824acabc67e8`.
+    - Run 2: `500/500 Screened, 0 failed, 165.66s (3.02/s)`, `priority_sha256=1ee2375f5c7e335a1c020d3fca3a4ae0474a3f34d352ab574c0f824acabc67e8`.
+  - Anonymized end-to-end test on attached user resume PDF (zero PII logged; isolated temp `data_dir`, `network_fetch_enabled=false`):
+    - Extraction: `pdftotext`, `needs_ocr=false`, `4161` chars, `8` PDF annotations, `3` GitHub repository links extracted from PDF annotations.
+    - Quarantine & leak checks: `name=true`, `email=true`, `education_lines=3`; **zero PII leaks** in profile, priority, brief, or `.log`/`.jsonl` logs.
+    - Parsed `19` skills tokens and `6` projects (bullet counts `3, 3, 4, 2, 3, 3`; tech counts `6, 3, 3, 3, 2, 4`).
+    - Top JD matches: `Data Analyst` (`data_analyst_mid`, score `2.153833`, 10 terms), `Embedded Engineer (C and C++)` (`embedded_c_cpp_mid`, score `1.653425`, 10 terms), `Junior Data Engineer` (`data_engineer_junior`, score `1.526744`, 10 terms).
+    - Offline screening result: batch `completed`, state `Screened`, interval `[0.0, 55.0]` (midpoint `27.5`), `has_missing_repo=true`, chip `missing_repository` (never `Not Author`).
+    - Verified finding: unmodified engine brief reported `0` projects because `submission/src/interviewer/ingest.py` only splits canonical `PROJECTS`/`SKILLS` headers (not `SELECTED PROJECTS`/`TECHNICAL SKILLS`).
+- **Anything not verified**: Live Docker `--network none` engine harness run remains unavailable because Docker daemon is not running (`DOCKER_UNAVAILABLE`).
+- **Decisions made and why**: Kept engine `submission/src/interviewer/` untouched and handled real-world resume header/section aliases cleanly inside `platform/extract/`.
+- **Next step**: Step 20 — Documentation and release check.

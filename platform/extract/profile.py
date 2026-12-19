@@ -63,6 +63,82 @@ def _find_line_number(lines: List[str], snippet: str) -> Optional[int]:
     return None
 
 
+_PROJECT_SECTION_ALIASES = (
+    "PROJECTS",
+    "SELECTED PROJECTS",
+    "TECHNICAL PROJECTS",
+    "ACADEMIC PROJECTS",
+    "PERSONAL PROJECTS",
+    "KEY PROJECTS",
+    "SOFTWARE PROJECTS",
+    "ENGINEERING PROJECTS",
+    "RESEARCH PROJECTS",
+)
+_SKILL_SECTION_ALIASES = (
+    "SKILLS",
+    "TECHNICAL SKILLS",
+    "SKILLS & TECHNOLOGIES",
+    "CORE SKILLS",
+    "KEY SKILLS",
+    "LANGUAGES & TOOLS",
+    "TECHNOLOGIES",
+    "TOOLS & TECHNOLOGIES",
+)
+_BULLET_PREFIX_RE = re.compile(r"^(\s*)[•◦▪●·]\s+")
+
+
+def _collect_section_lines(sections: Dict[str, List[str]], aliases: Sequence[str]) -> List[str]:
+    out: List[str] = []
+    alias_set = set(aliases)
+    for key, lines in sections.items():
+        if key.strip().upper().rstrip(":") in alias_set:
+            out.extend(lines)
+    return out
+
+
+def _normalize_project_bullets(lines: Sequence[str]) -> List[str]:
+    return [_BULLET_PREFIX_RE.sub(r"\1- ", ln) for ln in lines]
+
+
+def _extract_fallback_projects(project_lines: Sequence[str], skills_tokens: Sequence[str]) -> List[Dict[str, Any]]:
+    """Fallback parser for real-world PDFs with 'Title | GitHub' headings and bullet descriptions."""
+    blocks: List[Dict[str, Any]] = []
+    current: Optional[Dict[str, Any]] = None
+    for raw in project_lines:
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        is_bullet = bool(re.match(r"^[-*•◦▪●·]\s+", stripped))
+        if is_bullet:
+            body = re.sub(r"^[-*•◦▪●·]\s+", "", stripped).strip()
+            if current is not None and body:
+                current["bullets"].append(body)
+            continue
+        # Treat pipe-terminated '| GitHub' lines or standalone project titles as a new project block
+        if current is None or re.search(r"\|\s*(github|gitlab|bitbucket|repo|code)\b", stripped, re.I):
+            title = re.sub(r"\s*\|\s*(github|gitlab|bitbucket|repo|code)\b.*$", "", stripped, flags=re.I).strip(" -–—|")
+            if title:
+                current = {"name": title, "bullets": [], "technologies": [], "raw_header": stripped}
+                blocks.append(current)
+        elif "|" in stripped and len(stripped) <= 100 and current is not None and not current["bullets"]:
+            # Subtitle / tech stack line directly below project title (e.g. "C++ | Memory management")
+            current["bullets"].append(stripped)
+        elif current is not None:
+            current["bullets"].append(stripped)
+    skill_lower = {s.lower() for s in skills_tokens if len(s) >= 2}
+    for blk in blocks:
+        haystack = " ".join([blk["name"], *blk["bullets"]]).lower()
+        found: List[str] = []
+        for sk in sorted(skill_lower):
+            if sk in {"c++", "c#"}:
+                if sk in haystack:
+                    found.append(sk)
+            elif re.search(rf"\b{re.escape(sk)}\b", haystack):
+                found.append(sk)
+        blk["technologies"] = found
+    return blocks
+
+
 def extract_resume_profile(
     resume_text: str,
     *,
@@ -74,16 +150,21 @@ def extract_resume_profile(
 
     raw_lines = [ln.rstrip("\r") for ln in resume_text.split("\n")]
     _header, sections = ingest.parse_resume_sections(resume_text)
-    skills_tokens = ingest._extract_skills_tokens(sections)
+    skill_lines = _collect_section_lines(sections, _SKILL_SECTION_ALIASES)
+    if skill_lines and "SKILLS" not in sections:
+        sections_for_skills = {**sections, "SKILLS": skill_lines}
+    else:
+        sections_for_skills = sections
+    skills_tokens = ingest._extract_skills_tokens(sections_for_skills)
     fact_store: Dict[str, Any] = {}
-    project_lines = sections.get("PROJECTS", [])
+    project_lines = _normalize_project_bullets(_collect_section_lines(sections, _PROJECT_SECTION_ALIASES))
     raw_projects, _ = ingest._extract_projects_from_section(project_lines, skills_tokens, fact_store)
 
     all_links = extract_links(resume_text, annotations=annotations)
     links_by_url = {lnk.normalized_url: lnk for lnk in all_links}
 
     skills_items: List[ProvenanceItem] = []
-    for sln in sections.get("SKILLS", []):
+    for sln in skill_lines:
         lno = _find_line_number(raw_lines, sln)
         body = sln.split(":", 1)[1] if ":" in sln else sln
         for part in re.split(r"[,;/()]+", body):
@@ -95,6 +176,51 @@ def extract_resume_profile(
 
     used_urls: set[str] = set()
     extracted_projects: List[ExtractedProject] = []
+
+    if not raw_projects and project_lines:
+        for blk in _extract_fallback_projects(project_lines, skills_tokens):
+            t_line = _find_line_number(raw_lines, blk["raw_header"]) or _find_line_number(raw_lines, blk["name"])
+            desc_items = [
+                ProvenanceItem(
+                    value=b,
+                    line_number=_find_line_number(raw_lines, b),
+                    exact_text=b,
+                    rule="fallback_project_bullet",
+                    confidence=0.80,
+                )
+                for b in blk["bullets"]
+            ]
+            tech_items = [
+                ProvenanceItem(
+                    value=t,
+                    line_number=t_line,
+                    exact_text=blk["name"],
+                    rule="skills_dict_match",
+                    confidence=0.80,
+                )
+                for t in blk["technologies"]
+            ]
+            fb_links: List[Link] = []
+            norm_name = re.sub(r"[^a-z0-9]", "", blk["name"].lower())
+            for url, lnk in links_by_url.items():
+                if url in used_urls:
+                    continue
+                norm_repo = re.sub(r"[^a-z0-9]", "", lnk.repo.lower())
+                if norm_repo and (norm_repo in norm_name or norm_name in norm_repo):
+                    fb_links.append(lnk)
+                    used_urls.add(url)
+            extracted_projects.append(
+                ExtractedProject(
+                    title=blk["name"],
+                    description_lines=desc_items,
+                    technologies=tech_items,
+                    metrics=[],
+                    scope_phrases=[],
+                    links=fb_links,
+                    provenance_line=t_line,
+                    exact_title_line=blk["raw_header"],
+                )
+            )
 
     for rp in raw_projects:
         t_line = _find_line_number(raw_lines, rp.name)
@@ -169,6 +295,40 @@ def extract_resume_profile(
                 exact_title_line=rp.name,
             )
         )
+
+    # Merge 2-line project headers (e.g., "Title | GitHub" followed by subtitle/tech line with bullets)
+    merged_projects: List[ExtractedProject] = []
+    i = 0
+    while i < len(extracted_projects):
+        cur = extracted_projects[i]
+        if (
+            not cur.description_lines
+            and not cur.technologies
+            and i + 1 < len(extracted_projects)
+            and extracted_projects[i + 1].description_lines
+        ):
+            nxt = extracted_projects[i + 1]
+            combined_links = list(cur.links)
+            for lnk in nxt.links:
+                if lnk not in combined_links:
+                    combined_links.append(lnk)
+            merged_projects.append(
+                ExtractedProject(
+                    title=cur.title,
+                    description_lines=list(nxt.description_lines),
+                    technologies=list(nxt.technologies),
+                    metrics=list(nxt.metrics),
+                    scope_phrases=list(nxt.scope_phrases),
+                    links=combined_links,
+                    provenance_line=cur.provenance_line,
+                    exact_title_line=cur.exact_title_line,
+                )
+            )
+            i += 2
+            continue
+        merged_projects.append(cur)
+        i += 1
+    extracted_projects = merged_projects
 
     unattached = [lnk for lnk in all_links if lnk.normalized_url not in used_urls]
     return ResumeProfile(

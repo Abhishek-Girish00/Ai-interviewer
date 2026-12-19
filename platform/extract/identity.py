@@ -13,6 +13,36 @@ if str(SUBMISSION_SRC) not in sys.path:
 
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _PHONE_RE = re.compile(r"(?:\+?\d[\d\s().-]{7,}\d)")
+_KNOWN_SECTION_HEADINGS = {
+    "EDUCATION",
+    "PROJECTS",
+    "SELECTED PROJECTS",
+    "TECHNICAL PROJECTS",
+    "ACADEMIC PROJECTS",
+    "PERSONAL PROJECTS",
+    "KEY PROJECTS",
+    "SOFTWARE PROJECTS",
+    "ENGINEERING PROJECTS",
+    "SKILLS",
+    "TECHNICAL SKILLS",
+    "TECHNICAL INTERESTS",
+    "SKILLS & TECHNOLOGIES",
+    "CORE SKILLS",
+    "KEY SKILLS",
+    "EXPERIENCE",
+    "WORK EXPERIENCE",
+    "INTERNSHIPS",
+    "SUMMARY",
+    "OBJECTIVE",
+    "PROFILE",
+    "CERTIFICATIONS",
+    "ACHIEVEMENTS",
+    "AWARDS",
+    "PUBLICATIONS",
+    "RELEVANT COURSEWORK",
+    "COURSEWORK",
+    "LANGUAGES",
+}
 
 
 @dataclass(frozen=True)
@@ -35,7 +65,20 @@ def extract_identity(resume_text: str) -> QuarantinedIdentity:
     phone: Optional[str] = None
     name: Optional[str] = None
 
-    for ln in header:
+    candidate_header = list(header)
+    if not candidate_header:
+        for ln in resume_text.splitlines():
+            stripped = ln.strip()
+            if not stripped:
+                continue
+            norm = re.sub(r"\s+", " ", stripped.rstrip(":")).upper()
+            if norm in _KNOWN_SECTION_HEADINGS:
+                break
+            candidate_header.append(stripped)
+            if len(candidate_header) >= 8:
+                break
+
+    for ln in candidate_header:
         if email is None:
             em = _EMAIL_RE.search(ln)
             if em:
@@ -45,7 +88,7 @@ def extract_identity(resume_text: str) -> QuarantinedIdentity:
             if pm:
                 phone = pm.group(0).strip()
         clean = _PHONE_RE.sub("", _EMAIL_RE.sub("", ln)).strip(" |,-•\t")
-        if name is None and clean and "http" not in clean.lower() and len(clean.split()) <= 4:
+        if name is None and clean and "http" not in clean.lower() and "github" not in clean.lower() and len(clean.split()) <= 4:
             name = clean
 
     return QuarantinedIdentity(
