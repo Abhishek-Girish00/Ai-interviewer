@@ -1,7 +1,7 @@
 import React from "react";
-import { Layers, FileText, Users, Settings as SettingsIcon, Moon, Sun, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Layers, FileText, Users, Compass, Settings as SettingsIcon, Moon, Sun, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
-export type NavTab = "batches" | "jobs" | "candidates" | "settings";
+export type NavTab = "batches" | "jobs" | "candidates" | "source" | "settings";
 
 export function Shell({
   activeTab,
@@ -24,6 +24,7 @@ export function Shell({
     { id: "batches", label: "Batches", icon: <Layers className="w-4 h-4" /> },
     { id: "jobs", label: "Job descriptions", icon: <FileText className="w-4 h-4" /> },
     { id: "candidates", label: "Candidates", icon: <Users className="w-4 h-4" /> },
+    { id: "source", label: "Source", icon: <Compass className="w-4 h-4" /> },
     { id: "settings", label: "Settings", icon: <SettingsIcon className="w-4 h-4" /> },
   ];
 

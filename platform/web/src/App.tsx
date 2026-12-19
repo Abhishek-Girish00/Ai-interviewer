@@ -7,6 +7,7 @@ import { InterviewPage } from "./pages/InterviewPage";
 import { PortalPage } from "./pages/PortalPage";
 import { ReportView } from "./pages/ReportView";
 import { CandidatesAndRankingPage } from "./pages/CandidatesAndRankingPage";
+import { SourcingPage } from "./pages/SourcingPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { CandidateDrawer } from "./components/CandidateDrawer";
 import { EvidenceViewer, type EvidenceTarget } from "./components/EvidenceViewer";
@@ -103,6 +104,7 @@ export function App() {
         />
       )}
       {tab === "jobs" && <JobsPage />}
+      {tab === "source" && <SourcingPage />}
       {tab === "candidates" && (
         activeReportId ? (
           <ReportView

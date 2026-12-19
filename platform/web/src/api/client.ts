@@ -83,6 +83,39 @@ export const api = {
       body: JSON.stringify(patch),
     }),
 
+  // Optional Bonus: Vague JD checker & public GitHub candidate sourcing
+  bonusAnalyzeJd: (jd_markdown: string) =>
+    jsonFetch<{
+      is_vague: boolean;
+      reason: string;
+      concrete_signal_count: number;
+      signals_found: { skills_tools: string[]; seniority: string[]; domain: string[] };
+      must_have: Array<{ id: string; requirement: string; rule: string }>;
+      good_to_have: Array<{ id: string; requirement: string; rule: string }>;
+    }>("/api/bonus/analyze-jd", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jd_markdown }),
+    }),
+  bonusSourceCandidates: (jd_markdown: string, allow_network: boolean, max_users = 5) =>
+    jsonFetch<{
+      status: string;
+      reason?: string;
+      terms_note?: string;
+      must_have?: Array<{ id: string; requirement: string; rule: string }>;
+      good_to_have?: Array<{ id: string; requirement: string; rule: string }>;
+      verified_candidates: Array<{
+        handle: string;
+        profile_url: string;
+        verified_signals: string[];
+        matching_repos: Array<{ name: string; url: string; signals: string[] }>;
+      }>;
+    }>("/api/bonus/source", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jd_markdown, allow_network, max_users }),
+    }),
+
   // Job library
   listJobs: (params?: { q?: string; family?: string; seniority?: string; technology?: string }) => {
     const qs = new URLSearchParams(
