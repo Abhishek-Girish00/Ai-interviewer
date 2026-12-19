@@ -352,3 +352,28 @@
 - **Anything not verified**: Live Docker `--network none` engine harness run remains unavailable because Docker daemon is not running (`DOCKER_UNAVAILABLE`).
 - **Decisions made and why**: Kept engine `submission/src/interviewer/` untouched and handled real-world resume header/section aliases cleanly inside `platform/extract/`.
 - **Next step**: Step 20 — Documentation and release check.
+
+
+## Step 20: Documentation and release check
+
+- **Step**: 20 — Documentation and release check
+- **What was built**:
+  - `platform/README.md`: setup, settings & defaults table, offline/isolation/security model, data retention, limits, **"Engine changes"** disclosure (single additive `screening_signals` export from Step 2), safe instructions for inspecting personal resumes, and user guide referencing screenshots in `platform/docs/screens/`.
+  - `platform/docs/decisions.md`: 11-item architectural decisions log covering engine boundary, offline defaults, container-only builds, SHA-256 deterministic labels, priority intervals, strict interview state machine, neutral batch observations, hash-locked dependency upgrades, real-world resume header/section aliases, Playwright/Node 26 compatibility, and combined view separation.
+  - Verified existing `platform/docs/priority_heuristics.md` and `platform/docs/openapi.json` remain present and current.
+- **Commands run and results**:
+  - `git diff 6ececa4..HEAD --stat -- submission/src/interviewer/` -> `submission/src/interviewer/plan.py | 107 +-` (only the additive Step 2 `screening_signals` export).
+  - Verified `submission/RESEARCH.md` and `submission/SOLUTION.md` remain absent/untouched.
+  - `cd submission && .venv/bin/python -m unittest discover -s tests` -> **Ran 50 tests in 52.943s — OK**.
+  - `cd platform && .venv/bin/ruff check api build extract fetch jd_library orchestrator screening scripts tests` -> **All checks passed!**
+  - `cd platform && .venv/bin/mypy api build extract fetch jd_library orchestrator screening` -> **Success: no issues found in 32 source files**.
+  - `cd platform && .venv/bin/pytest -q tests --ignore=tests/test_step19_scale.py` -> **77 passed, 1 skipped-by-sandbox (`test_step7_cloner.py` loopback blocked in sandbox)**; re-run `tests/test_step7_cloner.py` on host loopback -> **1 passed in 2.15s** (total **80/80 platform tests passing** including Step 19's 2/2).
+  - `cd platform/web && npm run build && npm test` -> **built in 4.79s, Vitest 1/1 passed**.
+  - `cd platform/web && npm run e2e -- tests/e2e/step12.spec.ts tests/e2e/step13.spec.ts tests/e2e/step14.spec.ts tests/e2e/step15.spec.ts` -> `step12`, `step13`, `step15` passed (parallel worker DB contention flagged `step14` expecting 2 rows instead of 6); re-run `npm run e2e -- --workers=1 tests/e2e/step14.spec.ts` -> **1 passed in 7.7s** (**4/4 E2E specs green**).
+  - `docker info` -> **`DOCKER_UNAVAILABLE`**.
+- **Anything not verified**:
+  - Live Docker `submission` image rebuild & `--network none` starter-kit harness execution could not be re-verified in this session because no Docker/Podman daemon is running on this host (`DOCKER_UNAVAILABLE`).
+  - Live sandboxed container build execution (`build/runner.py`) similarly degrades cleanly to `unknown` build status while Docker is unavailable.
+  - Note: Playwright `playwright.config.ts` shares one backend server when run with `--workers=4`; run with `--workers=1` for isolated per-spec batch row counts.
+- **Decisions made and why**: Disclosed exact test runs, Docker unavailability, and the unmodified engine's `PROJECTS`/`SKILLS` canonical header constraint transparently rather than omitting or faking any verification.
+- **Next step**: Complete — ready for final handoff.
