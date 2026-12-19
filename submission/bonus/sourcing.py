@@ -133,12 +133,16 @@ def source_and_verify_candidates(
         "User-Agent": "ai-interviewer-sourcing-bonus/1.0",
     }
 
-    target_skills = vagueness.signals_found["skills_tools"][:3]
-    target_keywords: Set[str] = set(vagueness.signals_found["skills_tools"]) | set(vagueness.signals_found["domain"])
+    all_skills = vagueness.signals_found["skills_tools"]
+    target_keywords: Set[str] = set(all_skills) | set(vagueness.signals_found["domain"])
     for mh in vagueness.must_have:
         target_keywords.update(w for w in re.findall(r"[a-z0-9]{3,}", mh["requirement"].lower()))
 
-    query = " ".join(target_skills) + " type:user repos:>2"
+    lang_allow = {"python", "java", "javascript", "typescript", "c++", "c", "go", "rust"}
+    lang_terms = [f"language:{s}" for s in all_skills if s in lang_allow][:2]
+    other_terms = [s for s in all_skills if s not in lang_allow][:1]
+    query_parts = [*lang_terms, *other_terms, "type:user", "repos:>2"]
+    query = " ".join(query_parts)
     search_url = "https://api.github.com/search/users?q=" + urllib.parse.quote(query) + f"&per_page={max_users}"
 
     try:

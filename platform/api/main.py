@@ -181,6 +181,16 @@ class SettingsUpdateRequest(BaseModel):
     retention_days: Optional[int] = None
 
 
+class BonusAnalyzeJdRequest(BaseModel):
+    jd_markdown: str
+
+
+class BonusSourceRequest(BaseModel):
+    jd_markdown: str
+    max_users: int = 5
+    allow_network: bool = False
+
+
 # ---- Helper Utilities ----
 def _default_settings() -> Dict[str, Any]:
     return {
@@ -1414,6 +1424,46 @@ def create_app(
         if req.retention_days is not None:
             runtime.db.set_setting("retention_days", max(1, min(365, int(req.retention_days))))
         return runtime.current_settings()
+
+    # ---- Optional Bonus: Vague JD Detector & Public Candidate Sourcing (separate from offline interviews) ----
+    def _load_bonus_sourcing() -> Any:
+        import sys as _sys
+
+        sub_root = str(PROJECT_ROOT / "submission")
+        if sub_root not in _sys.path:
+            _sys.path.insert(0, sub_root)
+        from bonus import sourcing  # type: ignore[import-not-found]
+
+        return sourcing
+
+    @app.post("/api/bonus/analyze-jd")
+    def api_bonus_analyze_jd(req: BonusAnalyzeJdRequest) -> Dict[str, Any]:
+        if not req.jd_markdown.strip():
+            raise HTTPException(status_code=400, detail="Job description text cannot be empty.")
+        sourcing = _load_bonus_sourcing()
+        res = sourcing.analyze_jd_vagueness(req.jd_markdown)
+        return {
+            "is_vague": res.is_vague,
+            "reason": res.reason,
+            "concrete_signal_count": res.concrete_signal_count,
+            "signals_found": res.signals_found,
+            "must_have": res.must_have,
+            "good_to_have": res.good_to_have,
+        }
+
+    @app.post("/api/bonus/source")
+    def api_bonus_source(req: BonusSourceRequest) -> Dict[str, Any]:
+        if not req.jd_markdown.strip():
+            raise HTTPException(status_code=400, detail="Job description text cannot be empty.")
+        if not req.allow_network:
+            raise HTTPException(
+                status_code=400,
+                detail="Online GitHub sourcing is disabled until allow_network=true is explicitly confirmed.",
+            )
+        sourcing = _load_bonus_sourcing()
+        capped = max(1, min(10, int(req.max_users)))
+        result: Dict[str, Any] = dict(sourcing.source_and_verify_candidates(req.jd_markdown, max_users=capped))
+        return result
 
     @app.get("/api/exports/{batch_id}")
     def api_export_batch(batch_id: str, format: str = Query(default="json")) -> Response:
