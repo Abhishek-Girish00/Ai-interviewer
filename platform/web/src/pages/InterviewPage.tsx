@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Play, Pause, Send, FileCheck, RefreshCw, History, CheckCircle2, AlertCircle, HelpCircle, ExternalLink, Bot } from "lucide-react";
 import { api } from "../api/client";
 import { EvidenceChipButton, type EvidenceTarget } from "../components/EvidenceViewer";
@@ -24,6 +24,7 @@ export function InterviewPage({
   const [replayRes, setReplayRes] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const didAutoSuggestRef = useRef<string | null>(null);
 
   const load = async (autoSuggest = false) => {
     const det = await api.getInterview(interviewId);
@@ -37,7 +38,8 @@ export function InterviewPage({
       setQuestionDraft(iv.current_suggestion.question);
       setQuestionMode("suggested");
     }
-    if (autoSuggest && iv.status === "awaiting_suggest" && iv.question_count < iv.max_questions) {
+    if (autoSuggest && iv.status === "awaiting_suggest" && iv.question_count < iv.max_questions && didAutoSuggestRef.current !== interviewId) {
+      didAutoSuggestRef.current = interviewId;
       const sRes = await api.suggest(interviewId);
       setInterview(sRes.interview);
       if (sRes.suggestion?.question) {
