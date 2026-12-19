@@ -48,6 +48,9 @@ export function BatchesPage({
     setBatchDetail(det);
     setCandidates(cRes.candidates || []);
     setPriority(pRes.entries || []);
+    if (["completed", "failed", "cancelled"].includes(det.status)) {
+      api.getBatchObservations(bid).then((o) => setObservations(o.observations || [])).catch(() => {});
+    }
     return det;
   };
 
