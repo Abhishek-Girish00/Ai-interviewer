@@ -3,10 +3,18 @@ import { api, type PlatformSettings } from "./api/client";
 import { Shell, type NavTab } from "./components/Shell";
 import { JobsPage } from "./pages/JobsPage";
 import { BatchesPage } from "./pages/BatchesPage";
+import { InterviewPage } from "./pages/InterviewPage";
+import { PortalPage } from "./pages/PortalPage";
 import { CandidateDrawer } from "./components/CandidateDrawer";
 import { EvidenceViewer, type EvidenceTarget } from "./components/EvidenceViewer";
 
 export function App() {
+  const path = window.location.pathname;
+  if (path.startsWith("/portal/")) {
+    const token = decodeURIComponent(path.replace("/portal/", ""));
+    return <PortalPage token={token} />;
+  }
+
   const [tab, setTab] = useState<NavTab>("batches");
   const [darkMode, setDarkMode] = useState(false);
   const [settings, setSettings] = useState<PlatformSettings>({
@@ -18,8 +26,10 @@ export function App() {
   });
   const [drawerCandidateId, setDrawerCandidateId] = useState<string | null>(null);
   const [drawerJobId, setDrawerJobId] = useState<string | null>(null);
+  const [activeInterviewId, setActiveInterviewId] = useState<string | null>(null);
   const [evidenceTarget, setEvidenceTarget] = useState<EvidenceTarget | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [appErr, setAppErr] = useState<string | null>(null);
 
   useEffect(() => {
     api.getSettings().then(setSettings).catch(() => {});
@@ -39,15 +49,38 @@ export function App() {
     }
   };
 
+  const launchInterview = async (candidateId: string, mode: "copilot" | "ai_only") => {
+    setAppErr(null);
+    try {
+      const res = await api.startInterview({
+        candidate_id: candidateId,
+        mode,
+        answer_source: mode === "ai_only" ? "simulated_persona" : "human_live",
+        generate_portal_token: mode === "ai_only",
+        ttl_hours: 72,
+      });
+      setDrawerCandidateId(null);
+      setActiveInterviewId(res.interview.interview_id);
+      setTab("candidates");
+    } catch (e: any) {
+      setAppErr(e.message);
+    }
+  };
+
   return (
     <Shell
       activeTab={tab}
-      onSelectTab={setTab}
+      onSelectTab={(t) => {
+        setTab(t);
+        if (t !== "candidates") setActiveInterviewId(null);
+      }}
       blindMode={settings.blind_mode}
       onToggleBlind={toggleBlind}
       darkMode={darkMode}
       onToggleDark={() => setDarkMode((d) => !d)}
     >
+      {appErr && <div role="alert" className="mb-4 rounded border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800">{appErr}</div>}
+
       {tab === "batches" && (
         <BatchesPage
           key={refreshTick}
@@ -55,15 +88,24 @@ export function App() {
             setDrawerCandidateId(cid);
             setDrawerJobId(jid || null);
           }}
-          onStartInterview={() => setTab("candidates")}
+          onStartInterview={launchInterview}
           onOpenRanking={() => setTab("candidates")}
         />
       )}
       {tab === "jobs" && <JobsPage />}
       {tab === "candidates" && (
-        <div className="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
-          Candidates, interviews &amp; rankings workspace (Steps 14–15).
-        </div>
+        activeInterviewId ? (
+          <InterviewPage
+            interviewId={activeInterviewId}
+            onOpenEvidence={setEvidenceTarget}
+            onOpenReport={() => setTab("candidates")}
+            onBack={() => setActiveInterviewId(null)}
+          />
+        ) : (
+          <div className="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
+            Select a candidate from Batches to launch an interview, or view finalized reports &amp; rankings (Step 15).
+          </div>
+        )
       )}
       {tab === "settings" && (
         <div className="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
@@ -77,10 +119,7 @@ export function App() {
         blindMode={settings.blind_mode}
         onClose={() => setDrawerCandidateId(null)}
         onOpenEvidence={setEvidenceTarget}
-        onStartInterview={() => {
-          setDrawerCandidateId(null);
-          setTab("candidates");
-        }}
+        onStartInterview={launchInterview}
         onChanged={() => setRefreshTick((n) => n + 1)}
       />
       <EvidenceViewer target={evidenceTarget} onClose={() => setEvidenceTarget(null)} />
