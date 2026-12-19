@@ -290,3 +290,17 @@
 - **Anything not verified**: Live Docker container canary execution was skipped honestly because no Docker/Podman daemon responded (`detect_container_runtime()` returned `None` both inside sandbox and on host).
 - **Decisions made and why**: Enforced fail-closed container-only execution so missing/stopped Docker safely degrades to engine `unknown` build status rather than running untrusted code on the host.
 - **Next step**: Step 17 — Batch observations.
+
+## Step 17: Batch observations
+
+- **Step**: 17 — Batch observations (optional)
+- **What was built**:
+  - `platform/screening/observations.py`: detects neutral shared repository URLs, identical `HEAD` commit SHAs, and identical repository file trees (`main^{tree}`) across a batch using wording `"Identical content observed"` with zero verdict terms and zero candidate names/identities.
+  - `platform/tests/test_step17_observations.py` and re-enabled `api.getBatchObservations` in `platform/web/src/pages/BatchesPage.tsx` on batch completion.
+- **Commands run and results**:
+  - `.venv/bin/pytest -v tests/test_step17_observations.py` -> **2 passed in 0.05s**.
+  - `.venv/bin/ruff check screening/observations.py tests/test_step17_observations.py` -> **All checks passed**.
+  - `.venv/bin/mypy screening/observations.py` -> **Success: no issues found in 1 source file**.
+- **Anything not verified**: None for Step 17.
+- **Decisions made and why**: Only invoke git tree lookup when `repo.path` exists locally on disk using hardened `core.hooksPath=/dev/null` and `safe.directory=*` flags.
+- **Next step**: Step 18 — Security hardening pass.
