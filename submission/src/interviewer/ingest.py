@@ -10,8 +10,88 @@ from .config import GIT_COMMAND_TIMEOUT_S, hardened_git_cmd, is_safe_rel_path, s
 from .models import BuildFactInfo, CleanInputs, Fact, Quarantine, Requirement, ResumeProject
 from .sanitize import detect_injection_spans
 
-_SECTION_HEADING = re.compile(r"^[A-Z][A-Z0-9 /&-]{2,40}$")
-_BULLET_LINE = re.compile(r"^\s*[-*\u2022]\s+(\S.*)$")
+_SECTION_HEADING = re.compile(r"^[A-Z][A-Z0-9 /&,.-]{2,45}:?$")
+_BULLET_LINE = re.compile(r"^\s*(?:[-*\u2022\u25e6\u25aa\u25cf\u00b7\u2023\u2043])\s+(\S.*)$")
+_CANONICAL_SECTION_ALIASES: Dict[str, str] = {
+    "PROJECTS": "PROJECTS",
+    "SELECTED PROJECTS": "PROJECTS",
+    "TECHNICAL PROJECTS": "PROJECTS",
+    "ACADEMIC PROJECTS": "PROJECTS",
+    "PERSONAL PROJECTS": "PROJECTS",
+    "KEY PROJECTS": "PROJECTS",
+    "SOFTWARE PROJECTS": "PROJECTS",
+    "ENGINEERING PROJECTS": "PROJECTS",
+    "RESEARCH PROJECTS": "PROJECTS",
+    "FEATURED PROJECTS": "PROJECTS",
+    "NOTABLE PROJECTS": "PROJECTS",
+    "OPEN SOURCE PROJECTS": "PROJECTS",
+    "OPEN-SOURCE PROJECTS": "PROJECTS",
+    "CAPSTONE PROJECTS": "PROJECTS",
+    "PROJECTS & RESEARCH": "PROJECTS",
+    "PROJECTS AND RESEARCH": "PROJECTS",
+    "MAJOR PROJECTS": "PROJECTS",
+    "SKILLS": "SKILLS",
+    "TECHNICAL SKILLS": "SKILLS",
+    "CORE SKILLS": "SKILLS",
+    "KEY SKILLS": "SKILLS",
+    "SKILLS & TECHNOLOGIES": "SKILLS",
+    "SKILLS AND TECHNOLOGIES": "SKILLS",
+    "SKILLS & TOOLS": "SKILLS",
+    "LANGUAGES & TOOLS": "SKILLS",
+    "TOOLS & TECHNOLOGIES": "SKILLS",
+    "TECHNOLOGIES": "SKILLS",
+    "TECH STACK": "SKILLS",
+    "TECHNICAL STACK": "SKILLS",
+    "SKILLS SUMMARY": "SKILLS",
+    "PROGRAMMING LANGUAGES": "SKILLS",
+    "EDUCATION": "EDUCATION",
+    "ACADEMICS": "EDUCATION",
+    "ACADEMIC BACKGROUND": "EDUCATION",
+    "EDUCATION & CREDENTIALS": "EDUCATION",
+    "EXPERIENCE": "EXPERIENCE",
+    "WORK EXPERIENCE": "EXPERIENCE",
+    "PROFESSIONAL EXPERIENCE": "EXPERIENCE",
+    "INTERNSHIPS": "EXPERIENCE",
+    "INTERNSHIP EXPERIENCE": "EXPERIENCE",
+    "EMPLOYMENT": "EXPERIENCE",
+    "SUMMARY": "SUMMARY",
+    "PROFILE": "SUMMARY",
+    "OBJECTIVE": "SUMMARY",
+    "ABOUT": "SUMMARY",
+    "CERTIFICATIONS": "CERTIFICATIONS",
+    "CERTIFICATES": "CERTIFICATIONS",
+    "ACHIEVEMENTS": "ACHIEVEMENTS",
+    "HONORS": "ACHIEVEMENTS",
+    "AWARDS": "ACHIEVEMENTS",
+    "HONORS & AWARDS": "ACHIEVEMENTS",
+    "PUBLICATIONS": "PUBLICATIONS",
+    "COURSEWORK": "COURSEWORK",
+    "RELEVANT COURSEWORK": "COURSEWORK",
+    "TECHNICAL INTERESTS": "INTERESTS",
+    "INTERESTS": "INTERESTS",
+    "LANGUAGES": "LANGUAGES",
+    "CONTACT": "CONTACT",
+    "LINKS": "LINKS",
+    "HACKATHONS": "ACTIVITIES",
+    "ACTIVITIES": "ACTIVITIES",
+    "VOLUNTEERING": "ACTIVITIES",
+}
+_SKILL_STOPWORDS: Set[str] = {
+    "and", "or", "the", "for", "with", "from", "into", "via", "using", "based",
+    "basic", "basics", "this", "semester", "other", "tools", "tool", "familiar",
+    "experience", "proficient", "advanced", "intermediate", "beginner", "working",
+    "knowledge", "concepts", "fundamentals", "exposure", "good", "strong", "etc",
+    "frameworks", "libraries", "languages", "technologies", "skills", "coursework",
+    "relevant", "core", "general", "various", "multiple", "systems", "system",
+    "project", "projects", "results", "result", "report", "reports", "reporting",
+    "analysis", "management", "simulation", "behavior", "decision", "support",
+    "loop", "allocation", "locality", "optimization", "team", "members",
+    "collaborative", "research", "hackathon", "benchmarking", "code", "file",
+    "files", "app", "web", "mode", "used", "built", "wrote", "added", "made",
+    "data", "time", "high", "low", "level", "new", "all", "one", "two", "per",
+    "not", "but", "are", "was", "were", "has", "have", "can", "will", "also",
+    "like", "such", "more", "some", "each", "both", "than", "then", "when",
+}
 _MD_HEADING = re.compile(r"^(#+)\s+(\S.*)$")
 _TITLE_END = re.compile(r"\s+[-|\u2013\u2014]+(?:\s+|$)")
 _URL_RE = re.compile(r"https?://\S+|[a-zA-Z0-9.-]+\.[a-z]{2,}/\S+")
@@ -94,17 +174,38 @@ def load_resume_text(resume: Dict[str, str]) -> str:
     return _extract_pdf_fallback(resume.get("pdf_path", ""))
 
 
+def _resolve_section_heading(line: str) -> Optional[str]:
+    """Return canonical uppercase section name if line is a resume section heading."""
+    s = line.strip()
+    if not s or len(s) > 50:
+        return None
+    norm = re.sub(r"\s+", " ", s.rstrip(":")).upper()
+    if norm in _CANONICAL_SECTION_ALIASES:
+        return _CANONICAL_SECTION_ALIASES[norm]
+    return None
+
+
 def parse_resume_sections(text: str) -> Tuple[List[str], Dict[str, List[str]]]:
-    """Split resume into header block (before first uppercase heading) and sections."""
+    """Split resume into header block (before first known/uppercase heading) and canonical sections."""
     lines = [line.rstrip("\r") for line in text.split("\n")]
     header: List[str] = []
     sections: Dict[str, List[str]] = {}
     current_section: Optional[str] = None
     for line in lines:
         stripped = line.strip()
-        if _SECTION_HEADING.fullmatch(stripped):
-            current_section = stripped.upper()
+        canon = _resolve_section_heading(stripped)
+        if canon is not None:
+            current_section = canon
             sections.setdefault(current_section, [])
+        elif current_section is not None and _SECTION_HEADING.fullmatch(stripped) and len(stripped.split()) <= 3:
+            # Keep unknown short uppercase headings after the header as distinct sections
+            # (never treat an ALL-CAPS candidate name at the top as a section heading!).
+            # Also guard against standalone tech tokens like "C++" being misread as headings.
+            if re.search(r"[A-Z]{3,}", stripped):
+                current_section = stripped.rstrip(":").upper()
+                sections.setdefault(current_section, [])
+            else:
+                sections[current_section].append(line)
         elif current_section is None:
             if stripped:
                 header.append(line)
@@ -156,12 +257,12 @@ def _extract_skills_tokens(sections: Dict[str, List[str]]) -> List[str]:
     for line in skills_lines:
         # Remove label prefix like "Languages:"
         body = line.split(":", 1)[1] if ":" in line else line
-        for part in re.split(r"[,;/()]+", body):
-            cleaned = part.strip().lower()
-            if cleaned and len(cleaned) >= 2:
+        for part in re.split(r"[,;/()|]+", body):
+            cleaned = part.strip(" .\t").lower()
+            if cleaned and len(cleaned) >= 2 and cleaned not in _SKILL_STOPWORDS:
                 tokens.add(cleaned)
                 for w in cleaned.split():
-                    if len(w) >= 2 and w not in {"basic", "basics", "this", "semester"}:
+                    if len(w) >= 2 and (w in _TECH_DICT or w not in _SKILL_STOPWORDS):
                         tokens.add(w)
     return sorted(tokens)
 
@@ -223,6 +324,24 @@ def _extract_projects_from_section(
         name = _TITLE_END.split(title_part)[0].strip(" \t:(") or f"Project {len(blocks) + 1}"
         blocks.append((name, url, raw_bullets))
 
+    # Merge 2-line project headers (e.g., "Title | GitHub" followed by subtitle line + bullets)
+    merged_blocks: List[Tuple[str, Optional[str], List[str]]] = []
+    bi = 0
+    while bi < len(blocks):
+        b_name, b_url, b_bullets = blocks[bi]
+        if not b_bullets and bi + 1 < len(blocks) and blocks[bi + 1][2]:
+            n_name, n_url, n_bullets = blocks[bi + 1]
+            # Carry subtitle line into bullets only if it looks like tech/metadata, and preserve header title
+            merged_bullets = list(n_bullets)
+            if n_name and n_name != b_name:
+                merged_bullets.insert(0, n_name)
+            merged_blocks.append((b_name, b_url or n_url, merged_bullets))
+            bi += 2
+            continue
+        merged_blocks.append((b_name, b_url, b_bullets))
+        bi += 1
+    blocks = merged_blocks
+
     projects: List[ResumeProject] = []
     resume_facts: List[Fact] = []
     skills_set = set(skills_tokens)
@@ -254,7 +373,7 @@ def _extract_projects_from_section(
             low = clean_b.lower()
             for tok in re.findall(r"[a-z0-9+#.-]+", low):
                 t = tok.strip(".,;:()")
-                if t in _TECH_DICT or t in skills_set:
+                if (t in _TECH_DICT or t in skills_set) and t not in _SKILL_STOPWORDS:
                     techs.add(t)
             for mm in _METRIC_RE.findall(clean_b):
                 metrics.append(mm.strip())

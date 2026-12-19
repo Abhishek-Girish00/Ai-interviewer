@@ -100,6 +100,7 @@ def judge_answer(
     prior_turns: List[Turn],
     heuristics: HeuristicTracker,
     source_index: Any,
+    blocklist_tokens: tuple = (),
 ) -> Tuple[Turn, Dict[str, Any]]:
     """Run the full Phase 6 judging pipeline for record(candidate_answer)."""
     # Keep raw_answer intact in source_index for exact answer-quote validation
@@ -139,7 +140,7 @@ def judge_answer(
 
     # 3. Extract atomic claims (rules first, optional local 3B GGUF schema pass merged & validated)
     raw_claims = extract_atomic_claims(stripped_body, raw_answer, question)
-    if matcher.model is not None and matcher.model.use_llm:
+    if matcher.model is not None and matcher.model.use_llm and not injection_detected:
         llm_items = matcher.model.extract_claims_json(question.text, stripped_body)
         if llm_items:
             raw_norm = normalize_whitespace(raw_answer)
@@ -290,6 +291,57 @@ def judge_answer(
     else:
         rating = "partial"
 
+    # 5b. Optional pinned local LLM rubric grading & follow-up phrasing (bounded & guardrailed)
+    llm_assessment: Optional[str] = None
+    llm_follow_up: Optional[str] = None
+    if (
+        matcher.model is not None
+        and matcher.model.use_llm
+        and not injection_detected
+        and not is_prompt_echo
+        and not is_duplicate_answer
+        and not question.answer_key.ungrounded
+        and cleaned_answer
+    ):
+        fact_quotes: List[str] = []
+        for fid in list(question.answer_key.expected_fact_ids)[:4]:
+            fobj = clean.fact_store.get(fid)
+            if fobj and fobj.exact_text:
+                fact_quotes.append(fobj.exact_text)
+        det_followup = question.ladder.text if question.ladder is not None else None
+        llm_res = matcher.model.grade_and_phrase_json(
+            question_text=question.text,
+            project_name=question.project,
+            deterministic_rating=rating,
+            deterministic_follow_up=det_followup,
+            verified_fact_quotes=fact_quotes,
+            cleaned_answer=cleaned_answer,
+            blocklist_tokens=blocklist_tokens,
+        )
+        if llm_res:
+            # Guardrail: LLM can NEVER downgrade a verified strong turn or invent a contradiction
+            # without a deterministic contradicting repository fact. It may only lift partial -> strong
+            # when >=1 repository fact is already deterministically supported with >=2 unique tokens.
+            if (
+                rating == "partial"
+                and llm_res.get("semantic_alignment") == "strong"
+                and len(supported) >= 1
+                and len(new_non_prompt_unique) >= 2
+            ):
+                rating = "strong"
+                heuristics.record(
+                    "llm_semantic_upgrade",
+                    f"supported={len(supported)}, uniq={len(new_non_prompt_unique)}",
+                    "lifted partial to strong on verified fact + local LLM rubric",
+                    suffix=f"turn_{turn_number}",
+                )
+            ap = llm_res.get("assessment_phrase", "").strip()
+            if ap:
+                llm_assessment = ap
+            fq = llm_res.get("follow_up_question", "").strip()
+            if fq and fq.endswith("?") and rating in ("vague", "partial", "no_content", "wrong"):
+                llm_follow_up = fq
+
     # 6. Cross-turn consistency & ladder collapse check
     contradictions_found: List[str] = []
     for prev in prior_turns:
@@ -338,7 +390,9 @@ def judge_answer(
             if fev and fev not in ev_list:
                 ev_list.append(fev)
 
-    if rating == "no_content":
+    if llm_assessment:
+        assessment = llm_assessment
+    elif rating == "no_content":
         assessment = f"Turn {turn_number} contains no verifiable technical content against {question.project}."
     elif rating == "wrong":
         assessment = f"Turn {turn_number} asserts a detail contradicted by {question.project} repository evidence."
@@ -350,7 +404,9 @@ def judge_answer(
         assessment = f"Turn {turn_number} stays generic or unclear without concrete {question.project} specifics."
 
     follow_up: Optional[str] = None
-    if rating in ("vague", "partial", "no_content") and question.ladder is not None:
+    if llm_follow_up:
+        follow_up = llm_follow_up
+    elif rating in ("vague", "partial", "no_content") and question.ladder is not None:
         follow_up = question.ladder.text
     elif rating == "wrong" and question.ladder is not None:
         follow_up = question.ladder.text

@@ -225,6 +225,7 @@ class AIInterviewerCopilot(object):
             self.turns,
             self.heuristics,
             self.source_index,
+            blocklist_tokens=self.quarantine.blocklist_tokens if self.quarantine else (),
         )
         self.turns.append(turn)
         self.tracker.update_on_turn(turn)

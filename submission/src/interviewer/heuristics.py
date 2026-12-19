@@ -65,6 +65,13 @@ HEURISTICS_REGISTRY: Dict[str, HeuristicDef] = {
         effect_summary="assigns strong turn rating when both thresholds are met on a grounded question",
         origin="conservative design choice requiring multiple grounded facts for strong rating",
     ),
+    "llm_semantic_upgrade": HeuristicDef(
+        name="llm_semantic_upgrade",
+        raw_signal="deterministically supported fact count and unique non-prompt token count when optional local LLM flags strong alignment",
+        threshold=">=1 supported fact and >=2 unique non-prompt tokens",
+        effect_summary="lifts a partial rating to strong only when grounded repo facts already support the claim; never downgrades strong or invents contradictions",
+        origin="conservative design choice keeping deterministic evidence checks authoritative over optional local LLM rubric hints",
+    ),
     "level_credit": HeuristicDef(
         name="level_credit",
         raw_signal="strong answers (or strong+partial on distinct facts) at level L and scored turns in area",

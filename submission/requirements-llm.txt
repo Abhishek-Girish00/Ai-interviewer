@@ -1,0 +1,3 @@
+# Optional pinned local LLM dependency for T4 GPU / CPU GGUF inference.
+# Installed only when building with --build-arg WITH_LLM=1.
+llama-cpp-python==0.3.16
