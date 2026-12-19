@@ -5,6 +5,9 @@ import { JobsPage } from "./pages/JobsPage";
 import { BatchesPage } from "./pages/BatchesPage";
 import { InterviewPage } from "./pages/InterviewPage";
 import { PortalPage } from "./pages/PortalPage";
+import { ReportView } from "./pages/ReportView";
+import { CandidatesAndRankingPage } from "./pages/CandidatesAndRankingPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { CandidateDrawer } from "./components/CandidateDrawer";
 import { EvidenceViewer, type EvidenceTarget } from "./components/EvidenceViewer";
 
@@ -27,6 +30,7 @@ export function App() {
   const [drawerCandidateId, setDrawerCandidateId] = useState<string | null>(null);
   const [drawerJobId, setDrawerJobId] = useState<string | null>(null);
   const [activeInterviewId, setActiveInterviewId] = useState<string | null>(null);
+  const [activeReportId, setActiveReportId] = useState<string | null>(null);
   const [evidenceTarget, setEvidenceTarget] = useState<EvidenceTarget | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
   const [appErr, setAppErr] = useState<string | null>(null);
@@ -60,6 +64,7 @@ export function App() {
         ttl_hours: 72,
       });
       setDrawerCandidateId(null);
+      setActiveReportId(null);
       setActiveInterviewId(res.interview.interview_id);
       setTab("candidates");
     } catch (e: any) {
@@ -72,7 +77,8 @@ export function App() {
       activeTab={tab}
       onSelectTab={(t) => {
         setTab(t);
-        if (t !== "candidates") setActiveInterviewId(null);
+        setActiveInterviewId(null);
+        setActiveReportId(null);
       }}
       blindMode={settings.blind_mode}
       onToggleBlind={toggleBlind}
@@ -89,29 +95,39 @@ export function App() {
             setDrawerJobId(jid || null);
           }}
           onStartInterview={launchInterview}
-          onOpenRanking={() => setTab("candidates")}
+          onOpenRanking={() => {
+            setActiveInterviewId(null);
+            setActiveReportId(null);
+            setTab("candidates");
+          }}
         />
       )}
       {tab === "jobs" && <JobsPage />}
       {tab === "candidates" && (
-        activeInterviewId ? (
+        activeReportId ? (
+          <ReportView
+            interviewId={activeReportId}
+            onOpenEvidence={setEvidenceTarget}
+            onBack={() => setActiveReportId(null)}
+          />
+        ) : activeInterviewId ? (
           <InterviewPage
             interviewId={activeInterviewId}
             onOpenEvidence={setEvidenceTarget}
-            onOpenReport={() => setTab("candidates")}
+            onOpenReport={(iid) => {
+              setActiveInterviewId(null);
+              setActiveReportId(iid);
+            }}
             onBack={() => setActiveInterviewId(null)}
           />
         ) : (
-          <div className="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
-            Select a candidate from Batches to launch an interview, or view finalized reports &amp; rankings (Step 15).
-          </div>
+          <CandidatesAndRankingPage
+            onOpenReport={(iid) => setActiveReportId(iid)}
+            onOpenInterview={(iid) => setActiveInterviewId(iid)}
+          />
         )
       )}
-      {tab === "settings" && (
-        <div className="p-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
-          Settings view (Step 15).
-        </div>
-      )}
+      {tab === "settings" && <SettingsPage settings={settings} onUpdated={setSettings} />}
 
       <CandidateDrawer
         candidateId={drawerCandidateId}

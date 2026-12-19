@@ -259,3 +259,18 @@
 - **Anything not verified**: None for Step 14.
 - **Decisions made and why**: Matched the backend's strict state machine (`awaiting_suggest` -> `awaiting_asked` -> `awaiting_record` -> `awaiting_notes` -> `awaiting_suggest`) in both UI controls and E2E flow.
 - **Next step**: Step 15 — Reports, final ranking, exports.
+
+## Step 15: Reports, final ranking, exports
+
+- **Step**: 15 — Reports, final ranking, exports
+- **What was built**:
+  - `platform/web/src/pages/ReportView.tsx`: unmodified engine report view (`verdict`, `summary`, `skills` with evidence chips, `projects`, `job_fit`, searchable `heuristics`, isolated `trust_findings`, JSON/CSV/Markdown/printable-PDF exports).
+  - `platform/web/src/pages/CandidatesAndRankingPage.tsx`: interviews list, single-JD Final Ranking runner with shuffled reproducibility check, and strictly separated Combined view (`Interviewed (final order)` vs `Awaiting interview (priority order)`).
+  - `platform/web/src/pages/SettingsPage.tsx`: Blind mode, network fetch toggle (default OFF), sandboxed build toggle (default OFF), retention days.
+  - `platform/web/tests/e2e/step15.spec.ts` and screenshots in `platform/docs/screens/{report,ranking,settings}.png`.
+- **Commands run and results**:
+  - `npm run build` (`tsc && vite build`) -> **passed in 823ms**.
+  - `npm run e2e -- tests/e2e/step15.spec.ts` -> **1 passed (9.8s)** (6-sample ranking reproducible, mixed-JD rejected `400`, exports JSON/CSV/MD `200 OK`, **0 Axe violations**).
+- **Anything not verified**: None for Step 15.
+- **Decisions made and why**: Fixed `rankingRes.ranking.reproducible` nested lookup, `combined.awaiting_interview_priority_order` field name, and added `role="region"` to the scrollable heuristics table to satisfy Axe `aria-prohibited-attr`.
+- **Next step**: Step 16 — Build runner (sandboxed, behind a setting).
