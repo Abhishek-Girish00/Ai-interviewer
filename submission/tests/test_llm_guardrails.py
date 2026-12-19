@@ -229,6 +229,74 @@ class LlmGuardrailTests(unittest.TestCase):
         if t_up.rating == "strong":
             self.assertTrue(any(e["name"].startswith("llm_semantic_upgrade") for e in ht.export()))
 
+    def test_llm_on_by_default_and_respects_opt_out_flags(self):
+        prev_use = os.environ.pop("INTERVIEWER_USE_LLM", None)
+        prev_no = os.environ.pop("INTERVIEWER_NO_LLM", None)
+        prev_dis = os.environ.pop("INTERVIEWER_NO_MODEL", None)
+        try:
+            self.assertTrue(model_mod.LocalModelWrapper().use_llm)
+            os.environ["INTERVIEWER_NO_LLM"] = "1"
+            self.assertFalse(model_mod.LocalModelWrapper().use_llm)
+            os.environ.pop("INTERVIEWER_NO_LLM", None)
+            os.environ["INTERVIEWER_USE_LLM"] = "0"
+            self.assertFalse(model_mod.LocalModelWrapper().use_llm)
+        finally:
+            for k, v in (
+                ("INTERVIEWER_USE_LLM", prev_use),
+                ("INTERVIEWER_NO_LLM", prev_no),
+                ("INTERVIEWER_NO_MODEL", prev_dis),
+            ):
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_session_syncs_rephrased_llm_followup_and_falls_back_if_unlinted(self):
+        root = os.path.dirname(_SRC)
+        kit_c01 = os.path.join(os.path.dirname(root), "starter-kit", "candidates", "candidate_01")
+        if not os.path.isdir(kit_c01):
+            self.skipTest("candidate_01 not found")
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from eval.sim import load_candidate_inputs  # type: ignore
+        from interviewer.session import AIInterviewerCopilot  # type: ignore
+
+        with tempfile.TemporaryDirectory() as td:
+            inp = load_candidate_inputs(kit_c01, td)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "copilot")
+            own_q = next(q for q in bot.pool if q.family == "ownership_probe" and q.ladder is not None)
+            assert own_q.ladder is not None
+            repo_name = own_q.repo or ""
+            # 1) Lint-valid LLM rephrasing must be asked verbatim on the next suggest()
+            safe_rephrase = f"Looking at {repo_name}, which contract crosses that module boundary with its caller?"
+            bot.model.use_llm = True
+            bot.model._llm = _FakeLLM(
+                f'{{"semantic_alignment":"vague","assessment_phrase":"Generic ownership reply.","follow_up_question":"{safe_rephrase}"}}'
+            )
+            bot.last_suggestion = own_q
+            bot.asked(own_q.text)
+            fb1 = bot.record("i wrote the main code myself")
+            self.assertEqual(fb1["follow_up"], safe_rephrase)
+            nxt1 = bot.suggest()
+            self.assertEqual(nxt1["question"], safe_rephrase)
+
+            # 2) Unlinted LLM rephrasing (missing repo/symbol) must fall back to deterministic ladder.text
+            bot2 = AIInterviewerCopilot()
+            bot2.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "copilot")
+            own_q2 = next(q for q in bot2.pool if q.family == "ownership_probe" and q.ladder is not None)
+            assert own_q2.ladder is not None
+            bot2.model.use_llm = True
+            bot2.model._llm = _FakeLLM(
+                '{"semantic_alignment":"vague","assessment_phrase":"Generic reply.","follow_up_question":"Tell me more about that?"}'
+            )
+            bot2.last_suggestion = own_q2
+            bot2.asked(own_q2.text)
+            fb2 = bot2.record("i wrote the main code myself")
+            self.assertEqual(fb2["follow_up"], own_q2.ladder.text)
+            nxt2 = bot2.suggest()
+            self.assertEqual(nxt2["question"], own_q2.ladder.text)
+
 
 if __name__ == "__main__":
     unittest.main()
