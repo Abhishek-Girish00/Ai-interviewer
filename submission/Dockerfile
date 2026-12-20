@@ -1,6 +1,6 @@
 # Self-contained Deterministic AI Technical Interviewer container
 # Bakes pinned SHA-256-verified models into the image at build time (zero network at runtime):
-#   - BAAI/bge-small-en-v1.5 INT8 ONNX embedder (rev ea104dacec62c0de699686887e3f920caeb4f3e3)
+#   - Xenova/bge-small-en-v1.5 INT8 ONNX embedder (rev ea104dacec62c0de699686887e3f920caeb4f3e3)
 #   - Qwen/Qwen2.5-3B-Instruct Q4_K_M GGUF (SHA-256 626b4a6678b86442...)
 #
 # Plain build (works directly from a fresh git clone, zero manual steps):
@@ -64,11 +64,11 @@ RUN if [ "$WITH_LLM" = "1" ]; then \
 # Download and SHA-256-verify pinned ONNX embedder at build time (cached across code edits)
 RUN mkdir -p /app/models/bge-small-en-v1.5/onnx \
     && curl -fsSL --retry 3 -o /app/models/bge-small-en-v1.5/onnx/model_quantized.onnx \
-        "https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/ea104dacec62c0de699686887e3f920caeb4f3e3/onnx/model_quantized.onnx" \
+        "https://huggingface.co/Xenova/bge-small-en-v1.5/resolve/ea104dacec62c0de699686887e3f920caeb4f3e3/onnx/model_quantized.onnx" \
     && curl -fsSL --retry 3 -o /app/models/bge-small-en-v1.5/tokenizer.json \
-        "https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/ea104dacec62c0de699686887e3f920caeb4f3e3/tokenizer.json" \
+        "https://huggingface.co/Xenova/bge-small-en-v1.5/resolve/ea104dacec62c0de699686887e3f920caeb4f3e3/tokenizer.json" \
     && curl -fsSL --retry 3 -o /app/models/bge-small-en-v1.5/config.json \
-        "https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/ea104dacec62c0de699686887e3f920caeb4f3e3/config.json" \
+        "https://huggingface.co/Xenova/bge-small-en-v1.5/resolve/ea104dacec62c0de699686887e3f920caeb4f3e3/config.json" \
     && printf '%s\n' \
         'revision=ea104dacec62c0de699686887e3f920caeb4f3e3' \
         '6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4  onnx/model_quantized.onnx' \
