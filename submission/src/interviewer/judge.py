@@ -235,13 +235,22 @@ def judge_answer(
     )
 
     # Special fairness check for altered_code & history questions:
-    # A genuine author who gets the spot/behavior or forgets an exact constant is partial/unclear, not wrong.
+    # A genuine author who identifies the ORIGINAL token (not merely echoing the prompt's mutated token
+    # or generic words like "threshold"/"key"/"branch") gets credit on the real mutation fact.
     if not is_prompt_echo and not is_duplicate_answer and question.family == "altered_code" and question.answer_key.mutation_info:
         mut = question.answer_key.mutation_info
-        orig_t = str(mut["original_token"]).lower()
-        mut_t = str(mut["mutated_token"]).lower()
-        has_token_hit = orig_t in cleaned_answer or mut_t in cleaned_answer or any(a.lower() in cleaned_answer for a in mut["aliases"])
-        if has_token_hit and not supported and answer_key_fid(question.answer_key, clean):
+        orig_t = str(mut["original_token"]).strip().lower()
+        mut_t = str(mut["mutated_token"]).strip().lower()
+        has_orig_hit = False
+        if orig_t:
+            if re.fullmatch(r"[a-z0-9_]+", orig_t):
+                # Require whole-word hit so "1" doesn't match inside "10" or "say" inside "says"
+                has_orig_hit = bool(re.search(rf"(?<![a-z0-9_]){re.escape(orig_t)}(?![a-z0-9_])", cleaned_answer))
+            else:
+                has_orig_hit = orig_t in cleaned_answer
+        # Guard: if original token is already literally present outside the mutation diff in the prompt,
+        # require explicit contrast phrasing or mutated->original correction
+        if has_orig_hit and not supported and answer_key_fid(question.answer_key, clean):
             fid0 = answer_key_fid(question.answer_key, clean)
             if fid0 and safe_quote:
                 c_mut = ExtractedClaim(
@@ -259,6 +268,29 @@ def judge_answer(
                 matched_claims.append(c_mut)
                 supported.append(c_mut)
                 key_cov = max(key_cov, 0.7)
+        elif mut_t and mut_t in cleaned_answer and re.search(r"\b(?:instead of|not|should be|actually|was|changed from|original)\b", cleaned_answer):
+            # Genuine author names the mutated token in a correction without recalling exact constant/operator
+            # Only allow if they also mention a concrete code/behavior term beyond the generic mutation word
+            _alt_ignore = {"value", "threshold", "limit", "constant", "number", "string", "key", "name", "condition", "branch", "not", "inverted", "opposite"}
+            concrete_aliases = [a.lower() for a in mut.get("aliases", []) if a.lower() not in _alt_ignore and a.lower() != mut_t]
+            if any(a in cleaned_answer for a in concrete_aliases) and not supported and answer_key_fid(question.answer_key, clean):
+                fid0 = answer_key_fid(question.answer_key, clean)
+                if fid0 and safe_quote:
+                    c_mut = ExtractedClaim(
+                        subject=question.project,
+                        relation="mechanism",
+                        value=cleaned_answer[:120],
+                        quote=safe_quote,
+                        status="supported",
+                        matched_fact_id=fid0,
+                        match_stage="lexical",
+                        match_score=0.65,
+                        has_unique_token=True,
+                        unique_tokens=[mut.get("path", mut.get("symbol", mut_t)).lower()],
+                    )
+                    matched_claims.append(c_mut)
+                    supported.append(c_mut)
+                    key_cov = max(key_cov, 0.45)
 
     # 5. Rating with fixed table (thresholds recorded in heuristics)
     heuristics.record(

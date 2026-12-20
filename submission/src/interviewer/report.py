@@ -48,7 +48,9 @@ def _independent_positive_signals(
                 if cl.matched_fact_id:
                     pos_fids.append(cl.matched_fact_id)
         elif t.rating == "wrong":
-            con_sources.add(f"answer_contradiction_t{t.number}")
+            # Key by root question so a question and its own ladder follow-up never count as 2 independent contradictions
+            root_qid = t.question.parent_question_id or t.question.id
+            con_sources.add(f"answer_contradiction_{root_qid}")
             if t.answer_fact_id:
                 con_fids.append(t.answer_fact_id)
             for cl in t.claims:
@@ -97,7 +99,14 @@ def _project_verdict(
     repo_fids = list(prof.key_evidence_fact_ids[:2])
     ans_fids = [t.answer_fact_id for t in proj_turns if t.answer_fact_id]
 
-    if len(con_sources) >= 2 and len(proj_turns) >= 2 and len(pos_sources) == 0:
+    partial_verified_turns = sum(
+        1
+        for t in proj_turns
+        if t.rating == "partial"
+        and not t.question.answer_key.ungrounded
+        and (t.unique_evidence_tokens >= 1 or any(c.status == "supported" and c.has_unique_token and not c.is_duplicate for c in t.claims))
+    )
+    if len(con_sources) >= 2 and len(proj_turns) >= 2 and len(pos_sources) == 0 and partial_verified_turns < 2:
         verdict = "Not Author"
         raw_fids = con_fids + repo_fids + ans_fids[:2]
     elif len(pos_sources) >= 2 and len(con_sources) == 0 and scored_own_und >= 2:

@@ -340,20 +340,35 @@ class LocalModelWrapper:
         except Exception:
             return None
 
-    def _run_llm_chat(self, messages: List[Dict[str, str]], max_tokens: int) -> Optional[str]:
+    def _run_llm_chat(
+        self,
+        messages: List[Dict[str, str]],
+        max_tokens: int,
+        json_mode: bool = False,
+    ) -> Optional[str]:
         """Execute deterministic temperature=0 chat completion bounded by llm_timeout_s."""
         if self._llm is None:
             return None
 
         def _invoke() -> str:
             with self._lock:
-                resp = self._llm.create_chat_completion(
-                    messages=messages,
-                    temperature=0.0,
-                    top_p=1.0,
-                    seed=42,
-                    max_tokens=max_tokens,
-                )
+                kwargs: Dict[str, Any] = {
+                    "messages": messages,
+                    "temperature": 0.0,
+                    "top_p": 1.0,
+                    "seed": 42,
+                    "max_tokens": max_tokens,
+                }
+                if json_mode:
+                    try:
+                        resp = self._llm.create_chat_completion(
+                            response_format={"type": "json_object"},
+                            **kwargs,
+                        )
+                    except TypeError:
+                        resp = self._llm.create_chat_completion(**kwargs)
+                else:
+                    resp = self._llm.create_chat_completion(**kwargs)
             return str(resp["choices"][0]["message"]["content"]).strip()
 
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
@@ -377,7 +392,7 @@ class LocalModelWrapper:
         user_msg = f"Question: {question_text}\n<DATA>\n{cleaned_answer[:1200]}\n</DATA>"
         raw = self._run_llm_chat(
             [{"role": "system", "content": system_msg}, {"role": "user", "content": user_msg}],
-            max_tokens=280,
+            max_tokens=220,
         )
         if not raw:
             return None
@@ -428,7 +443,8 @@ class LocalModelWrapper:
         )
         raw = self._run_llm_chat(
             [{"role": "system", "content": system_msg}, {"role": "user", "content": user_msg}],
-            max_tokens=220,
+            max_tokens=180,
+            json_mode=True,
         )
         if not raw:
             return None

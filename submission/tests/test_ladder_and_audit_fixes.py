@@ -13,12 +13,15 @@ for _p in (_ROOT, os.path.join(_ROOT, "src")):
 
 from eval.sim import load_candidate_inputs  # noqa: E402
 from interviewer.config import resolve_default_git_ref  # noqa: E402
+from interviewer.judge import judge_answer  # noqa: E402
+from interviewer.matcher import SemanticMatcher  # noqa: E402
 from interviewer.model import _extract_json_array, _verify_sha256sums, is_safe_llm_followup  # noqa: E402
 from interviewer.mutate import generate_altered_code_probes  # noqa: E402
 from interviewer.questions import lint_question  # noqa: E402
-from interviewer.repo import analyze_repositories  # noqa: E402
+from interviewer.repo import _git_cat_file_batch, _is_readme_badge_or_html, analyze_repositories  # noqa: E402
 from interviewer.sanitize import normalize_for_fairness  # noqa: E402
 from interviewer.session import AIInterviewerCopilot  # noqa: E402
+from interviewer.verify import _strip_bullet_prefix  # noqa: E402
 
 _KIT_CANDIDATES = os.path.join(os.path.dirname(_ROOT), "starter-kit", "candidates")
 
@@ -41,12 +44,18 @@ class TestLadderAndAuditFixes(unittest.TestCase):
                 for q in bot.pool:
                     ok, msg = lint_question(q, bot.clean, bot.quarantine, bot.profiles, bot.heuristics)
                     if not ok:
-                        # Only privacy/quarantine blocks on raw runtime output are acceptable
-                        self.assertIn("quarantined token", msg, f"{cname} {q.id}: {msg}")
+                        # Only intentional privacy/anti-README safety filters are acceptable
+                        self.assertTrue(
+                            "quarantined token" in msg or "answerable from one README line" in msg,
+                            f"{cname} {q.id}: {msg}",
+                        )
                     if q.ladder is not None:
                         lok, lmsg = lint_question(q.ladder, bot.clean, bot.quarantine, bot.profiles, bot.heuristics)
                         if not lok:
-                            self.assertIn("quarantined token", lmsg, f"{cname} {q.ladder.id}: {lmsg}")
+                            self.assertTrue(
+                                "quarantined token" in lmsg or "answerable from one README line" in lmsg,
+                                f"{cname} {q.ladder.id}: {lmsg}",
+                            )
         self.assertGreaterEqual(checked, 6)
 
     def test_ownership_probe_ladder_is_actually_asked_next(self) -> None:
@@ -158,6 +167,90 @@ class TestLadderAndAuditFixes(unittest.TestCase):
             self.assertIsNone(_verify_sha256sums(tmp, required_filename="instruct.gguf"))
 
         self.assertEqual(normalize_for_fairness("I don\u2019t remember that"), "i do not remember that")
+
+    def test_readme_badge_filter_unicode_bullets_and_batch_cat_file(self) -> None:
+        self.assertTrue(_is_readme_badge_or_html("![C++](https://img.shields.io/badge/C%2B%2B-20-blue)"))
+        self.assertTrue(_is_readme_badge_or_html("[![CI](https://example.com/badge.svg)](https://example.com)"))
+        self.assertTrue(_is_readme_badge_or_html("<img src='logo.png' />"))
+        self.assertFalse(_is_readme_badge_or_html("A fast cache simulator written in C++17."))
+
+        self.assertEqual(_strip_bullet_prefix("• Built a parser."), "Built a parser.")
+        self.assertEqual(_strip_bullet_prefix("  ▪ Added unit tests"), "Added unit tests")
+        self.assertEqual(_strip_bullet_prefix("- Plain dash bullet"), "Plain dash bullet")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo_dir = os.path.join(tmp, "badge_repo")
+            os.makedirs(os.path.join(repo_dir, "src"))
+            subprocess.run(["git", "init", "-b", "main", repo_dir], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "-C", repo_dir, "config", "user.name", "Dev"], check=True)
+            subprocess.run(["git", "-C", repo_dir, "config", "user.email", "dev@example.com"], check=True)
+            readme = "# Demo\n![Build](https://img.shields.io/badge/build-passing-green)\n\n## Overview\nReal project description line.\n"
+            code = "def add(a, b):\n    return a + b\n"
+            with open(os.path.join(repo_dir, "README.md"), "w", encoding="utf-8") as fh:
+                fh.write(readme)
+            with open(os.path.join(repo_dir, "src", "app.py"), "w", encoding="utf-8") as fh:
+                fh.write(code)
+            subprocess.run(["git", "-C", repo_dir, "add", "."], check=True)
+            subprocess.run(["git", "-C", repo_dir, "commit", "-m", "init"], check=True, stdout=subprocess.DEVNULL)
+
+            batched = _git_cat_file_batch(repo_dir, "main", ["README.md", "src/app.py"])
+            self.assertEqual(batched["README.md"].decode("utf-8"), readme)
+            self.assertEqual(batched["src/app.py"].decode("utf-8"), code)
+
+            profiles, _, _, _ = analyze_repositories(
+                [{"name": "badge_repo", "path": repo_dir}],
+                {},
+                {},
+                {"badge_repo": "Badge Repo"},
+            )
+            self.assertEqual(profiles["badge_repo"].purpose, "Real project description line.")
+
+    def test_altered_code_blocks_prompt_echo_but_credits_original_token(self) -> None:
+        cdir = os.path.join(_KIT_CANDIDATES, "candidate_01")
+        if not os.path.isdir(cdir):
+            self.skipTest("candidate_01 not found")
+        with tempfile.TemporaryDirectory() as tmp:
+            inp = load_candidate_inputs(cdir, tmp)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "copilot")
+            alt_q = next(q for q in bot.pool if q.family == "altered_code" and q.answer_key.mutation_info)
+            mut = alt_q.answer_key.mutation_info
+            assert bot.clean is not None and bot.matcher is not None
+            # Generic word + mutated token echoed from prompt must NOT be rated strong/partial as supported
+            bad_ans = f"It changes the threshold key name around {mut['mutated_token']}."
+            t_bad, _ = judge_answer(
+                1, alt_q, "suggested", bad_ans, bot.clean, bot.matcher, [], bot.heuristics, bot.source_index
+            )
+            self.assertIn(t_bad.rating, ("vague", "no_content"), f"unexpected credit for prompt echo: {t_bad.rating} {t_bad.claims}")
+            # Naming the real original token IS credited
+            good_ans = f"In the real repo it uses {mut['original_token']} not {mut['mutated_token']}."
+            t_good, _ = judge_answer(
+                2, alt_q, "suggested", good_ans, bot.clean, bot.matcher, [], bot.heuristics, bot.source_index
+            )
+            self.assertIn(t_good.rating, ("partial", "strong"), f"failed to credit original token: {t_good.rating} {t_good.claims}")
+
+    def test_missing_header_from_build_error_not_flagged_as_fabricated_file(self) -> None:
+        cdir = os.path.join(_KIT_CANDIDATES, "candidate_06")
+        if not os.path.isdir(cdir):
+            self.skipTest("candidate_06 not found")
+        with tempfile.TemporaryDirectory() as tmp:
+            inp = load_candidate_inputs(cdir, tmp)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "copilot")
+            fail_q = next(q for q in bot.pool if q.family == "failure_probe" and q.repo == "emberkv")
+            assert bot.clean is not None and bot.matcher is not None
+            t, _ = judge_answer(
+                1,
+                fail_q,
+                "suggested",
+                "The build log says src/table.cpp failed because core.hpp is missing from the commit.",
+                bot.clean,
+                bot.matcher,
+                [],
+                bot.heuristics,
+                bot.source_index,
+            )
+            self.assertNotEqual(t.rating, "wrong", f"missing build-log header falsely flagged wrong: {t.claims}")
 
 
 if __name__ == "__main__":

@@ -199,10 +199,12 @@ def build_question_pool(
             for m_idx, mut in enumerate(muts, 1):
                 qid_mut = f"q_{p_idx:02d}_02_altered_{m_idx}"
                 mut_fids = [mut["fact_id"]] if mut["fact_id"] else base_fids
+                _mut_tok_low = mut["mutated_token"].strip().lower()
+                _mut_generic = {"value", "threshold", "limit", "constant", "number", "string", "key", "name", "condition", "branch", "not"}
                 mut_tokens = sorted(
                     set(
-                        [mut["original_token"].lower(), mut["mutated_token"].lower(), mut["symbol"].lower()]
-                        + [a.lower() for a in mut["aliases"]]
+                        [mut["original_token"].lower(), mut["symbol"].lower()]
+                        + [a.lower() for a in mut["aliases"] if a.lower() != _mut_tok_low and a.lower() not in _mut_generic]
                         + _symbol_tokens(mut["symbol"])
                     )
                 )

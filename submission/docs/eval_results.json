@@ -5,15 +5,15 @@
     "false_accusation_rate": 0.0,
     "missed_cheat_rate": 0.0,
     "inconclusive_rate_by_persona": {
-      "A_genuine_fluent": 0.333,
+      "A_genuine_fluent": 0.167,
       "B_genuine_terse": 1.0,
       "C_genuine_non_native": 0.5,
       "D_ai_fed_generic": 1.0,
       "E_copied_repo": 0.0,
       "F_partial_author": 0.833,
-      "G_failed_build": 0.333,
-      "H_overclaimer": 0.333,
-      "I_forgetful_genuine": 0.333
+      "G_failed_build": 0.167,
+      "H_overclaimer": 0.167,
+      "I_forgetful_genuine": 0.167
     },
     "style_stability_all_pass": true,
     "style_stability_rate": 1.0,
@@ -27,15 +27,15 @@
       "false_accusation_rate": 0.0,
       "missed_cheat_rate": 0.0,
       "inconclusive_rate_by_persona": {
-        "A_genuine_fluent": 0.333,
+        "A_genuine_fluent": 0.167,
         "B_genuine_terse": 1.0,
         "C_genuine_non_native": 0.5,
         "D_ai_fed_generic": 1.0,
         "E_copied_repo": 0.0,
         "F_partial_author": 0.833,
-        "G_failed_build": 0.333,
-        "H_overclaimer": 0.333,
-        "I_forgetful_genuine": 0.333
+        "G_failed_build": 0.167,
+        "H_overclaimer": 0.167,
+        "I_forgetful_genuine": 0.167
       },
       "style_stability_all_pass": true,
       "style_stability_rate": 1.0,
@@ -496,7 +496,7 @@
   "ablation_metrics": {
     "rule_only": {
       "backend": "deterministic_rule_semantic",
-      "start_ms": 801.78,
+      "start_ms": 253.52,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -510,7 +510,7 @@
     },
     "onnx_bge_small": {
       "backend": "onnx_bge_small_en_v1.5_q8",
-      "start_ms": 856.77,
+      "start_ms": 255.55,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -525,45 +525,45 @@
   },
   "profile_metrics": {
     "backend": "onnx_bge_small_en_v1.5_q8",
-    "peak_rss_mb": 328.14,
+    "peak_rss_mb": 323.12,
     "peak_vram": "0 MB (no NVIDIA GPU detected)",
-    "rank_ms": 0.68,
+    "rank_ms": 0.39,
     "method_stats": {
       "start": {
         "count": 12,
-        "p50_ms": 746.2,
-        "p95_ms": 897.4,
-        "max_ms": 903.4
+        "p50_ms": 246.5,
+        "p95_ms": 266.4,
+        "max_ms": 267.9
       },
       "suggest": {
         "count": 118,
-        "p50_ms": 2.37,
-        "p95_ms": 4.55,
-        "max_ms": 5.35
+        "p50_ms": 1.33,
+        "p95_ms": 2.8,
+        "max_ms": 3.15
       },
       "asked": {
-        "count": 116,
+        "count": 117,
         "p50_ms": 0.01,
-        "p95_ms": 0.02,
-        "max_ms": 0.03
+        "p95_ms": 0.01,
+        "max_ms": 0.01
       },
       "record": {
-        "count": 116,
-        "p50_ms": 14.02,
-        "p95_ms": 70.49,
-        "max_ms": 100.64
+        "count": 117,
+        "p50_ms": 13.16,
+        "p95_ms": 47.0,
+        "max_ms": 60.71
       },
       "notes": {
-        "count": 116,
+        "count": 117,
         "p50_ms": 0.0,
         "p95_ms": 0.0,
         "max_ms": 0.0
       },
       "report": {
         "count": 12,
-        "p50_ms": 16.2,
-        "p95_ms": 18.7,
-        "max_ms": 19.3
+        "p50_ms": 9.7,
+        "p95_ms": 12.2,
+        "max_ms": 12.2
       }
     }
   },
