@@ -125,6 +125,11 @@ _LANG_EXT_TOKENS = {
 }
 
 
+def _strip_bullet_prefix(raw: str) -> str:
+    """Strip leading ASCII or Unicode bullet markers from a resume claim line."""
+    return re.sub(r"^\s*(?:[-*\u2022\u25e6\u25aa\u25cf\u00b7\u2023\u2043\u2013\u2014]+\s*)+", "", raw).strip()
+
+
 def verify_project_claims(
     project: ResumeProject,
     profile: Optional[ProjectProfile],
@@ -136,7 +141,7 @@ def verify_project_claims(
     if profile is None:
         # No matching repository: all claims stay unverifiable
         for idx, (raw_b, bf_id) in enumerate(zip(project.bullets, project.bullet_fact_ids), 1):
-            clean_b = raw_b.lstrip("-* \t").strip()
+            clean_b = _strip_bullet_prefix(raw_b)
             claims.append(
                 Claim(
                     id=f"{project.id}_c{idx:02d}",
@@ -165,7 +170,7 @@ def verify_project_claims(
     reported_tests = build_info.run_tests_total if build_info is not None else None
 
     for idx, (raw_b, bf_id) in enumerate(zip(project.bullets, project.bullet_fact_ids), 1):
-        clean_b = raw_b.lstrip("-* \t").strip()
+        clean_b = _strip_bullet_prefix(raw_b)
         low = clean_b.lower()
         kind = _classify_claim_kind(clean_b, project)
         supporting: List[str] = []

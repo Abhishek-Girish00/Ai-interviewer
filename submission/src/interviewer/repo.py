@@ -146,6 +146,70 @@ def _git_bytes(repo_path: str, *args: str) -> bytes:
         return b""
 
 
+def _git_cat_file_batch(repo_path: str, git_ref: str, paths: List[str]) -> Dict[str, bytes]:
+    """Read many git blobs via one hardened `git cat-file --batch` call with byte/time caps."""
+    if not paths:
+        return {}
+    req_bytes = "".join(f"{git_ref}:{p}\n" for p in paths).encode("utf-8", "replace")
+    try:
+        done = subprocess.run(
+            hardened_git_cmd(repo_path, "cat-file", "--batch"),
+            input=req_bytes,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=max(GIT_COMMAND_TIMEOUT_S, 30),
+        )
+        if done.returncode != 0:
+            return {}
+    except Exception:
+        return {}
+
+    buf = done.stdout
+    out: Dict[str, bytes] = {}
+    pos = 0
+    total_kept = 0
+    buf_len = len(buf)
+    for p in paths:
+        nl = buf.find(b"\n", pos)
+        if nl == -1:
+            break
+        header = buf[pos:nl].decode("utf-8", "replace")
+        pos = nl + 1
+        if header.endswith(" missing") or header.endswith(" ambiguous"):
+            continue
+        parts = header.split()
+        if len(parts) < 3 or not parts[2].isdigit():
+            break
+        obj_type = parts[1]
+        size = int(parts[2])
+        end_pos = pos + size
+        if end_pos > buf_len:
+            break
+        if obj_type == "blob" and size <= MAX_FILE_BYTES and total_kept < MAX_TOTAL_REPO_BYTES:
+            out[p] = buf[pos:end_pos]
+            total_kept += size
+        pos = end_pos + (1 if end_pos < buf_len and buf[end_pos : end_pos + 1] == b"\n" else 0)
+    return out
+
+
+_BADGE_LINE_RE = re.compile(
+    r"^(?:\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)\s*)+$"
+    r"|^(?:!\[[^\]]*\]\([^)]*\)\s*)+$"
+    r"|^(?:<a\b[^>]*>\s*)?<img\b[^>]*>(?:\s*</a>)?$",
+    re.IGNORECASE,
+)
+_HTML_ONLY_LINE_RE = re.compile(r"^<[^>]+>$")
+
+
+def _is_readme_badge_or_html(line: str) -> bool:
+    low = line.lower()
+    if "img.shields.io" in low or "/badge/" in low or "badgen.net" in low:
+        return True
+    if _BADGE_LINE_RE.match(line) or _HTML_ONLY_LINE_RE.match(line):
+        return True
+    return False
+
+
 def _is_boilerplate_file(path: str, content: str) -> bool:
     pl = path.lower()
     base = pl.rsplit("/", 1)[-1]
@@ -577,11 +641,17 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
     all_symbols: List[SymbolInfo] = []
     total_repo_bytes = 0
 
-    # 2. Read blobs from default branch (never touch working directory untracked files)
+    # 2. Read blobs from default branch in one batched git call (never touch working directory untracked files)
+    batched_blobs = _git_cat_file_batch(repo_path, git_ref, paths)
     for path in paths:
         if total_repo_bytes >= MAX_TOTAL_REPO_BYTES:
             break
-        blob_bytes = _git_bytes(repo_path, "cat-file", "blob", f"{git_ref}:{path}")
+        if batched_blobs:
+            if path not in batched_blobs:
+                continue
+            blob_bytes = batched_blobs[path]
+        else:
+            blob_bytes = _git_bytes(repo_path, "cat-file", "blob", f"{git_ref}:{path}")
         if len(blob_bytes) > MAX_FILE_BYTES:
             continue
         total_repo_bytes += len(blob_bytes)
@@ -696,7 +766,11 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
                         break
                     continue
                 if s.startswith("#"):
-                    break
+                    if purpose_lines:
+                        break
+                    continue
+                if _is_readme_badge_or_html(s):
+                    continue
                 if detect_injection_spans(s):
                     continue
                 purpose_lines.append(s)

@@ -194,6 +194,7 @@ _COMMON_NON_CODE = {
     "missing", "miss", "suite", "automated", "behavior", "behaviour", "modularity",
     "concerns", "concern", "separation", "downstream", "exposes", "expose", "reliable",
     "remove", "removes", "removed", "removing",
+    "wrote", "myself", "yourself", "ourselves", "authored", "coded", "developed",
     "reliably", "typical", "workload", "workloads", "readable", "unnecessary", "complexity",
     "integration", "expected", "cover", "covers", "covering", "otherwise",
 }
@@ -393,10 +394,16 @@ class SemanticMatcher:
         # Include non-common unique expected tokens / numbers from this question's answer key
         exp_nums: Set[str] = set()
         gloss_unique_canon: Set[str] = set()
+        mut_tok_excluded: Set[str] = set()
+        common_canon = _canonical_tokens(" ".join(_COMMON_NON_CODE))
         if answer_key is not None:
+            if answer_key.mutation_info:
+                mt = str(answer_key.mutation_info.get("mutated_token", "")).strip().lower()
+                if mt:
+                    mut_tok_excluded.add(mt)
             for t in answer_key.expected_tokens:
                 tl = t.lower()
-                if tl in _STOPWORDS or tl in repo_parts:
+                if tl in _STOPWORDS or tl in repo_parts or tl in mut_tok_excluded:
                     continue
                 if "." in tl or "/" in tl or "_" in tl or (len(tl) >= 4 and tl not in _COMMON_NON_CODE):
                     base_unique.add(tl)
@@ -407,10 +414,20 @@ class SemanticMatcher:
             }
             for _, g in answer_key.key_glosses:
                 for ct in _canonical_tokens(g):
-                    if len(ct) >= 4 and ct not in _COMMON_NON_CODE and ct not in _STOPWORDS and ct not in repo_parts:
+                    if (
+                        len(ct) >= 4
+                        and ct not in _COMMON_NON_CODE
+                        and ct not in common_canon
+                        and ct not in _STOPWORDS
+                        and ct not in repo_parts
+                        and ct not in mut_tok_excluded
+                    ):
                         gloss_unique_canon.add(ct)
 
-        target_unique = {t for t in base_unique if t not in _COMMON_NON_CODE and t not in _STOPWORDS and t not in repo_parts}
+        target_unique = {
+            t for t in base_unique
+            if t not in _COMMON_NON_CODE and t not in _STOPWORDS and t not in repo_parts and t not in mut_tok_excluded
+        }
         hits: Set[str] = set()
 
         for t in toks:
@@ -441,7 +458,7 @@ class SemanticMatcher:
         if gloss_unique_canon:
             claim_canon = {
                 ct for ct in _canonical_tokens(text)
-                if len(ct) >= 4 and ct not in _COMMON_NON_CODE and ct not in _STOPWORDS and ct not in repo_parts
+                if len(ct) >= 4 and ct not in _COMMON_NON_CODE and ct not in common_canon and ct not in _STOPWORDS and ct not in repo_parts and ct not in mut_tok_excluded
             }
             for ct in claim_canon & gloss_unique_canon:
                 hits.add(ct)
@@ -521,6 +538,17 @@ class SemanticMatcher:
                     return claim
 
             # 2. Explicitly named non-existent file path (e.g. "in foo/bar.py" or "xyz_missing.cpp")
+            # Never flag a file explicitly cited in the repo's own build error / build log (e.g. missing header core.hpp).
+            build_mentioned_files: Set[str] = set()
+            if prof.build_state is not None:
+                btexts = [prof.build_state.error_quote or ""]
+                bf = self.clean.fact_store.get(prof.build_state.build_fact_id)
+                if bf and isinstance(bf.meta, dict):
+                    btexts.append(str(bf.meta.get("build_log", "")))
+                for bt in btexts:
+                    for bmf in re.findall(r"([a-zA-Z0-9][a-zA-Z0-9_-]*(?:/[a-zA-Z0-9][a-zA-Z0-9_-]*)*\.(?:py|js|java|cpp|hpp|h|c|sql))", bt):
+                        build_mentioned_files.add(bmf.lower())
+                        build_mentioned_files.add(bmf.rsplit("/", 1)[-1].lower())
             all_known_files = {
                 f.lower() for p2 in self.profiles.values() for f in p2.non_boilerplate_files
             } | {
@@ -531,7 +559,7 @@ class SemanticMatcher:
                 if stem.endswith(("-", "_")):
                     continue
                 ml = m_file.lower()
-                known_files = {f.lower() for f in prof.non_boilerplate_files} | {f.rsplit("/", 1)[-1].lower() for f in prof.non_boilerplate_files}
+                known_files = {f.lower() for f in prof.non_boilerplate_files} | {f.rsplit("/", 1)[-1].lower() for f in prof.non_boilerplate_files} | build_mentioned_files
                 if ml not in known_files and fuzzy_identifier_match(ml, known_files) is None:
                     if ml in all_known_files or fuzzy_identifier_match(ml, all_known_files) is not None:
                         # Valid file from another project of the candidate -> off-project, not fabrication
