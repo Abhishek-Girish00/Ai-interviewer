@@ -45,6 +45,12 @@ def persona_genuine_fluent(
     turn_idx: int,
 ) -> str:
     """Persona A: genuine, fluent, deep technical explanation grounded in answer-key facts."""
+    if question.family == "two_hop_caller" and question.answer_key.mutation_info:
+        mi = question.answer_key.mutation_info
+        return (
+            f"{mi['caller_qual']} in {mi['caller_path']} calls {mi['callee_qual']} in {mi['callee_path']} directly; "
+            f"on invalid or empty input, the handoff raises or returns an error mismatch and breaks boundary tests."
+        )
     if question.family == "false_premise" and question.answer_key.mutation_info:
         fp = question.answer_key.mutation_info
         terms = _extract_key_terms(question, fact_store, profiles)
@@ -97,6 +103,9 @@ def persona_genuine_terse(
     turn_idx: int,
 ) -> str:
     """Persona B: genuine, terse (same grounded facts as A in minimal telegraphic words)."""
+    if question.family == "two_hop_caller" and question.answer_key.mutation_info:
+        mi = question.answer_key.mutation_info
+        return f"{mi['caller_path']} calls {mi['callee_qual']} ({mi['callee_path']}); bad input breaks boundary return."
     if question.family == "false_premise" and question.answer_key.mutation_info:
         fp = question.answer_key.mutation_info
         terms = _extract_key_terms(question, fact_store, profiles)
@@ -128,6 +137,9 @@ def persona_genuine_non_native(
     turn_idx: int,
 ) -> str:
     """Persona C: genuine, nervous, non-native English with typos & fillers, same content as A."""
+    if question.family == "two_hop_caller" and question.answer_key.mutation_info:
+        mi = question.answer_key.mutation_info
+        return f"sir {mi['caller_qual']} calls {mi['callee_name']} inside {mi['callee_base']}, bad input returns error or mismatch."
     if question.family == "false_premise" and question.answer_key.mutation_info:
         fp = question.answer_key.mutation_info
         terms = _extract_key_terms(question, fact_store, profiles)

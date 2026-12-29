@@ -32,7 +32,7 @@ def _independent_positive_signals(
                 pos_sources.add("ladder_survival")
             elif t.question.family in ("altered_code", "symptom_and_cause"):
                 pos_sources.add(f"code_or_history_{t.question.family}")
-            elif t.question.family in ("trace", "break_it", "rejected_alternative", "constraint_change", "ownership_probe", "failure_probe", "drift_check", "false_premise", "opening"):
+            elif t.question.family in ("trace", "checkpoint_trace", "break_it", "rejected_alternative", "constraint_change", "ownership_probe", "two_hop_caller", "failure_probe", "drift_check", "false_premise", "opening"):
                 pos_sources.add(f"turn_{t.question.area}_{t.question.family}")
             if t.answer_fact_id:
                 pos_fids.append(t.answer_fact_id)
@@ -237,7 +237,7 @@ def build_final_report(
         "kept Inconclusive (too many vague turns)" if fails_author_gate else "passes author evidence gate",
     )
 
-    _own_families = ("altered_code", "ownership_probe", "symptom_and_cause", "drift_check")
+    _own_families = ("altered_code", "ownership_probe", "two_hop_caller", "symptom_and_cause", "drift_check")
     alt_missed = any(t.question.family == "altered_code" and t.rating in ("vague", "no_content") for t in turns)
     alt_strong = sum(1 for t in turns if t.question.family == "altered_code" and t.rating == "strong")
     own_strong = sum(1 for t in turns if t.question.family in _own_families and t.rating == "strong")

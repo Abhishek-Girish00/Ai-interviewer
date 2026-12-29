@@ -1,0 +1,95 @@
+"""Tests for hidden-code cross-file two_hop_caller and perturbed-input checkpoint_trace probes."""
+
+import os
+import sys
+import tempfile
+import unittest
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for _p in (_ROOT, os.path.join(_ROOT, "src")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from eval.sim import load_candidate_inputs  # noqa: E402
+from interviewer.judge import judge_answer  # noqa: E402
+from interviewer.questions import lint_question  # noqa: E402
+from interviewer.session import AIInterviewerCopilot  # noqa: E402
+
+_KIT_CANDS = os.path.join(os.path.dirname(_ROOT), "starter-kit", "candidates")
+
+
+class TestTwoHopAndCheckpointProbes(unittest.TestCase):
+    def test_probes_generated_and_pass_lint_on_starter_kit(self) -> None:
+        if not os.path.isdir(_KIT_CANDS):
+            self.skipTest("starter-kit/candidates not found")
+        two_hop_total = 0
+        ckpt_total = 0
+        for cname in sorted(os.listdir(_KIT_CANDS)):
+            cdir = os.path.join(_KIT_CANDS, cname)
+            if not os.path.isfile(os.path.join(cdir, "candidate.json")):
+                continue
+            with tempfile.TemporaryDirectory() as td:
+                inp = load_candidate_inputs(cdir, td)
+                bot = AIInterviewerCopilot()
+                bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "ai_only")
+                for q in bot.pool:
+                    if q.family in ("two_hop_caller", "checkpoint_trace"):
+                        ok, msg = lint_question(q, bot.clean, bot.quarantine, bot.profiles, bot.heuristics)
+                        self.assertTrue(ok, f"{cname} {q.id} failed lint: {msg}")
+                        if q.family == "two_hop_caller":
+                            two_hop_total += 1
+                            # Verify the unshown callee file name is NOT leaked in the question prompt
+                            callee_base = q.answer_key.mutation_info["callee_base"].lower()
+                            self.assertNotIn(callee_base, q.text.lower())
+                        else:
+                            ckpt_total += 1
+        self.assertGreaterEqual(two_hop_total, 8)
+        self.assertGreaterEqual(ckpt_total, 8)
+
+    def test_two_hop_caller_requires_unshown_callee_for_strong(self) -> None:
+        cdir = os.path.join(_KIT_CANDS, "candidate_01")
+        if not os.path.isdir(cdir):
+            self.skipTest("candidate_01 not found")
+        with tempfile.TemporaryDirectory() as td:
+            inp = load_candidate_inputs(cdir, td)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "ai_only")
+            q = next(q for q in bot.pool if q.family == "two_hop_caller" and q.repo == "selfchat")
+            mi = q.answer_key.mutation_info
+
+            # Echoing only caller and generic words without naming the unshown callee -> vague/partial (never strong)
+            t_miss, _ = judge_answer(
+                1, q, "suggested",
+                f"{mi['caller_qual']} calls a helper module cleanly and handles invalid input gracefully.",
+                bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
+            )
+            self.assertNotEqual(t_miss.rating, "strong")
+
+            # Naming the actual unshown callee file/symbol + failure outcome -> strong
+            t_hit, _ = judge_answer(
+                1, q, "suggested",
+                f"{mi['caller_qual']} in {mi['caller_path']} calls {mi['callee_qual']} in {mi['callee_path']}; invalid input triggers an error mismatch and breaks tests.",
+                bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
+            )
+            self.assertEqual(t_hit.rating, "strong")
+
+    def test_checkpoint_trace_requires_concrete_branch_outcome(self) -> None:
+        cdir = os.path.join(_KIT_CANDS, "candidate_01")
+        if not os.path.isdir(cdir):
+            self.skipTest("candidate_01 not found")
+        with tempfile.TemporaryDirectory() as td:
+            inp = load_candidate_inputs(cdir, td)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "ai_only")
+            q = next(q for q in bot.pool if q.family == "checkpoint_trace" and q.repo == "selfchat")
+
+            t_vague, _ = judge_answer(
+                1, q, "suggested",
+                "It validates inputs cleanly and behaves properly for edge cases.",
+                bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
+            )
+            self.assertEqual(t_vague.rating, "vague")
+
+
+if __name__ == "__main__":
+    unittest.main()

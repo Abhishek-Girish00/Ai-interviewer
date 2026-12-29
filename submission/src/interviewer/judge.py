@@ -384,6 +384,43 @@ def judge_answer(
                 supported.append(c_fp_ok)
                 key_cov = max(key_cov, 0.55)
 
+    # Special check for two_hop_caller: candidate must name the unshown callee file/symbol
+    # (not merely echo the caller shown in the question) to earn strong ownership credit.
+    if (
+        not is_prompt_echo
+        and not is_duplicate_answer
+        and question.family == "two_hop_caller"
+        and question.answer_key.mutation_info
+        and question.answer_key.mutation_info.get("kind") == "two_hop_caller"
+    ):
+        mi2 = question.answer_key.mutation_info
+        c_name = str(mi2.get("callee_name", "")).lower()
+        c_base = str(mi2.get("callee_base", "")).lower()
+        c_path = str(mi2.get("callee_path", "")).lower()
+        raw_low_2h = stripped_body.lower()
+        hit_callee = bool(
+            (c_name and re.search(rf"(?<![a-z0-9_]){re.escape(c_name)}(?![a-z0-9_])", raw_low_2h))
+            or (c_base and c_base in raw_low_2h)
+            or (c_path and c_path in raw_low_2h)
+        )
+        fid_2h = answer_key_fid(question.answer_key, clean)
+        if hit_callee and not supported and fid_2h and safe_quote:
+            c_2h = ExtractedClaim(
+                subject=question.project,
+                relation="mechanism",
+                value=cleaned_answer[:120],
+                quote=safe_quote,
+                status="supported",
+                matched_fact_id=fid_2h,
+                match_stage="lexical",
+                match_score=0.82,
+                has_unique_token=True,
+                unique_tokens=[t for t in (c_path or c_base, c_name) if t],
+            )
+            matched_claims.append(c_2h)
+            supported.append(c_2h)
+            key_cov = max(key_cov, 0.70)
+
     # Special fairness check for altered_code & history questions:
     # A genuine author who identifies the ORIGINAL token (not merely echoing the prompt's mutated token
     # or generic words like "threshold"/"key"/"branch") gets credit on the real mutation fact.
@@ -492,7 +529,7 @@ def judge_answer(
 
     # Causal-depth gate for high-resistance reasoning families: listing real repo identifiers
     # without the reasoning element that the question specifically tests (trade-off, invariant under
-    # load/restart, or bug/root cause) caps at `partial` to curb fluent LLM paraphrasing.
+    # load/restart, bug/root cause, unshown callee, or concrete edge-input branch outcome) caps at `partial`.
     if rating == "strong":
         if question.family == "rejected_alternative" and not _TRADEOFF_CUE.search(stripped_body):
             rating = "partial"
@@ -502,6 +539,41 @@ def judge_answer(
             rating = "partial"
         elif question.family == "symptom_and_cause" and not _SYMPTOM_CUE.search(stripped_body):
             rating = "partial"
+        elif question.family == "two_hop_caller" and question.answer_key.mutation_info:
+            mi2 = question.answer_key.mutation_info
+            c_name = str(mi2.get("callee_name", "")).lower()
+            c_base = str(mi2.get("callee_base", "")).lower()
+            c_path = str(mi2.get("callee_path", "")).lower()
+            raw_low_2h = stripped_body.lower()
+            hit_callee = bool(
+                (c_name and re.search(rf"(?<![a-z0-9_]){re.escape(c_name)}(?![a-z0-9_])", raw_low_2h))
+                or (c_base and c_base in raw_low_2h)
+                or (c_path and c_path in raw_low_2h)
+            )
+            if not hit_callee:
+                rating = "partial"
+        elif question.family == "checkpoint_trace" and not _ALT_RUNTIME_OUTCOME_CUE.search(stripped_body):
+            rating = "partial"
+
+    # Upgrade two_hop_caller to strong when candidate names the actual unshown callee AND explains handoff/failure
+    if (
+        rating == "partial"
+        and not is_prompt_echo
+        and not is_duplicate_answer
+        and not question.answer_key.ungrounded
+        and question.family == "two_hop_caller"
+        and question.answer_key.mutation_info
+        and supported
+    ):
+        mi2 = question.answer_key.mutation_info
+        c_name = str(mi2.get("callee_name", "")).lower()
+        c_base = str(mi2.get("callee_base", "")).lower()
+        c_path = str(mi2.get("callee_path", "")).lower()
+        raw_low_2h = stripped_body.lower()
+        hit_sym = bool(c_name and re.search(rf"(?<![a-z0-9_]){re.escape(c_name)}(?![a-z0-9_])", raw_low_2h))
+        hit_file = bool((c_base and c_base in raw_low_2h) or (c_path and c_path in raw_low_2h))
+        if (hit_sym or hit_file) and (_ALT_EFFECT_CUE.search(stripped_body) or _ALT_RUNTIME_OUTCOME_CUE.search(stripped_body)):
+            rating = "strong"
 
     # Terse altered_code credit: naming the true original token (distinct from the prompt-visible mutant)
     # AND explaining the concrete behavioral/boundary effect is strong ownership evidence even in brief phrasing.

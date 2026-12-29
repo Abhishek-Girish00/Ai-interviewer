@@ -29,6 +29,8 @@ FAMILY_AI_RESISTANCE: Dict[str, float] = {
     "ownership_probe": 0.85,
     "failure_probe": 0.80,
     "drift_check": 0.95,
+    "two_hop_caller": 0.97,
+    "checkpoint_trace": 0.94,
     "false_premise": 0.96,
     "overclaim_probe": 0.75,
 }
@@ -846,6 +848,137 @@ def build_question_pool(
                     )
                 )
 
+        # 12. Cross-file two-hop caller probe (hidden-code coupling; Fowles et al. 2026)
+        non_test_syms = [s for s in prof.symbols if not s.is_test]
+        by_callee_name: Dict[str, List[Any]] = {}
+        for s in non_test_syms:
+            by_callee_name.setdefault(s.name, []).append(s)
+        best_edge = None
+        for caller in sorted(non_test_syms, key=lambda x: (-len(x.calls), x.path, x.qualname)):
+            if caller.kind == "class":
+                continue
+            for cname in sorted(caller.calls):
+                if len(cname) < 4:
+                    continue
+                for callee in by_callee_name.get(cname, []):
+                    if callee.path != caller.path and callee.kind != "class":
+                        best_edge = (caller, callee)
+                        break
+                if best_edge:
+                    break
+            if best_edge:
+                break
+        if best_edge is not None:
+            caller_s, callee_s = best_edge
+            qid_2h = f"q_{p_idx:02d}_12_two_hop"
+            th_fids = [fid for fid in (caller_s.fact_id, callee_s.fact_id) if fid] or base_fids[:1]
+            callee_base = os.path.basename(callee_s.path)
+            ak_2h = AnswerKey(
+                expected_fact_ids=th_fids,
+                expected_tokens=sorted(
+                    set(
+                        _symbol_tokens(callee_s.qualname)
+                        + _symbol_tokens(caller_s.qualname)
+                        + [callee_s.path.lower(), callee_base.lower(), caller_s.path.lower()]
+                    )
+                ),
+                expected_numbers=[],
+                key_glosses=[
+                    (th_fids[0], f"{caller_s.qualname} in {caller_s.path} calls {callee_s.qualname} in {callee_s.path}")
+                ] if th_fids else [],
+                mutation_info={
+                    "kind": "two_hop_caller",
+                    "caller_path": caller_s.path,
+                    "caller_qual": caller_s.qualname,
+                    "callee_path": callee_s.path,
+                    "callee_base": callee_base,
+                    "callee_name": callee_s.name,
+                    "callee_qual": callee_s.qualname,
+                },
+            )
+            th_ladder = _make_ladder(
+                qid_2h,
+                f"What argument or data shape does {caller_s.qualname} in {caller_s.path} pass into that helper in another file of {prof.repo}, and how are errors handled?",
+                proj.name,
+                prof.repo,
+                "ownership",
+                3,
+                "two_hop_caller",
+                f"Follows up on unshown cross-file callee handoff from {caller_s.path}.",
+                ak_2h,
+                th_fids,
+                all_req_ids[:1],
+                target_identifiers=[caller_s.path, caller_s.qualname],
+            )
+            pool.append(
+                Question(
+                    id=qid_2h,
+                    text=safe_one_line(
+                        f"In {proj.name}, which other file and function does {caller_s.qualname} in {caller_s.path} call directly, and what fails at that handoff on bad input?"
+                    ),
+                    project=proj.name,
+                    repo=prof.repo,
+                    area="ownership",
+                    level=3,
+                    family="two_hop_caller",
+                    reason=safe_one_line(f"Hidden-code cross-file call check from {caller_s.path} ({caller_s.qualname}) to an unshown module."),
+                    answer_key=ak_2h,
+                    evidence_fact_ids=th_fids,
+                    requirement_ids=all_req_ids[:1],
+                    ai_resistance=FAMILY_AI_RESISTANCE["two_hop_caller"],
+                    ladder=th_ladder,
+                    target_identifiers=[caller_s.path, caller_s.qualname],
+                )
+            )
+
+        # 13. Perturbed-input checkpoint-state trace probe (CRUXEval / Chen et al. 2026 / Spiess et al. 2026)
+        branch_cands = [s for s in non_test_syms if s.has_branch and s.kind != "class"]
+        branch_cands.sort(key=lambda s: (not s.has_args, not s.has_constant, -len(s.calls), s.path, s.start_line))
+        if branch_cands:
+            bsym = branch_cands[0]
+            qid_cp = f"q_{p_idx:02d}_13_checkpoint"
+            cp_fids = ([bsym.fact_id] if bsym.fact_id else []) + base_fids[:1]
+            ak_cp = AnswerKey(
+                expected_fact_ids=cp_fids,
+                expected_tokens=sorted(set(core_tokens + _symbol_tokens(bsym.qualname) + [bsym.path.lower(), "branch", "return", "empty", "null", "error"])),
+                expected_numbers=[str(bsym.start_line)],
+                key_glosses=[(cp_fids[0], f"tracing {bsym.qualname} in {bsym.path} at line {bsym.start_line} on empty/boundary input hits its first guard branch")] if cp_fids else [],
+            )
+            cp_ladder = _make_ladder(
+                qid_cp,
+                f"Inside {bsym.qualname} in {bsym.path} ({prof.repo}), what intermediate value or guard state changes right before it returns or raises?",
+                proj.name,
+                prof.repo,
+                "understanding",
+                3,
+                "checkpoint_trace",
+                f"Deepens mid-function checkpoint-state check on {bsym.path}.",
+                ak_cp,
+                cp_fids,
+                all_req_ids[:1],
+                target_identifiers=[bsym.path, bsym.qualname],
+            )
+            pool.append(
+                Question(
+                    id=qid_cp,
+                    text=safe_one_line(
+                        f"In {proj.name} ({bsym.path} line {bsym.start_line}), trace {bsym.qualname} on an empty, null, or boundary input: which branch fires first and what state or value does it return?"
+                    ),
+                    project=proj.name,
+                    repo=prof.repo,
+                    area="understanding",
+                    level=3,
+                    family="checkpoint_trace",
+                    reason=safe_one_line(f"Perturbed-input checkpoint-state trace on {bsym.path} ({bsym.qualname})."),
+                    answer_key=ak_cp,
+                    evidence_fact_ids=cp_fids,
+                    requirement_ids=all_req_ids[:1],
+                    ai_resistance=FAMILY_AI_RESISTANCE["checkpoint_trace"],
+                    ladder=cp_ladder,
+                    target_identifiers=[bsym.path, bsym.qualname],
+                )
+            )
+
     pool.sort(key=lambda q: q.id)
     return pool
 
@@ -1049,8 +1182,11 @@ def select_next_question(
         # Ensure one fair false_premise check is actually scheduled in multi-turn interviews
         # instead of being starved out by overlap_penalty on primary_sym.
         fp_boost = 0.0
-        if q.family == "false_premise" and len(turns) >= 4 and not any(t.question.family == "false_premise" for t in turns):
+        if q.family == "false_premise" and len(turns) >= 5 and not any(t.question.family == "false_premise" for t in turns):
             fp_boost = 3.0
+            overlap_penalty = 0.0
+        elif q.family == "two_hop_caller" and len(turns) >= 3 and not any(t.question.family == "two_hop_caller" for t in turns):
+            fp_boost = 2.8
             overlap_penalty = 0.0
 
         total_score = (

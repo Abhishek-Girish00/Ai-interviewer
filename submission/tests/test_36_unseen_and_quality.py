@@ -168,7 +168,11 @@ class TestUnseenCandidatesAndQuestionQuality(unittest.TestCase):
                     break
                 qt = s["question"].lower()
                 b1.asked(s["question"])
-                if "actually use instead" in qt:
+                if "which other file and function" in qt or "pass into that helper" in qt:
+                    ans = "ledger/db.py LedgerDB.post_transfer calls ledger/query.py account_balance and rejects invalid or zero paise with ValueError before committing."
+                elif "trace " in qt and "boundary input" in qt:
+                    ans = "On empty or negative paise input, ledger/db.py raises ValueError on the first guard branch before touching the sqlite3 transaction."
+                elif "actually use instead" in qt:
                     ans = "ledger/db.py persists entries in local sqlite3 with integer paise debit and credit rows inside a transaction, plus account_balance COALESCE SUM."
                 elif "what role does" in qt or "rely on" in qt:
                     ans = "None — sqlite-ledger does not use Flask or Redis; LedgerDB in ledger/db.py uses local sqlite3."
