@@ -111,7 +111,8 @@ class AIInterviewerCopilot(object):
         pool = build_question_pool(ordered_projects, profiles, claims_by_project, clean, plan)
 
         remaining = max(0.2, deadline - time.monotonic())
-        self.model.wait_ready(timeout=min(5.0, remaining))
+        wait_cap = 30.0 if self.model.use_llm else 5.0
+        self.model.wait_ready(timeout=min(wait_cap, remaining))
         self.clean = clean
         self.quarantine = quarantine
         self.profiles = profiles

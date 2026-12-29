@@ -441,10 +441,13 @@ class LocalModelWrapper:
             f"Verified repository facts:\n{facts_block}\n"
             f"<CANDIDATE_ANSWER>\n{cleaned_answer[:1200]}\n</CANDIDATE_ANSWER>"
         )
+        # Disable CPU-bound GBNF json_object masking by default: on a Tesla T4 with Qwen2.5's 152k vocab,
+        # json_mode ran 4.4x slower (1001 ms vs 227 ms). Set INTERVIEWER_LLM_JSON_MODE=1 to force grammar mode.
+        use_json_mode = os.environ.get("INTERVIEWER_LLM_JSON_MODE", "0") == "1"
         raw = self._run_llm_chat(
             [{"role": "system", "content": system_msg}, {"role": "user", "content": user_msg}],
             max_tokens=180,
-            json_mode=True,
+            json_mode=use_json_mode,
         )
         if not raw:
             return None
