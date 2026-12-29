@@ -10,8 +10,43 @@ from .models import AnswerKey, CleanInputs, ExtractedClaim, Fact, Question, Turn
 from .sanitize import normalize_for_fairness, normalize_whitespace, safe_one_line, strip_injection_text
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|;\s+|\n+")
-_CAUSE_CUE = re.compile(r"\b(because|since|so that|causes?|prevents?|avoids?|due to|otherwise|instead)\b", re.IGNORECASE)
+_CAUSE_CUE = re.compile(r"\b(because|since|so that|causes?|prevents?|avoids?|due to|otherwise|instead|unless|bottleneck|trade[- ]?off|invariant|corrupts?|breaks?|fails?|crashes?|race|timeout|overflow|edge case|boundary|off-by-one|invert(?:s|ed|ing)?|alter(?:s|ed|ing)?)\b", re.IGNORECASE)
+_DOC_OR_BUILD_SOURCE_RE = re.compile(
+    r"\b(?:from the documentation|in readme(?:\.md)?|in docs/[a-z0-9_./-]+|in makefile|in cmakelists\.txt)\b",
+    re.IGNORECASE,
+)
+_RAW_STUB_QUOTE_RE = re.compile(
+    r"(?:`[^`]*(?:\"\"\"|'''|\brm\s+-[a-z]*f|\bsrcs\s*=|\|\s*[^|]+\s*\||^\s*(?://|--|#)\s|\b(?:test|it)\s*\(['\"])[^`]*`)",
+    re.IGNORECASE,
+)
+_ALT_EFFECT_CUE = re.compile(
+    r"\b(boundary|behavior|behaviour|invert(?:s|ed|ing)?|alter(?:s|ed|ing)?|break(?:s|ing)?|fail(?:s|ed|ing)?|crash(?:es|ing)?|skip(?:s|ped|ping)?|off[- ]by[- ]one|edge case|negat(?:e|es|ed|ing)|wrong|corrupt(?:s|ed|ing)?|duplicate(?:s|d)?|always|never|opposite|lookup|mismatch|changes?\s+(?:comparison|condition|constant|limit|threshold|branch|check|logical|sign|key|operator|string(?:\s+literal)?))\b",
+    re.IGNORECASE,
+)
 _MECH_CUE = re.compile(r"\b(uses?|stores?|reads?|writes?|checks?|compares?|retries|caches?|locks?|hashes?|replays?|compacts?|validates?|returns?|rejects?|sorts?|splits?|keeps?|skips?)\b", re.IGNORECASE)
+
+
+def _is_shallow_verbatim_quote(raw_answer: str, stripped_body: str, family: str) -> bool:
+    """Detect answers that merely quote docs, comments, build commands, or test stubs without causal reasoning."""
+    if family not in ("break_it", "rejected_alternative", "symptom_and_cause", "constraint_change", "ownership_probe", "failure_probe", "trace"):
+        return False
+    if _CAUSE_CUE.search(stripped_body):
+        return False
+    if _DOC_OR_BUILD_SOURCE_RE.search(raw_answer):
+        return True
+    if _RAW_STUB_QUOTE_RE.search(raw_answer):
+        return True
+    # Also catch raw backticked comment/docstring lines even when surrounded by filler text
+    for m in re.finditer(r"`([^`]+)`", raw_answer):
+        inner = m.group(1).strip()
+        if inner.startswith(("//", "--", '"""', "'''", "|", "# ")) or re.match(r"^(?:SRCS|OBJS|CFLAGS|LDFLAGS)\s*=", inner):
+            return True
+        if re.match(r"^(?:test|it)\s*\(\s*['\"]", inner):
+            return True
+        # Bare prose sentence quoted from a doc/README inside backticks (no code symbols like (), {}, ., _, ->)
+        if re.search(r"\s", inner) and re.search(r"[.!?]$|,\s", inner) and not re.search(r"[(){}\[\]=;]|->|::|\.[a-z_]", inner):
+            return True
+    return False
 
 
 def _find_exact_quote_span(cleaned_seg: str, raw_answer: str) -> str:
@@ -334,6 +369,34 @@ def judge_answer(
         rating = "strong"
     else:
         rating = "partial"
+
+    # Anti-copy-paste gate: quoting docs, docstrings, comments, Makefile lines, markdown tables, or
+    # bare test declaration headers without causal/trade-off reasoning cannot earn `strong`.
+    if rating == "strong" and _is_shallow_verbatim_quote(raw_answer, stripped_body, question.family):
+        rating = "partial"
+
+    # Terse altered_code credit: naming the true original token (distinct from the prompt-visible mutant)
+    # AND explaining the concrete behavioral/boundary effect is strong ownership evidence even in brief phrasing.
+    if (
+        rating == "partial"
+        and not is_prompt_echo
+        and not is_duplicate_answer
+        and not question.answer_key.ungrounded
+        and question.family == "altered_code"
+        and question.answer_key.mutation_info
+        and supported
+    ):
+        _mut = question.answer_key.mutation_info
+        _orig = str(_mut.get("original_token", "")).strip().lower()
+        _mut_t = str(_mut.get("mutated_token", "")).strip().lower()
+        _orig_in = False
+        if _orig and _orig != _mut_t:
+            if re.fullmatch(r"[a-z0-9_]+", _orig):
+                _orig_in = bool(re.search(rf"(?<![a-z0-9_]){re.escape(_orig)}(?![a-z0-9_])", cleaned_answer))
+            else:
+                _orig_in = _orig in cleaned_answer
+        if _orig_in and _ALT_EFFECT_CUE.search(stripped_body):
+            rating = "strong"
 
     # 5b. Optional pinned local LLM rubric grading & follow-up phrasing (bounded & guardrailed)
     llm_assessment: Optional[str] = None

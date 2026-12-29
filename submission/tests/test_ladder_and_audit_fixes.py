@@ -252,6 +252,33 @@ class TestLadderAndAuditFixes(unittest.TestCase):
             )
             self.assertNotEqual(t.rating, "wrong", f"missing build-log header falsely flagged wrong: {t.claims}")
 
+    def test_shallow_verbatim_quote_capped_below_strong_and_terse_altered_credited(self) -> None:
+        from interviewer.judge import _is_shallow_verbatim_quote
+
+        self.assertTrue(_is_shallow_verbatim_quote("In README.md, the code runs `look at the latest event.`", "In README.md, the code runs look at the latest event", "break_it"))
+        self.assertTrue(_is_shallow_verbatim_quote("In Makefile, the code runs `rm -f emberkv test_table`", "In Makefile, the code runs rm -f emberkv test_table", "failure_probe"))
+        self.assertTrue(_is_shallow_verbatim_quote('In roomsplit/settle.py, the code runs `"""Balances and payments."""`', "In roomsplit/settle.py", "ownership_probe"))
+        self.assertTrue(_is_shallow_verbatim_quote("In test/parse.test.js, the code runs `test('bad rows', () => {`", "In test/parse.test.js", "failure_probe"))
+        self.assertTrue(_is_shallow_verbatim_quote("From the documentation, reads a log and prints a summary.", "From the documentation, reads a log and prints a summary.", "failure_probe"))
+        # Genuine causal explanation mentioning README.md or a file must NOT be capped
+        self.assertFalse(_is_shallow_verbatim_quote("In README.md we note retries because flaky sockets timeout otherwise.", "In README.md we note retries because flaky sockets timeout otherwise.", "break_it"))
+
+        cdir = os.path.join(_KIT_CANDIDATES, "candidate_01")
+        if not os.path.isdir(cdir):
+            self.skipTest("candidate_01 not found")
+        with tempfile.TemporaryDirectory() as tmp:
+            inp = load_candidate_inputs(cdir, tmp)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "copilot")
+            alt_q = next(q for q in bot.pool if q.family == "altered_code" and q.answer_key.mutation_info)
+            mut = alt_q.answer_key.mutation_info
+            assert bot.clean is not None and bot.matcher is not None
+            terse_good = f"{mut['path']} uses {mut['original_token']} not {mut['mutated_token']}; {mut['effect']}."
+            t_terse, _ = judge_answer(
+                1, alt_q, "suggested", terse_good, bot.clean, bot.matcher, [], bot.heuristics, bot.source_index
+            )
+            self.assertEqual(t_terse.rating, "strong", f"terse accurate altered_code should be strong: {t_terse.rating}")
+
 
 if __name__ == "__main__":
     unittest.main()
