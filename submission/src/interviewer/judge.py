@@ -23,6 +23,22 @@ _ALT_EFFECT_CUE = re.compile(
     r"\b(boundary|behavior|behaviour|invert(?:s|ed|ing)?|alter(?:s|ed|ing)?|break(?:s|ing)?|fail(?:s|ed|ing)?|crash(?:es|ing)?|skip(?:s|ped|ping)?|off[- ]by[- ]one|edge case|negat(?:e|es|ed|ing)|wrong|corrupt(?:s|ed|ing)?|duplicate(?:s|d)?|always|never|opposite|lookup|mismatch|changes?\s+(?:comparison|condition|constant|limit|threshold|branch|check|logical|sign|key|operator|string(?:\s+literal)?))\b",
     re.IGNORECASE,
 )
+_TRADEOFF_CUE = re.compile(
+    r"\b(?:instead|rather than|alternative|trade[- ]?off|cost|revisit|versus|vs|simpler|overhead|memory|latency|complexity|avoid(?:s|ed|ing)?|prevent(?:s|ed|ing)?|fail(?:s|ed|ing)?|break(?:s|ing)?|slow(?:s|er|down)?|bottleneck|because|since|due to|kyunki|over|beyond|refactor(?:ing|ed)?|outgrow|brittle|limit(?:s|ed)?)\b",
+    re.IGNORECASE,
+)
+_SCALE_CUE = re.compile(
+    r"\b(?:bottleneck|slow(?:s|er|down)?|scale(?:s|d|ing)?|batch(?:ing|ed)?|index(?:ing|ed)?|cach(?:e|ing)|shard|queue|limit|memory|disk|crash|restart|reload|retry|retries|fail(?:s|ed|ing)?|linear(?:ly)?|10x)\b",
+    re.IGNORECASE,
+)
+_INVARIANT_CUE = re.compile(
+    r"\b(?:invariant|same|preserve(?:s|d)?|keep(?:s|ing)?|unchanged|still|atomic|durable|durability|consistent|consistency|idempotent|safe|corrupt(?:s|ed|ing|ion)?|loss|guarantee(?:s|d)?)\b",
+    re.IGNORECASE,
+)
+_SYMPTOM_CUE = re.compile(
+    r"\b(?:bug|fix(?:ed|es|ing)?|before|after|revert(?:ed|s)?|broke|broken|crash(?:es|ed|ing)?|error|fail(?:s|ed|ing)?|wrong|missing|race|leak|corrupt(?:s|ed|ing)?|root cause|symptom|issue|because|since|due to|kyunki)\b",
+    re.IGNORECASE,
+)
 _MECH_CUE = re.compile(r"\b(uses?|stores?|reads?|writes?|checks?|compares?|retries|caches?|locks?|hashes?|replays?|compacts?|validates?|returns?|rejects?|sorts?|splits?|keeps?|skips?)\b", re.IGNORECASE)
 
 
@@ -374,6 +390,19 @@ def judge_answer(
     # bare test declaration headers without causal/trade-off reasoning cannot earn `strong`.
     if rating == "strong" and _is_shallow_verbatim_quote(raw_answer, stripped_body, question.family):
         rating = "partial"
+
+    # Causal-depth gate for high-resistance reasoning families: listing real repo identifiers
+    # without the reasoning element that the question specifically tests (trade-off, invariant under
+    # load/restart, or bug/root cause) caps at `partial` to curb fluent LLM paraphrasing.
+    if rating == "strong":
+        if question.family == "rejected_alternative" and not _TRADEOFF_CUE.search(stripped_body):
+            rating = "partial"
+        elif question.family == "constraint_change" and not (
+            _SCALE_CUE.search(stripped_body) and _INVARIANT_CUE.search(stripped_body)
+        ):
+            rating = "partial"
+        elif question.family == "symptom_and_cause" and not _SYMPTOM_CUE.search(stripped_body):
+            rating = "partial"
 
     # Terse altered_code credit: naming the true original token (distinct from the prompt-visible mutant)
     # AND explaining the concrete behavioral/boundary effect is strong ownership evidence even in brief phrasing.

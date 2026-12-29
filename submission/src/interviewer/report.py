@@ -237,6 +237,17 @@ def build_final_report(
         "kept Inconclusive (too many vague turns)" if fails_author_gate else "passes author evidence gate",
     )
 
+    alt_missed = any(t.question.family == "altered_code" and t.rating in ("vague", "no_content") for t in turns)
+    alt_strong = sum(1 for t in turns if t.question.family == "altered_code" and t.rating == "strong")
+    own_strong = sum(1 for t in turns if t.question.area == "ownership" and t.rating == "strong")
+    fails_altered_gate = alt_missed and alt_strong == 0 and own_strong == 0
+    if alt_missed:
+        heuristics.record(
+            "altered_code_gate",
+            f"alt_missed={alt_missed}, alt_strong={alt_strong}, own_strong={own_strong}",
+            "kept Inconclusive (missed altered_code without strong ownership)" if fails_altered_gate else "compensated by strong ownership",
+        )
+
     if any(pv == "Not Author" for pv in proj_verdict_map.values()) and total_pos == 0 and len(turns) >= 2:
         overall_verdict = "Not Author"
     elif (
@@ -246,6 +257,7 @@ def build_final_report(
         and total_con == 0
         and (own_state.scored_turns + und_state.scored_turns) >= 2
         and not fails_author_gate
+        and not fails_altered_gate
     ):
         overall_verdict = "Author"
     else:

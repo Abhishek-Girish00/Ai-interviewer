@@ -79,6 +79,13 @@ HEURISTICS_REGISTRY: Dict[str, HeuristicDef] = {
         effect_summary="keeps verdict Inconclusive instead of Author when half or more turns stay vague/empty without broad verified depth",
         origin="conservative design choice, not calibrated: prevents README-only or lucky 1-2 turn hits from earning Author over mostly vague interviews",
     ),
+    "altered_code_gate": HeuristicDef(
+        name="altered_code_gate",
+        raw_signal="vague/no_content altered_code turn without strong altered_code or any strong ownership turn",
+        threshold="no unrecovered altered_code miss",
+        effect_summary="keeps verdict Inconclusive instead of Author when candidate misses an altered-code check with zero strong ownership evidence",
+        origin="conservative design choice: failing a mutated-code check on core repo code should not be overridden by surface README/design answers alone",
+    ),
     "level_credit": HeuristicDef(
         name="level_credit",
         raw_signal="strong answers (or strong+partial on distinct facts) at level L and scored turns in area",

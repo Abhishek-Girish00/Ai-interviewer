@@ -81,18 +81,21 @@ def persona_genuine_terse(
     profiles: Dict[str, ProjectProfile],
     turn_idx: int,
 ) -> str:
-    """Persona B: genuine, terse (same facts as A in minimal words)."""
+    """Persona B: genuine, terse (same grounded facts as A in minimal telegraphic words)."""
     if question.family == "altered_code" and question.answer_key.mutation_info:
         mut = question.answer_key.mutation_info
         return f"{mut['path']} uses {mut['original_token']} not {mut['mutated_token']}; {mut['effect']}."
     terms = _extract_key_terms(question, fact_store, profiles)
+    gloss = question.answer_key.key_glosses[0][1] if question.answer_key.key_glosses else question.project
     t1 = terms[0] if len(terms) > 0 else question.project
-    t2 = terms[1] if len(terms) > 1 else "checks"
-    t3 = terms[2] if len(terms) > 2 else "tests"
-    t4 = terms[3] if len(terms) > 3 else "state"
+    t2 = terms[1] if len(terms) > 1 else "validation"
+    t3 = terms[2] if len(terms) > 2 else "state"
+    t4 = terms[3] if len(terms) > 3 else "tests"
     if question.family == "constraint_change":
-        return f"10x breaks {t1} bottleneck; keep {t2} {t3} invariant, batch {t4}."
-    return f"{t1} updates {t2}; {t3} guards {t4}."
+        return f"10x/restart: {t1} {t2} bottleneck; batch {t3}, keep {t4} invariant, {gloss[:85]}."
+    if question.family == "failure_probe":
+        return f"{gloss[:100]}; {t1}/{t2} main path, {t3}/{t4} checks; concurrency untested."
+    return f"{t1}, {t2}: {gloss[:100]}. {t3} validates; {t4} checks invariant."
 
 
 def persona_genuine_non_native(
