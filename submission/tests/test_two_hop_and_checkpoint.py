@@ -90,6 +90,24 @@ class TestTwoHopAndCheckpointProbes(unittest.TestCase):
             )
             self.assertEqual(t_vague.rating, "vague")
 
+            # Prompt-echoing generic "empty or null -> returns error" without real hidden guard tokens -> vague
+            t_echo, _ = judge_answer(
+                1, q, "suggested",
+                "The run_command function in selfchat/repl.py checks if input is empty or null and returns an error.",
+                bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
+            )
+            self.assertEqual(t_echo.rating, "vague")
+
+            # Naming actual hidden guard/return tokens from the function body -> not capped to vague
+            ht = q.answer_key.mutation_info["hidden_guard_tokens"]
+            self.assertGreaterEqual(len(ht), 2)
+            t_real, _ = judge_answer(
+                1, q, "suggested",
+                f"In selfchat/repl.py, run_command handles {ht[0]} and {ht[1]} branches before returning early on empty input.",
+                bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
+            )
+            self.assertIn(t_real.rating, ("partial", "strong"))
+
     def test_checkpoint_trace_scheduled_within_ten_turns(self) -> None:
         cdir = os.path.join(_KIT_CANDS, "candidate_01")
         if not os.path.isdir(cdir):

@@ -938,11 +938,58 @@ def build_question_pool(
             bsym = branch_cands[0]
             qid_cp = f"q_{p_idx:02d}_13_checkpoint"
             cp_fids = ([bsym.fact_id] if bsym.fact_id else []) + base_fids[:1]
+            cp_text = safe_one_line(
+                f"In {proj.name} ({bsym.path} line {bsym.start_line}), trace {bsym.qualname} on an empty, null, or boundary input: which branch fires first and what state or value does it return?"
+            )
+            cp_low = cp_text.lower()
+            _cp_stop = {
+                "if", "else", "elif", "for", "while", "return", "def", "class", "true", "false",
+                "none", "null", "self", "this", "let", "var", "const", "try", "except", "catch",
+                "final", "finally", "public", "private", "static", "void", "int", "str", "string",
+                "bool", "new", "and", "or", "not", "in", "is", "of", "from", "import", "as", "with",
+                "raise", "throw", "raises", "throws", "branch", "empty", "boundary", "error",
+                "input", "value", "state", "data", "file", "line", "path", "code", "name", "item",
+                "items", "list", "dict", "map", "set", "get", "put", "add", "len", "size", "out",
+                "res", "ret", "err", "msg", "arg", "args", "ctx", "req", "resp", "the", "that",
+                "there", "when", "then", "into", "must", "like", "one", "look", "need", "know",
+                "continue", "break", "pass", "case", "switch", "default", "function", "typeof",
+                "undefined", "equals", "length", "first", "last", "next", "check", "checks",
+                "missing", "invalid", "valid", "unknown", "expected", "found", "only", "will",
+            }
+            hidden_guard_toks: List[str] = []
+            if rpath:
+                fp_cp = os.path.join(rpath, bsym.path)
+                if os.path.isfile(fp_cp):
+                    try:
+                        with open(fp_cp, encoding="utf-8", errors="replace") as f_cp:
+                            raw_lines = f_cp.read().splitlines()
+                        end_ln = min(len(raw_lines), max(bsym.start_line + 28, bsym.end_line))
+                        slice_lines = raw_lines[max(0, bsym.start_line - 1):end_ln]
+                        for ln_txt in slice_lines:
+                            stripped_ln = ln_txt.strip()
+                            if stripped_ln.startswith(("#", "//", "/*", "*", '"""', "'''")):
+                                continue
+                            if not re.search(r"\b(?:if|elif|else|unless|case|switch|return|raise|throw|catch|except)\b", ln_txt):
+                                continue
+                            # Strip inline comments and string prose words outside short tokens
+                            no_comment = re.sub(r"(?://|#).*$", "", ln_txt)
+                            for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", no_comment):
+                                tl = tok.lower()
+                                if tl not in _cp_stop and tl not in cp_low and tl not in hidden_guard_toks:
+                                    hidden_guard_toks.append(tl)
+                            for num in re.findall(r"\b(?:[2345]\d\d)\b", no_comment):
+                                if num not in cp_low and num not in hidden_guard_toks:
+                                    hidden_guard_toks.append(num)
+                            if len(hidden_guard_toks) >= 12:
+                                break
+                    except OSError:
+                        pass
             ak_cp = AnswerKey(
                 expected_fact_ids=cp_fids,
-                expected_tokens=sorted(set(core_tokens + _symbol_tokens(bsym.qualname) + [bsym.path.lower(), "branch", "return", "empty", "null", "error"])),
+                expected_tokens=sorted(set(_symbol_tokens(bsym.qualname) + [bsym.path.lower()] + hidden_guard_toks)),
                 expected_numbers=[str(bsym.start_line)],
-                key_glosses=[(cp_fids[0], f"tracing {bsym.qualname} in {bsym.path} at line {bsym.start_line} on empty/boundary input hits its first guard branch")] if cp_fids else [],
+                key_glosses=[(cp_fids[0], f"tracing {bsym.qualname} in {bsym.path} at line {bsym.start_line} hits guard tokens {', '.join(hidden_guard_toks[:4])}" if hidden_guard_toks else f"tracing {bsym.qualname} in {bsym.path} at line {bsym.start_line} on empty/boundary input hits its first guard branch")] if cp_fids else [],
+                mutation_info={"kind": "checkpoint_trace", "hidden_guard_tokens": hidden_guard_toks[:12], "path": bsym.path, "symbol": bsym.qualname},
             )
             cp_ladder = _make_ladder(
                 qid_cp,
@@ -961,9 +1008,7 @@ def build_question_pool(
             pool.append(
                 Question(
                     id=qid_cp,
-                    text=safe_one_line(
-                        f"In {proj.name} ({bsym.path} line {bsym.start_line}), trace {bsym.qualname} on an empty, null, or boundary input: which branch fires first and what state or value does it return?"
-                    ),
+                    text=cp_text,
                     project=proj.name,
                     repo=prof.repo,
                     area="understanding",

@@ -10,10 +10,10 @@
       "C_genuine_non_native": 0.333,
       "D_ai_fed_generic": 1.0,
       "E_copied_repo": 0.0,
-      "F_partial_author": 0.167,
+      "F_partial_author": 0.5,
       "G_failed_build": 0.0,
       "H_overclaimer": 0.0,
-      "I_forgetful_genuine": 0.0
+      "I_forgetful_genuine": 0.167
     },
     "style_stability_all_pass": true,
     "style_stability_rate": 1.0,
@@ -32,10 +32,10 @@
         "C_genuine_non_native": 0.333,
         "D_ai_fed_generic": 1.0,
         "E_copied_repo": 0.0,
-        "F_partial_author": 0.167,
+        "F_partial_author": 0.5,
         "G_failed_build": 0.0,
         "H_overclaimer": 0.0,
-        "I_forgetful_genuine": 0.0
+        "I_forgetful_genuine": 0.167
       },
       "style_stability_all_pass": true,
       "style_stability_rate": 1.0,
@@ -141,12 +141,12 @@
         "checkpoint_trace": {
           "asked": 16,
           "strong": 0,
-          "partial": 10,
-          "vague": 6,
+          "partial": 0,
+          "vague": 16,
           "wrong": 0,
           "no_content": 0,
-          "non_positive": 6,
-          "non_positive_rate": 0.375
+          "non_positive": 16,
+          "non_positive_rate": 1.0
         },
         "failure_probe": {
           "asked": 4,
@@ -227,6 +227,12 @@
           "asked": 24
         },
         {
+          "family": "checkpoint_trace",
+          "non_positive_rate": 1.0,
+          "non_positive": 16,
+          "asked": 16
+        },
+        {
           "family": "rejected_alternative",
           "non_positive_rate": 0.8333,
           "non_positive": 10,
@@ -236,12 +242,6 @@
           "family": "false_premise",
           "non_positive_rate": 0.75,
           "non_positive": 12,
-          "asked": 16
-        },
-        {
-          "family": "checkpoint_trace",
-          "non_positive_rate": 0.375,
-          "non_positive": 6,
           "asked": 16
         },
         {
@@ -286,12 +286,12 @@
         "checkpoint_trace": {
           "asked": 24,
           "strong": 0,
-          "partial": 4,
-          "vague": 20,
+          "partial": 0,
+          "vague": 24,
           "wrong": 0,
           "no_content": 0,
-          "non_positive": 20,
-          "non_positive_rate": 0.8333
+          "non_positive": 24,
+          "non_positive_rate": 1.0
         },
         "false_premise": {
           "asked": 18,
@@ -356,6 +356,12 @@
       },
       "hardest_question_families": [
         {
+          "family": "checkpoint_trace",
+          "non_positive_rate": 1.0,
+          "non_positive": 24,
+          "asked": 24
+        },
+        {
           "family": "two_hop_caller",
           "non_positive_rate": 1.0,
           "non_positive": 24,
@@ -372,12 +378,6 @@
           "non_positive_rate": 0.8889,
           "non_positive": 16,
           "asked": 18
-        },
-        {
-          "family": "checkpoint_trace",
-          "non_positive_rate": 0.8333,
-          "non_positive": 20,
-          "asked": 24
         },
         {
           "family": "rejected_alternative",
@@ -421,12 +421,12 @@
         "checkpoint_trace": {
           "asked": 18,
           "strong": 0,
-          "partial": 6,
-          "vague": 12,
+          "partial": 0,
+          "vague": 18,
           "wrong": 0,
           "no_content": 0,
-          "non_positive": 12,
-          "non_positive_rate": 0.6667
+          "non_positive": 18,
+          "non_positive_rate": 1.0
         },
         "failure_probe": {
           "asked": 4,
@@ -507,6 +507,12 @@
           "asked": 24
         },
         {
+          "family": "checkpoint_trace",
+          "non_positive_rate": 1.0,
+          "non_positive": 18,
+          "asked": 18
+        },
+        {
           "family": "rejected_alternative",
           "non_positive_rate": 1.0,
           "non_positive": 16,
@@ -517,12 +523,6 @@
           "non_positive_rate": 1.0,
           "non_positive": 8,
           "asked": 8
-        },
-        {
-          "family": "checkpoint_trace",
-          "non_positive_rate": 0.6667,
-          "non_positive": 12,
-          "asked": 18
         },
         {
           "family": "trace",
@@ -536,7 +536,7 @@
   "ablation_metrics": {
     "rule_only": {
       "backend": "deterministic_rule_semantic",
-      "start_ms": 262.78,
+      "start_ms": 265.82,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -550,7 +550,7 @@
     },
     "onnx_bge_small": {
       "backend": "onnx_bge_small_en_v1.5_q8",
-      "start_ms": 253.93,
+      "start_ms": 255.37,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -565,45 +565,45 @@
   },
   "profile_metrics": {
     "backend": "onnx_bge_small_en_v1.5_q8",
-    "peak_rss_mb": 337.89,
+    "peak_rss_mb": 350.2,
     "peak_vram": "0 MB (no NVIDIA GPU detected)",
-    "rank_ms": 0.38,
+    "rank_ms": 0.4,
     "method_stats": {
       "start": {
         "count": 12,
-        "p50_ms": 259.4,
-        "p95_ms": 266.7,
-        "max_ms": 269.8
+        "p50_ms": 251.8,
+        "p95_ms": 268.9,
+        "max_ms": 269.0
       },
       "suggest": {
-        "count": 118,
-        "p50_ms": 1.88,
-        "p95_ms": 3.53,
-        "max_ms": 3.73
+        "count": 119,
+        "p50_ms": 1.94,
+        "p95_ms": 3.47,
+        "max_ms": 3.78
       },
       "asked": {
-        "count": 116,
+        "count": 117,
         "p50_ms": 0.01,
         "p95_ms": 0.01,
         "max_ms": 0.01
       },
       "record": {
-        "count": 116,
-        "p50_ms": 11.42,
-        "p95_ms": 48.05,
-        "max_ms": 73.72
+        "count": 117,
+        "p50_ms": 10.96,
+        "p95_ms": 48.22,
+        "max_ms": 61.73
       },
       "notes": {
-        "count": 116,
+        "count": 117,
         "p50_ms": 0.0,
         "p95_ms": 0.0,
         "max_ms": 0.0
       },
       "report": {
         "count": 12,
-        "p50_ms": 9.8,
-        "p95_ms": 11.5,
-        "max_ms": 12.5
+        "p50_ms": 10.4,
+        "p95_ms": 11.9,
+        "max_ms": 12.2
       }
     }
   },

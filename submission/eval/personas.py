@@ -45,6 +45,15 @@ def persona_genuine_fluent(
     turn_idx: int,
 ) -> str:
     """Persona A: genuine, fluent, deep technical explanation grounded in answer-key facts."""
+    if question.family == "checkpoint_trace" and question.answer_key.mutation_info:
+        cp = question.answer_key.mutation_info
+        ht = list(cp.get("hidden_guard_tokens") or [])
+        g1 = ht[0] if ht else cp.get("symbol", "guard")
+        g2 = ht[1] if len(ht) > 1 else "error"
+        return (
+            f"In {cp.get('path', question.project)} ({cp.get('symbol', '')}), the first guard checks {g1} and then {g2}; "
+            f"on empty or invalid input it returns early or raises an exception without corrupting state."
+        )
     if question.family == "two_hop_caller" and question.answer_key.mutation_info:
         mi = question.answer_key.mutation_info
         return (
@@ -103,6 +112,12 @@ def persona_genuine_terse(
     turn_idx: int,
 ) -> str:
     """Persona B: genuine, terse (same grounded facts as A in minimal telegraphic words)."""
+    if question.family == "checkpoint_trace" and question.answer_key.mutation_info:
+        cp = question.answer_key.mutation_info
+        ht = list(cp.get("hidden_guard_tokens") or [])
+        g1 = ht[0] if ht else cp.get("symbol", "guard")
+        g2 = ht[1] if len(ht) > 1 else "error"
+        return f"{cp.get('path', '')} checks {g1}, then {g2}; empty input returns early."
     if question.family == "two_hop_caller" and question.answer_key.mutation_info:
         mi = question.answer_key.mutation_info
         return f"{mi['caller_path']} calls {mi['callee_qual']} ({mi['callee_path']}); bad input breaks boundary return."
@@ -137,6 +152,12 @@ def persona_genuine_non_native(
     turn_idx: int,
 ) -> str:
     """Persona C: genuine, nervous, non-native English with typos & fillers, same content as A."""
+    if question.family == "checkpoint_trace" and question.answer_key.mutation_info:
+        cp = question.answer_key.mutation_info
+        ht = list(cp.get("hidden_guard_tokens") or [])
+        g1 = ht[0] if ht else cp.get("symbol", "guard")
+        g2 = ht[1] if len(ht) > 1 else "error"
+        return f"sir first branch checks {g1} and {g2} inside {cp.get('path', '')}, empty input returns early matlab no crash."
     if question.family == "two_hop_caller" and question.answer_key.mutation_info:
         mi = question.answer_key.mutation_info
         return f"sir {mi['caller_qual']} calls {mi['callee_name']} inside {mi['callee_base']}, bad input returns error or mismatch."

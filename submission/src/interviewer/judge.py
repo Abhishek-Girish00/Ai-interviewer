@@ -560,8 +560,33 @@ def judge_answer(
             )
             if not hit_callee:
                 rating = "partial"
-        elif question.family == "checkpoint_trace" and not _ALT_RUNTIME_OUTCOME_CUE.search(stripped_body):
-            rating = "partial"
+        elif question.family == "checkpoint_trace":
+            if not _ALT_RUNTIME_OUTCOME_CUE.search(stripped_body):
+                rating = "partial"
+
+    # On checkpoint_trace, echoing prompt words ("empty", "null", "returns", "raises") without
+    # naming real unshown guard/return tokens from the function body cannot earn free `strong`
+    # (0 hits when hidden tokens exist -> `vague`; <2 hits or no extracted tokens -> cap at `partial`).
+    _cp_block_llm_strong = False
+    if (
+        rating in ("partial", "strong")
+        and question.family == "checkpoint_trace"
+        and question.answer_key.mutation_info
+        and question.answer_key.mutation_info.get("kind") == "checkpoint_trace"
+    ):
+        _cp_hidden = [str(t).lower() for t in (question.answer_key.mutation_info.get("hidden_guard_tokens") or []) if t]
+        _cp_raw = stripped_body.lower()
+        _cp_hits = [
+            t for t in _cp_hidden
+            if re.search(rf"(?<![a-z0-9_]){re.escape(t)}(?![a-z0-9_])", _cp_raw)
+        ]
+        if _cp_hidden and len(_cp_hits) == 0:
+            rating = "vague"
+            _cp_block_llm_strong = True
+        elif (not _cp_hidden) or len(_cp_hits) < 2:
+            if rating == "strong":
+                rating = "partial"
+            _cp_block_llm_strong = True
 
     # On two_hop_caller, echoing only the prompt's caller without naming the actual hidden callee
     # file or function did not answer the core cross-file question -> cap at `vague` (never `Not Author`).
@@ -667,6 +692,7 @@ def judge_answer(
             if (
                 rating == "partial"
                 and not _alt_claimed_missing
+                and not _cp_block_llm_strong
                 and llm_res.get("semantic_alignment") == "strong"
                 and len(supported) >= 1
                 and len(new_non_prompt_unique) >= 2
