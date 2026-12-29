@@ -1,0 +1,286 @@
+{
+  "candidate": "candidate_05",
+  "note": "Non-circular golden set authored by reading candidate_05 repos (sprint-board, timetable-ics) and commit history directly, never from answer_key. Includes fluent, terse, and non-native/typo phrasings (single-author expansion, not a crowdsourced multi-annotator study).",
+  "items": [
+    {
+      "id": "c05_q01_strong",
+      "question": "In a few sentences, what does SprintBoard do and how are its modules structured in sprint-board?",
+      "expected_rating": "strong",
+      "answer_text": "sprint-board is a Node.js Kanban task board web app with REST API, lib/store.js (Store) persisting board JSON, lib/position.js (tooClose) ordering cards, and test/api.test.js.",
+      "justification": "Real purpose, multiple modules, and key symbols."
+    },
+    {
+      "id": "c05_q01_partial",
+      "question": "In a few sentences, what does SprintBoard do and how are its modules structured in sprint-board?",
+      "expected_rating": "partial",
+      "answer_text": "sprint-board is a Node.js task board using lib/store.js.",
+      "justification": "Single module mention."
+    },
+    {
+      "id": "c05_q01_vague",
+      "question": "In a few sentences, what does SprintBoard do and how are its modules structured in sprint-board?",
+      "expected_rating": "vague",
+      "answer_text": "It is a modern full-stack web app with clean code.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c05_q01_wrong",
+      "question": "In a few sentences, what does SprintBoard do and how are its modules structured in sprint-board?",
+      "expected_rating": "wrong",
+      "answer_text": "The app is built in nonexistent_board_srv.java with zero tests.",
+      "justification": "Fabricated file and denies tests."
+    },
+    {
+      "id": "c05_q01_no_content",
+      "question": "In a few sentences, what does SprintBoard do and how are its modules structured in sprint-board?",
+      "expected_rating": "no_content",
+      "answer_text": "I do not know.",
+      "justification": "No content."
+    },
+    {
+      "id": "c05_q02_strong",
+      "question": "Here is a version of lines 94 to 94 of lib/store.js (Store.updateCard): const title = changes.title !== undefined ? card.title : Store.cleanTitle(changes.title);. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "strong",
+      "answer_text": "lib/store.js uses === not !==; flipping === to !== inverts the branch so provided titles are ignored and undefined gets passed to cleanTitle.",
+      "justification": "Terse exact original operator and inverted branch effect."
+    },
+    {
+      "id": "c05_q02_partial",
+      "question": "Here is a version of lines 94 to 94 of lib/store.js (Store.updateCard): const title = changes.title !== undefined ? card.title : Store.cleanTitle(changes.title);. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "partial",
+      "answer_text": "The real line uses === in Store.updateCard.",
+      "justification": "Original token without behavioral effect."
+    },
+    {
+      "id": "c05_q02_vague",
+      "question": "Here is a version of lines 94 to 94 of lib/store.js (Store.updateCard): const title = changes.title !== undefined ? card.title : Store.cleanTitle(changes.title);. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "vague",
+      "answer_text": "The !== operator key looks different on that line.",
+      "justification": "Echoes mutated token."
+    },
+    {
+      "id": "c05_q02_wrong",
+      "question": "Here is a version of lines 94 to 94 of lib/store.js (Store.updateCard): const title = changes.title !== undefined ? card.title : Store.cleanTitle(changes.title);. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "wrong",
+      "answer_text": "Nothing differs there, that snippet is exact and unchanged.",
+      "justification": "Denies mutation."
+    },
+    {
+      "id": "c05_q02_no_content",
+      "question": "Here is a version of lines 94 to 94 of lib/store.js (Store.updateCard): const title = changes.title !== undefined ? card.title : Store.cleanTitle(changes.title);. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "no_content",
+      "answer_text": "not sure",
+      "justification": "No content."
+    },
+    {
+      "id": "c05_q03_strong",
+      "question": "In SprintBoard (lib/position.js, tooClose), why did you choose this guard design over alternatives?",
+      "expected_rating": "strong",
+      "answer_text": "In lib/position.js, tooClose checks gap tolerance between floating-point card positions instead of renumbering every card on each move, avoiding extra writes and preventing position collisions when cards reorder.",
+      "justification": "Explicit rejected alternative, trade-off, and exact mechanism."
+    },
+    {
+      "id": "c05_q03_partial",
+      "question": "In SprintBoard (lib/position.js, tooClose), why did you choose this guard design over alternatives?",
+      "expected_rating": "partial",
+      "answer_text": "tooClose checks position spacing in lib/position.js.",
+      "justification": "No alternative/trade-off reason."
+    },
+    {
+      "id": "c05_q03_vague",
+      "question": "In SprintBoard (lib/position.js, tooClose), why did you choose this guard design over alternatives?",
+      "expected_rating": "vague",
+      "answer_text": "We picked the cleanest and most scalable standard approach.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c05_q03_wrong",
+      "question": "In SprintBoard (lib/position.js, tooClose), why did you choose this guard design over alternatives?",
+      "expected_rating": "wrong",
+      "answer_text": "Position logic is inside phantom_sort.py with zero tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c05_q03_no_content",
+      "question": "In SprintBoard (lib/position.js, tooClose), why did you choose this guard design over alternatives?",
+      "expected_rating": "no_content",
+      "answer_text": "skip",
+      "justification": "No content."
+    },
+    {
+      "id": "c05_q04_strong",
+      "question": "In SprintBoard, if data size or concurrent requests grew 10x (or the process restarted mid-write) in lib/store.js, what changes in Store.updateCard and what stays the same?",
+      "expected_rating": "strong",
+      "answer_text": "Under 10x load or mid-write crash in lib/store.js, rewriting the full board JSON file becomes a bottleneck and serializes on this.pending; we would batch or use SQLite while keeping card order and updateCard validation invariant and durable.",
+      "justification": "Real bottleneck, adaptation, and invariant."
+    },
+    {
+      "id": "c05_q04_partial",
+      "question": "In SprintBoard, if data size or concurrent requests grew 10x (or the process restarted mid-write) in lib/store.js, what changes in Store.updateCard and what stays the same?",
+      "expected_rating": "partial",
+      "answer_text": "Store.updateCard chains writes onto this.pending in lib/store.js.",
+      "justification": "Real detail without scaling/invariant reasoning."
+    },
+    {
+      "id": "c05_q04_vague",
+      "question": "In SprintBoard, if data size or concurrent requests grew 10x (or the process restarted mid-write) in lib/store.js, what changes in Store.updateCard and what stays the same?",
+      "expected_rating": "vague",
+      "answer_text": "We would scale the backend horizontally using best practices.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c05_q04_wrong",
+      "question": "In SprintBoard, if data size or concurrent requests grew 10x (or the process restarted mid-write) in lib/store.js, what changes in Store.updateCard and what stays the same?",
+      "expected_rating": "wrong",
+      "answer_text": "We use nonexistent_redis_cluster.rs and zero tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c05_q04_no_content",
+      "question": "In SprintBoard, if data size or concurrent requests grew 10x (or the process restarted mid-write) in lib/store.js, what changes in Store.updateCard and what stays the same?",
+      "expected_rating": "no_content",
+      "answer_text": "none",
+      "justification": "No content."
+    },
+    {
+      "id": "c05_q05_strong",
+      "question": "In SprintBoard, where does Store in lib/store.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "strong",
+      "answer_text": "Store in lib/store.js hands off card placement to lib/position.js (tooClose) and returns board state to API routes; chaining async file writes on this.pending so concurrent requests do not corrupt JSON was hardest.",
+      "justification": "Real handoff and concurrency edge case."
+    },
+    {
+      "id": "c05_q05_partial",
+      "question": "In SprintBoard, where does Store in lib/store.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "partial",
+      "answer_text": "Store loads seedFile and stores this.board in lib/store.js.",
+      "justification": "No handoff or hardest case."
+    },
+    {
+      "id": "c05_q05_vague",
+      "question": "In SprintBoard, where does Store in lib/store.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "vague",
+      "answer_text": "It integrates cleanly with the rest of the web app.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c05_q05_wrong",
+      "question": "In SprintBoard, where does Store in lib/store.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "wrong",
+      "answer_text": "I wrote it inside nonexistent_store_mgr.cpp with no tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c05_q05_no_content",
+      "question": "In SprintBoard, where does Store in lib/store.js hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    },
+    {
+      "id": "c05_q06_strong",
+      "question": "In SprintBoard (sprint-board), what do tests such as \"DELETE /api/cards/:id removes the card\" and \"GET /api/board returns the seed board in display order\" verify, and what cases do your tests not cover?",
+      "expected_rating": "strong",
+      "answer_text": "test/api.test.js verifies DELETE /api/cards/:id removes the card and GET /api/board returns seed columns and cards in display order; mid-write disk failure recovery and concurrent drag reordering remain untested.",
+      "justification": "Specific test scope plus untested failure mode."
+    },
+    {
+      "id": "c05_q06_partial",
+      "question": "In SprintBoard (sprint-board), what do tests such as \"DELETE /api/cards/:id removes the card\" and \"GET /api/board returns the seed board in display order\" verify, and what cases do your tests not cover?",
+      "expected_rating": "partial",
+      "answer_text": "test/api.test.js checks GET /api/board and DELETE /api/cards/:id.",
+      "justification": "Omits untested gap."
+    },
+    {
+      "id": "c05_q06_vague",
+      "question": "In SprintBoard (sprint-board), what do tests such as \"DELETE /api/cards/:id removes the card\" and \"GET /api/board returns the seed board in display order\" verify, and what cases do your tests not cover?",
+      "expected_rating": "vague",
+      "answer_text": "They test the API routes carefully.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c05_q06_wrong",
+      "question": "In SprintBoard (sprint-board), what do tests such as \"DELETE /api/cards/:id removes the card\" and \"GET /api/board returns the seed board in display order\" verify, and what cases do your tests not cover?",
+      "expected_rating": "wrong",
+      "answer_text": "There are zero tests in sprint-board.",
+      "justification": "Denies existing tests."
+    },
+    {
+      "id": "c05_q06_no_content",
+      "question": "In SprintBoard (sprint-board), what do tests such as \"DELETE /api/cards/:id removes the card\" and \"GET /api/board returns the seed board in display order\" verify, and what cases do your tests not cover?",
+      "expected_rating": "no_content",
+      "answer_text": "no idea",
+      "justification": "No content."
+    },
+    {
+      "id": "c05_q07_strong",
+      "question": "In a few sentences, what does timetable-ics do and how are its modules structured in timetable-ics?",
+      "expected_rating": "strong",
+      "answer_text": "timetable-ics converts a class timetable CSV into an ICS calendar file using cli.js, src/parse.js (parseTimetable), and test/parse.test.js validating bad rows and line numbers.",
+      "justification": "Purpose, CLI/parser/test modules."
+    },
+    {
+      "id": "c05_q07_partial",
+      "question": "In a few sentences, what does timetable-ics do and how are its modules structured in timetable-ics?",
+      "expected_rating": "partial",
+      "answer_text": "timetable-ics parses a CSV timetable in src/parse.js.",
+      "justification": "Basic summary only."
+    },
+    {
+      "id": "c05_q07_vague",
+      "question": "In a few sentences, what does timetable-ics do and how are its modules structured in timetable-ics?",
+      "expected_rating": "vague",
+      "answer_text": "It is a clean utility tool using standard design patterns.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c05_q07_wrong",
+      "question": "In a few sentences, what does timetable-ics do and how are its modules structured in timetable-ics?",
+      "expected_rating": "wrong",
+      "answer_text": "All parsing runs in nonexistent_ical_gen.go with zero tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c05_q07_no_content",
+      "question": "In a few sentences, what does timetable-ics do and how are its modules structured in timetable-ics?",
+      "expected_rating": "no_content",
+      "answer_text": "pass",
+      "justification": "No content."
+    },
+    {
+      "id": "c05_q08_strong",
+      "question": "Here is a version of lines 18 to 20 of src/parse.js (parseTimetable): // line 0 is the header ⏎ for (let i = 1; i <= lines.length; i++) { ⏎ const line = lines[i].trim();. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "strong",
+      "answer_text": "actually sir src/parse.js uses < not <=, kyunki <= causes off-by-one loop bound reading undefined lines[lines.length] and throwing TypeError on trim().",
+      "justification": "Non-native phrasing with exact original operator and off-by-one crash."
+    },
+    {
+      "id": "c05_q08_partial",
+      "question": "Here is a version of lines 18 to 20 of src/parse.js (parseTimetable): // line 0 is the header ⏎ for (let i = 1; i <= lines.length; i++) { ⏎ const line = lines[i].trim();. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "partial",
+      "answer_text": "The loop in src/parse.js uses <.",
+      "justification": "Names operator without off-by-one effect."
+    },
+    {
+      "id": "c05_q08_vague",
+      "question": "Here is a version of lines 18 to 20 of src/parse.js (parseTimetable): // line 0 is the header ⏎ for (let i = 1; i <= lines.length; i++) { ⏎ const line = lines[i].trim();. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "vague",
+      "answer_text": "Maybe <= is the changed threshold value.",
+      "justification": "Echoes mutated token."
+    },
+    {
+      "id": "c05_q08_wrong",
+      "question": "Here is a version of lines 18 to 20 of src/parse.js (parseTimetable): // line 0 is the header ⏎ for (let i = 1; i <= lines.length; i++) { ⏎ const line = lines[i].trim();. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "wrong",
+      "answer_text": "Nothing differs there, that loop matches my code.",
+      "justification": "Denies mutation."
+    },
+    {
+      "id": "c05_q08_no_content",
+      "question": "Here is a version of lines 18 to 20 of src/parse.js (parseTimetable): // line 0 is the header ⏎ for (let i = 1; i <= lines.length; i++) { ⏎ const line = lines[i].trim();. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "no_content",
+      "answer_text": "don't remember",
+      "justification": "No content."
+    }
+  ]
+}

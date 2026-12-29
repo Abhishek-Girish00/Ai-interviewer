@@ -65,6 +65,21 @@ def _is_shallow_verbatim_quote(raw_answer: str, stripped_body: str, family: str)
     return False
 
 
+def _token_present(token: str, excluded_token: str, cleaned_answer: str, raw_low: str) -> bool:
+    """Match original_token without substring false-positives (e.g. '1' in '10' or '<' inside '<=')."""
+    if not token:
+        return False
+    if re.fullmatch(r"[a-z0-9_]+", token):
+        return bool(re.search(rf"(?<![a-z0-9_]){re.escape(token)}(?![a-z0-9_])", cleaned_answer))
+    # For symbolic operators (==, ===, !=, !==, <, <=, >, >=, &&, ||), mask longer mutant token first
+    # so mentioning the prompt-visible '<=' cannot falsely credit '<' (or '===' falsely credit '==').
+    haystack = raw_low
+    if excluded_token and excluded_token != token and token in excluded_token:
+        haystack = haystack.replace(excluded_token, " ")
+    # Also disallow immediately adjacent operator characters so '=' doesn't match '==' and '<' doesn't match '<='
+    return bool(re.search(rf"(?<![=<>!&|+-]){re.escape(token)}(?![=<>!&|+-])", haystack))
+
+
 def _find_exact_quote_span(cleaned_seg: str, raw_answer: str) -> str:
     """Recover an exact substring from raw_answer matching cleaned_seg (or fallback to first words)."""
     raw_norm = normalize_whitespace(raw_answer)
@@ -114,7 +129,7 @@ def extract_atomic_claims(cleaned_answer: str, raw_answer: str, question: Questi
             continue
         # Skip pure ignorance / non-content statements unless they also contain specific claims
         if re.fullmatch(
-            r"(?:i )?(?:do not|did not|dont|not) (?:know|remember|recall|sure)(?: that| it| much| anything)?|not sure|no idea|skipped?(?: for listing)?|none|na",
+            r"(?:i )?(?:do not|did not|dont|not) (?:know|remember|recall|sure)(?: that| it| much| anything)?|not sure|no idea|idk|skip|skipped(?: for listing)?|pass|passed|no comment|none|na|n/a",
             norm_seg,
         ):
             continue
@@ -305,13 +320,8 @@ def judge_answer(
         mut = question.answer_key.mutation_info
         orig_t = str(mut["original_token"]).strip().lower()
         mut_t = str(mut["mutated_token"]).strip().lower()
-        has_orig_hit = False
-        if orig_t:
-            if re.fullmatch(r"[a-z0-9_]+", orig_t):
-                # Require whole-word hit so "1" doesn't match inside "10" or "say" inside "says"
-                has_orig_hit = bool(re.search(rf"(?<![a-z0-9_]){re.escape(orig_t)}(?![a-z0-9_])", cleaned_answer))
-            else:
-                has_orig_hit = orig_t in cleaned_answer
+        raw_low = stripped_body.lower()
+        has_orig_hit = _token_present(orig_t, mut_t, cleaned_answer, raw_low)
         # Guard: if original token is already literally present outside the mutation diff in the prompt,
         # require explicit contrast phrasing or mutated->original correction
         if has_orig_hit and not supported and answer_key_fid(question.answer_key, clean):
@@ -431,12 +441,8 @@ def judge_answer(
         _mut = question.answer_key.mutation_info
         _orig = str(_mut.get("original_token", "")).strip().lower()
         _mut_t = str(_mut.get("mutated_token", "")).strip().lower()
-        _orig_in = False
-        if _orig and _orig != _mut_t:
-            if re.fullmatch(r"[a-z0-9_]+", _orig):
-                _orig_in = bool(re.search(rf"(?<![a-z0-9_]){re.escape(_orig)}(?![a-z0-9_])", cleaned_answer))
-            else:
-                _orig_in = _orig in cleaned_answer
+        _raw_low = stripped_body.lower()
+        _orig_in = bool(_orig and _orig != _mut_t and _token_present(_orig, _mut_t, cleaned_answer, _raw_low))
         if _orig_in and _ALT_EFFECT_CUE.search(stripped_body):
             rating = "strong"
 

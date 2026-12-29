@@ -87,6 +87,15 @@ _JAVA_CLASS_RE = re.compile(r"^\s*(?:public|private|protected)?\s*(?:abstract|fi
 _JAVA_METHOD_RE = re.compile(r"^\s*(?:public|private|protected)?\s*(?:static\s+)?(?:synchronized\s+)?(?:[A-Za-z0-9_<>\[\]]+)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)\s*(?:throws\s+[^{]+)?\{")
 _CPP_FUNC_RE = re.compile(r"^\s*(?:inline\s+|static\s+|virtual\s+)?(?:[A-Za-z0-9_:<>~*&]+)\s+([A-Za-z_][A-Za-z0-9_:~]*)\s*\(([^)]*)\)\s*(?:const\s*)?\{")
 _CPP_CLASS_RE = re.compile(r"^\s*(?:class|struct)\s+([A-Za-z_][A-Za-z0-9_]*)")
+_GO_TYPE_RE = re.compile(r"^\s*type\s+([A-Za-z_][A-Za-z0-9_]*)\s+(?:struct|interface)\b")
+_GO_FUNC_RE = re.compile(r"^\s*func\s+(?:\([^)]*\s+\*?([A-Za-z_][A-Za-z0-9_]*)\)\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)")
+_RS_TYPE_RE = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait)\s+([A-Za-z_][A-Za-z0-9_]*)")
+_RS_IMPL_RE = re.compile(r"^\s*impl(?:<[^>]*>)?\s+(?:[A-Za-z0-9_:<>]+\s+for\s+)?([A-Za-z_][A-Za-z0-9_]*)")
+_RS_FUNC_RE = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:<[^>]*>)?\s*\(([^)]*)\)")
+_SQL_CREATE_TABLE_RE = re.compile(r"^\s*CREATE\s+(?:TEMP(?:ORARY)?\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([`\"\[]?[A-Za-z_][A-Za-z0-9_.]*[`\"\]]?)", re.IGNORECASE)
+_SQL_CREATE_OBJ_RE = re.compile(r"^\s*CREATE\s+(?:UNIQUE\s+)?(?:OR\s+REPLACE\s+)?(VIEW|INDEX)\s+(?:IF\s+NOT\s+EXISTS\s+)?([`\"\[]?[A-Za-z_][A-Za-z0-9_.]*[`\"\]]?)", re.IGNORECASE)
+_SQL_ALTER_RE = re.compile(r"^\s*ALTER\s+TABLE\s+([`\"\[]?[A-Za-z_][A-Za-z0-9_.]*[`\"\]]?)", re.IGNORECASE)
+_SQL_QUERY_RE = re.compile(r"^\s*(WITH\s+[A-Za-z_][A-Za-z0-9_]*\s+AS|SELECT\b|INSERT\s+INTO\b|UPDATE\s+[A-Za-z_]|DELETE\s+FROM\b)", re.IGNORECASE)
 
 
 @dataclass
@@ -512,10 +521,19 @@ def _extract_brace_symbols(repo: str, path: str, ext: str, lines: List[str], is_
             m_inc = re.match(r'^\s*#include\s+[<"]([^>"]+)[>"]', line)
             if m_inc:
                 imports.add(m_inc.group(1).split("/")[-1].split(".")[0])
+        elif ext == ".go":
+            m_imp = re.match(r'^\s*(?:import\s+)?(?:[A-Za-z_][A-Za-z0-9_]*\s+)?"([^"]+)"', line)
+            if m_imp and ("import" in line or "/" in m_imp.group(1)):
+                imports.add(m_imp.group(1).split("/")[-1])
+        elif ext == ".rs":
+            m_use = re.match(r"^\s*(?:pub\s+)?use\s+([A-Za-z0-9_:]+)", line)
+            if m_use:
+                imports.add(m_use.group(1).split("::")[0])
 
         matched_kind = ""
         sym_name = ""
         args_str = ""
+        recv_type = ""
         if ext in (".js", ".mjs", ".ts"):
             mc = _JS_CLASS_RE.match(line)
             mf = _JS_FUNC_RE.match(line) or _JS_ARROW_RE.match(line)
@@ -537,6 +555,27 @@ def _extract_brace_symbols(repo: str, path: str, ext: str, lines: List[str], is_
                 matched_kind, sym_name = "class", mc.group(1)
             elif mf and mf.group(1) not in ("if", "for", "while", "switch", "catch"):
                 matched_kind, sym_name, args_str = "function", mf.group(1).split("::")[-1], mf.group(2)
+        elif ext == ".go":
+            mt = _GO_TYPE_RE.match(line)
+            mf = _GO_FUNC_RE.match(line)
+            if mt:
+                matched_kind, sym_name = "class", mt.group(1)
+            elif mf:
+                recv_type = (mf.group(1) or "").strip()
+                matched_kind = "method" if recv_type else "function"
+                sym_name, args_str = mf.group(2), mf.group(3)
+        elif ext == ".rs":
+            mt = _RS_TYPE_RE.match(line)
+            mi = _RS_IMPL_RE.match(line)
+            mf = _RS_FUNC_RE.match(line)
+            if mt:
+                matched_kind, sym_name = "class", mt.group(1)
+            elif mi and "{" in line:
+                current_class = mi.group(1)
+                class_depth = depth + 1
+            elif mf:
+                matched_kind = "method" if current_class else "function"
+                sym_name, args_str = mf.group(1), mf.group(2)
 
         if matched_kind and sym_name and "{" in line:
             # Find matching closing brace line span
@@ -562,7 +601,8 @@ def _extract_brace_symbols(repo: str, path: str, ext: str, lines: List[str], is_
             if matched_kind == "class":
                 current_class = sym_name
                 class_depth = depth + 1
-            qual = f"{current_class}.{sym_name}" if (matched_kind == "method" and current_class) else sym_name
+            qual = f"{recv_type}.{sym_name}" if recv_type else (f"{current_class}.{sym_name}" if (matched_kind == "method" and current_class) else sym_name)
+            rust_test_attr = ext == ".rs" and idx >= 2 and "#[test]" in lines[idx - 2]
             symbols.append(
                 SymbolInfo(
                     name=sym_name,
@@ -574,7 +614,7 @@ def _extract_brace_symbols(repo: str, path: str, ext: str, lines: List[str], is_
                     end_line=max(idx, end_line),
                     signature=stripped[:160],
                     calls=sorted(calls),
-                    is_test=is_test or sym_name.lower().startswith("test"),
+                    is_test=is_test or rust_test_attr or sym_name.lower().startswith("test") or (ext == ".go" and sym_name.startswith("Benchmark")),
                     has_branch=has_branch,
                     has_constant=has_constant,
                     has_args=bool(args_str.strip()),
@@ -607,6 +647,127 @@ def _extract_brace_symbols(repo: str, path: str, ext: str, lines: List[str], is_
                     )
                 )
     return symbols, sorted(imports)
+
+
+def _extract_sql_symbols(repo: str, path: str, lines: List[str], is_test: bool) -> Tuple[List[SymbolInfo], List[str]]:
+    """Extract SQL tables, views, indexes, alterations, and complex query shapes deterministically."""
+    symbols: List[SymbolInfo] = []
+    refs: Set[str] = set()
+    n = len(lines)
+    idx = 0
+    while idx < n:
+        line = lines[idx]
+        stripped = line.strip()
+        if not stripped or stripped.startswith("--"):
+            idx += 1
+            continue
+        start_ln = idx + 1
+        end_ln = start_ln
+        # Scan until terminating semicolon or blank gap (bounded at 40 lines)
+        buf_lines = [line]
+        j = idx
+        while ";" not in lines[j] and j + 1 < n and (j - idx) < 40:
+            j += 1
+            buf_lines.append(lines[j])
+            end_ln = j + 1
+        stmt = "\n".join(buf_lines)
+        stmt_up = stmt.upper()
+        mt = _SQL_CREATE_TABLE_RE.match(line)
+        mo = _SQL_CREATE_OBJ_RE.match(line)
+        ma = _SQL_ALTER_RE.match(line)
+        mq = _SQL_QUERY_RE.match(line)
+        if mt:
+            tname = mt.group(1).strip('`"[]')
+            has_fk = "FOREIGN KEY" in stmt_up or "REFERENCES" in stmt_up
+            has_pk = "PRIMARY KEY" in stmt_up
+            has_const = bool(re.search(r"\b(?:CHECK|DEFAULT|NOT\s+NULL|UNIQUE)\b", stmt_up))
+            fk_targets = [m.group(1).strip('`"[]') for m in re.finditer(r"REFERENCES\s+([`\"\[]?[A-Za-z_][A-Za-z0-9_.]*[`\"\]]?)", stmt, re.IGNORECASE)]
+            refs.update(fk_targets)
+            symbols.append(
+                SymbolInfo(
+                    name=tname,
+                    qualname=f"table:{tname}",
+                    kind="class",
+                    repo=repo,
+                    path=path,
+                    start_line=start_ln,
+                    end_line=end_ln,
+                    signature=stripped[:160],
+                    calls=sorted(set(fk_targets)),
+                    is_test=is_test,
+                    has_branch=has_fk or has_pk,
+                    has_constant=has_const,
+                    has_args=True,
+                )
+            )
+            idx = j + 1
+            continue
+        if mo:
+            kind_lbl = mo.group(1).lower()
+            oname = mo.group(2).strip('`"[]')
+            joined_tbls = [m.group(1).strip('`"[]') for m in re.finditer(r"\b(?:FROM|JOIN|ON)\s+([`\"\[]?[A-Za-z_][A-Za-z0-9_.]*[`\"\]]?)", stmt, re.IGNORECASE)]
+            symbols.append(
+                SymbolInfo(
+                    name=oname,
+                    qualname=f"{kind_lbl}:{oname}",
+                    kind="function",
+                    repo=repo,
+                    path=path,
+                    start_line=start_ln,
+                    end_line=end_ln,
+                    signature=stripped[:160],
+                    calls=sorted(set(joined_tbls)),
+                    is_test=is_test,
+                    has_branch="JOIN" in stmt_up or "WHERE" in stmt_up,
+                    has_constant=bool(re.search(r"\b\d+\b", stmt)),
+                    has_args=bool(joined_tbls),
+                )
+            )
+            idx = j + 1
+            continue
+        if ma:
+            tname = ma.group(1).strip('`"[]')
+            symbols.append(
+                SymbolInfo(
+                    name=tname,
+                    qualname=f"alter:{tname}",
+                    kind="function",
+                    repo=repo,
+                    path=path,
+                    start_line=start_ln,
+                    end_line=end_ln,
+                    signature=stripped[:160],
+                    is_test=is_test,
+                    has_branch="CONSTRAINT" in stmt_up or "FOREIGN KEY" in stmt_up,
+                )
+            )
+            idx = j + 1
+            continue
+        if mq and ("JOIN" in stmt_up or "GROUP BY" in stmt_up or "WITH " in stmt_up or "WHERE" in stmt_up):
+            tbls = [m.group(1).strip('`"[]') for m in re.finditer(r"\b(?:FROM|JOIN|INTO|UPDATE)\s+([`\"\[]?[A-Za-z_][A-Za-z0-9_.]*[`\"\]]?)", stmt, re.IGNORECASE)]
+            qname = f"query_L{start_ln}"
+            refs.update(tbls)
+            symbols.append(
+                SymbolInfo(
+                    name=qname,
+                    qualname=f"sql:{qname}",
+                    kind="function",
+                    repo=repo,
+                    path=path,
+                    start_line=start_ln,
+                    end_line=end_ln,
+                    signature=stripped[:160],
+                    calls=sorted(set(tbls)),
+                    is_test=is_test,
+                    has_branch=("JOIN" in stmt_up or "GROUP BY" in stmt_up or "HAVING" in stmt_up or "CASE " in stmt_up),
+                    has_constant=bool(re.search(r"\b\d+\b", stmt)),
+                    has_args=bool(tbls),
+                )
+            )
+            idx = j + 1
+            continue
+        idx += 1
+    return symbols, sorted(refs)
 
 
 def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
@@ -860,6 +1021,16 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
                     imps = sorted(set(imps) | set(b_imps))
             else:
                 syms, imps = _extract_brace_symbols(repo_name, path, ext, lines, is_test)
+            all_imports[path] = imps
+            deps.update(imps)
+            all_symbols.extend(syms)
+        elif ext in (".go", ".rs"):
+            syms, imps = _extract_brace_symbols(repo_name, path, ext, lines, is_test)
+            all_imports[path] = imps
+            deps.update(imps)
+            all_symbols.extend(syms)
+        elif ext == ".sql":
+            syms, imps = _extract_sql_symbols(repo_name, path, lines, is_test)
             all_imports[path] = imps
             deps.update(imps)
             all_symbols.extend(syms)

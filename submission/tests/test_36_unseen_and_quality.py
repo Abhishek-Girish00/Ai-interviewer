@@ -162,21 +162,28 @@ class TestUnseenCandidatesAndQuestionQuality(unittest.TestCase):
             br1 = b1.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "ai_only")
             self.assertNotIn("Kiran", str(br1))
             self.assertNotIn("Bengaluru", str(br1))
-            genuine_answers = [
-                "sqlite-ledger uses LedgerDB in ledger/db.py with sqlite3 entries table storing integer paise, ledger/query.py account_balance using COALESCE SUM, and tests/test_ledger.py.",
-                "Inside LedgerDB.post_transfer in ledger/db.py, negative/zero paise or src == dst raises ValueError before inserting debit -paise and credit +paise rows inside a transaction.",
-                "We chose INTEGER paise instead of float dollars in ledger/db.py and ledger/query.py to eliminate binary floating-point rounding drift in SUM balances.",
-                "If multi-currency FX conversion or decimal fractions of a paise were needed, we would revisit integer paise scaling across ledger/db.py and ledger/query.py.",
-                "LedgerTest in tests/test_ledger.py verifies test_zero_sum_transfer (250 paise) and test_negative_rejected; concurrent multi-connection SQLite locking remains untested.",
-                "If ledger/db.py removes paise <= 0 or src == dst validation, self-transfers or negative transfers mint fake balance and break zero-sum accounting.",
-                "In pool.go, RunBatch guards workers <= 0 defaulting to 1 so empty worker counts cannot hang batch execution.",
-                "Under 10x concurrent writes to ledger/db.py, sqlite3 file locking bottlenecks post_transfer, so we enable WAL mode while preserving zero-sum double-entry transactions.",
-            ]
-            for ans in genuine_answers:
+            for _ in range(8):
                 s = b1.suggest()
                 if not s.get("question"):
                     break
+                qt = s["question"].lower()
                 b1.asked(s["question"])
+                if "pool.go" in qt or "runbatch" in qt:
+                    ans = "pool.go RunBatch actually uses workers <= 0 not < 0; using < lets workers == 0 slip through, causing division by zero or hanging empty worker batch execution."
+                elif "altered" in qt or "here is a version of" in qt:
+                    ans = "Inside LedgerDB.post_transfer in ledger/db.py, negative/zero paise or src == dst raises ValueError before inserting debit -paise and credit +paise rows inside a transaction."
+                elif "commit 2684a64f" in qt and "revisit" in qt:
+                    ans = "If multi-currency FX conversion or decimal fractions of a paise were needed, we would revisit integer paise scaling across ledger/db.py and ledger/query.py."
+                elif "commit 2684a64f" in qt or "alternative" in qt:
+                    ans = "We chose INTEGER paise instead of float dollars in ledger/db.py and ledger/query.py to eliminate binary floating-point rounding drift in SUM balances."
+                elif "test" in qt and "missing" in qt:
+                    ans = "LedgerTest in tests/test_ledger.py verifies test_zero_sum_transfer (250 paise) and test_negative_rejected; concurrent multi-connection SQLite locking remains untested."
+                elif "guard check" in qt or "removed" in qt or "breaks" in qt:
+                    ans = "If ledger/db.py removes paise <= 0 or src == dst validation, self-transfers or negative transfers mint fake balance and break zero-sum accounting."
+                elif "10x" in qt or "restarted" in qt:
+                    ans = "Under 10x concurrent writes to ledger/db.py, sqlite3 file locking bottlenecks post_transfer, so we enable WAL mode while preserving zero-sum double-entry transactions."
+                else:
+                    ans = "sqlite-ledger uses LedgerDB in ledger/db.py with sqlite3 entries table storing integer paise, ledger/query.py account_balance using COALESCE SUM, and tests/test_ledger.py."
                 b1.record(ans)
             r1 = b1.report()
             self.assertEqual(r1["verdict"], "Author")

@@ -1,0 +1,286 @@
+{
+  "candidate": "candidate_06",
+  "note": "Non-circular golden set authored by reading candidate_06 repos (emberkv, pagesim) and commit history directly, never from answer_key. Includes fluent, terse, and non-native/typo phrasings (single-author expansion, not a crowdsourced multi-annotator study).",
+  "items": [
+    {
+      "id": "c06_q01_strong",
+      "question": "In a few sentences, what does emberkv do and how are its modules structured in emberkv?",
+      "expected_rating": "strong",
+      "answer_text": "emberkv is a persistent C++17 key-value store keeping one WAL log file (src/wal.cpp) and an in-memory open-addressed hash table (src/table.cpp), plus src/store.cpp and bench/bench.cpp.",
+      "justification": "Accurate purpose and multiple real C++ modules."
+    },
+    {
+      "id": "c06_q01_partial",
+      "question": "In a few sentences, what does emberkv do and how are its modules structured in emberkv?",
+      "expected_rating": "partial",
+      "answer_text": "emberkv is a C++17 key-value store using src/wal.cpp.",
+      "justification": "Single module mention."
+    },
+    {
+      "id": "c06_q01_vague",
+      "question": "In a few sentences, what does emberkv do and how are its modules structured in emberkv?",
+      "expected_rating": "vague",
+      "answer_text": "It is a fast modular storage engine using best practices.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c06_q01_wrong",
+      "question": "In a few sentences, what does emberkv do and how are its modules structured in emberkv?",
+      "expected_rating": "wrong",
+      "answer_text": "We wrote the whole store in nonexistent_kv_srv.py with zero tests.",
+      "justification": "Fabricated file and denies tests."
+    },
+    {
+      "id": "c06_q01_no_content",
+      "question": "In a few sentences, what does emberkv do and how are its modules structured in emberkv?",
+      "expected_rating": "no_content",
+      "answer_text": "I do not know.",
+      "justification": "No content."
+    },
+    {
+      "id": "c06_q02_strong",
+      "question": "Here is a version of lines 73 to 75 of src/wal.cpp (replay): FILE* fp = fopen(path.c_str(), \"rb\"); ⏎ if (fp != NULL) return errno == ENOENT ? Status::Ok : Status::IoError; ⏎ . One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "strong",
+      "answer_text": "src/wal.cpp uses == not !=; flipping == to != breaks replay by returning early on valid open files and dereferencing NULL when fopen fails.",
+      "justification": "Terse exact original operator and crash effect."
+    },
+    {
+      "id": "c06_q02_partial",
+      "question": "Here is a version of lines 73 to 75 of src/wal.cpp (replay): FILE* fp = fopen(path.c_str(), \"rb\"); ⏎ if (fp != NULL) return errno == ENOENT ? Status::Ok : Status::IoError; ⏎ . One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "partial",
+      "answer_text": "src/wal.cpp checks fp == NULL.",
+      "justification": "Names original operator without effect."
+    },
+    {
+      "id": "c06_q02_vague",
+      "question": "Here is a version of lines 73 to 75 of src/wal.cpp (replay): FILE* fp = fopen(path.c_str(), \"rb\"); ⏎ if (fp != NULL) return errno == ENOENT ? Status::Ok : Status::IoError; ⏎ . One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "vague",
+      "answer_text": "The != branch condition looks slightly changed.",
+      "justification": "Echoes mutated token."
+    },
+    {
+      "id": "c06_q02_wrong",
+      "question": "Here is a version of lines 73 to 75 of src/wal.cpp (replay): FILE* fp = fopen(path.c_str(), \"rb\"); ⏎ if (fp != NULL) return errno == ENOENT ? Status::Ok : Status::IoError; ⏎ . One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "wrong",
+      "answer_text": "Nothing differs there, that matches src/wal.cpp.",
+      "justification": "Denies mutation."
+    },
+    {
+      "id": "c06_q02_no_content",
+      "question": "Here is a version of lines 73 to 75 of src/wal.cpp (replay): FILE* fp = fopen(path.c_str(), \"rb\"); ⏎ if (fp != NULL) return errno == ENOENT ? Status::Ok : Status::IoError; ⏎ . One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "no_content",
+      "answer_text": "not sure",
+      "justification": "No content."
+    },
+    {
+      "id": "c06_q03_strong",
+      "question": "In emberkv, before commit 3822744a (\"fix: lookups hang when the table is full of tombstones\" touching src/table.cpp), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "strong",
+      "answer_text": "Before commit 3822744a, linear probing in src/table.cpp entered an infinite loop (lookups hang) when every slot held a tombstone with no empty slot left; tracking probe count / table capacity fixed the root cause.",
+      "justification": "Exact bug mechanism, symptom, and fix."
+    },
+    {
+      "id": "c06_q03_partial",
+      "question": "In emberkv, before commit 3822744a (\"fix: lookups hang when the table is full of tombstones\" touching src/table.cpp), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "partial",
+      "answer_text": "src/table.cpp had a tombstone bug during lookups.",
+      "justification": "Surface mention without cause."
+    },
+    {
+      "id": "c06_q03_vague",
+      "question": "In emberkv, before commit 3822744a (\"fix: lookups hang when the table is full of tombstones\" touching src/table.cpp), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "vague",
+      "answer_text": "I fixed a performance bug in the data structure.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c06_q03_wrong",
+      "question": "In emberkv, before commit 3822744a (\"fix: lookups hang when the table is full of tombstones\" touching src/table.cpp), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "wrong",
+      "answer_text": "We keep keys in fake_btree_xyz.js and have zero tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c06_q03_no_content",
+      "question": "In emberkv, before commit 3822744a (\"fix: lookups hang when the table is full of tombstones\" touching src/table.cpp), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "no_content",
+      "answer_text": "don't remember",
+      "justification": "No content."
+    },
+    {
+      "id": "c06_q04_strong",
+      "question": "In emberkv (src/table.cpp, commit e976a981: \"table: switch to open addressing with linear probing\"), what alternative design did you reject and why?",
+      "expected_rating": "strong",
+      "answer_text": "We rejected chaining with linked-list buckets because pointer chasing caused poor cache locality and extra allocator overhead; open addressing with linear probing in src/table.cpp keeps entries contiguous for faster lookups.",
+      "justification": "Clear rejected alternative, cache trade-off, and exact file."
+    },
+    {
+      "id": "c06_q04_partial",
+      "question": "In emberkv (src/table.cpp, commit e976a981: \"table: switch to open addressing with linear probing\"), what alternative design did you reject and why?",
+      "expected_rating": "partial",
+      "answer_text": "src/table.cpp uses open addressing with linear probing.",
+      "justification": "States outcome without trade-off."
+    },
+    {
+      "id": "c06_q04_vague",
+      "question": "In emberkv (src/table.cpp, commit e976a981: \"table: switch to open addressing with linear probing\"), what alternative design did you reject and why?",
+      "expected_rating": "vague",
+      "answer_text": "It was a clean design following standard C++ practices.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c06_q04_wrong",
+      "question": "In emberkv (src/table.cpp, commit e976a981: \"table: switch to open addressing with linear probing\"), what alternative design did you reject and why?",
+      "expected_rating": "wrong",
+      "answer_text": "We implemented the table in nonexistent_hash.py with no tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c06_q04_no_content",
+      "question": "In emberkv (src/table.cpp, commit e976a981: \"table: switch to open addressing with linear probing\"), what alternative design did you reject and why?",
+      "expected_rating": "no_content",
+      "answer_text": "skip",
+      "justification": "No content."
+    },
+    {
+      "id": "c06_q05_strong",
+      "question": "In emberkv, `make` failed with \"src/table.cpp:5:10: fatal error: core.hpp: No such file or directory\"; why does this happen and what belongs in the missing piece?",
+      "expected_rating": "strong",
+      "answer_text": "src/table.cpp includes core.hpp which was missing from the commit; core.hpp defines shared Status enum and core types used across wal.hpp and table.cpp so compilation succeeds cleanly.",
+      "justification": "Accurate build-error explanation naming real missing header."
+    },
+    {
+      "id": "c06_q05_partial",
+      "question": "In emberkv, `make` failed with \"src/table.cpp:5:10: fatal error: core.hpp: No such file or directory\"; why does this happen and what belongs in the missing piece?",
+      "expected_rating": "partial",
+      "answer_text": "core.hpp was missing so src/table.cpp failed to compile.",
+      "justification": "Identifies missing file without explaining its contents."
+    },
+    {
+      "id": "c06_q05_vague",
+      "question": "In emberkv, `make` failed with \"src/table.cpp:5:10: fatal error: core.hpp: No such file or directory\"; why does this happen and what belongs in the missing piece?",
+      "expected_rating": "vague",
+      "answer_text": "There was a minor build setup issue to fix later.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c06_q05_wrong",
+      "question": "In emberkv, `make` failed with \"src/table.cpp:5:10: fatal error: core.hpp: No such file or directory\"; why does this happen and what belongs in the missing piece?",
+      "expected_rating": "wrong",
+      "answer_text": "That error comes from nonexistent_builder_xyz.go and there are zero tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c06_q05_no_content",
+      "question": "In emberkv, `make` failed with \"src/table.cpp:5:10: fatal error: core.hpp: No such file or directory\"; why does this happen and what belongs in the missing piece?",
+      "expected_rating": "no_content",
+      "answer_text": "no idea",
+      "justification": "No content."
+    },
+    {
+      "id": "c06_q06_strong",
+      "question": "In emberkv, where does append in src/wal.cpp hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "strong",
+      "answer_text": "um sir Wal::append in src/wal.cpp encodes key/value and CRC32 record for Wal::replay and src/store.cpp kyunki handling partial crash writes and fp_ == NULL Status::IoError without corrupting good_bytes was hardest.",
+      "justification": "Non-native Hinglish phrasing with real handoff and edge case."
+    },
+    {
+      "id": "c06_q06_partial",
+      "question": "In emberkv, where does append in src/wal.cpp hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "partial",
+      "answer_text": "Wal::append checks fp_ == NULL and writes records to the WAL log file.",
+      "justification": "Missing handoff and hardest edge case."
+    },
+    {
+      "id": "c06_q06_vague",
+      "question": "In emberkv, where does append in src/wal.cpp hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "vague",
+      "answer_text": "It connects nicely to the rest of the storage layer.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c06_q06_wrong",
+      "question": "In emberkv, where does append in src/wal.cpp hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "wrong",
+      "answer_text": "Wal::append is inside phantom_log_writer.rs with zero tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c06_q06_no_content",
+      "question": "In emberkv, where does append in src/wal.cpp hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    },
+    {
+      "id": "c06_q07_strong",
+      "question": "In a few sentences, what does pagesim do and how are its modules structured in pagesim?",
+      "expected_rating": "strong",
+      "answer_text": "pagesim is a C++ page replacement simulator comparing FIFO, LRU, Clock, and OPT across src/main.cpp, src/trace.cpp, src/fifo.cpp, src/lru.cpp, src/clock.cpp, and src/opt.cpp.",
+      "justification": "Real purpose and multiple modules."
+    },
+    {
+      "id": "c06_q07_partial",
+      "question": "In a few sentences, what does pagesim do and how are its modules structured in pagesim?",
+      "expected_rating": "partial",
+      "answer_text": "pagesim simulates FIFO and LRU page replacement in C++.",
+      "justification": "Basic summary only."
+    },
+    {
+      "id": "c06_q07_vague",
+      "question": "In a few sentences, what does pagesim do and how are its modules structured in pagesim?",
+      "expected_rating": "vague",
+      "answer_text": "It is a clean modular simulator project.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c06_q07_wrong",
+      "question": "In a few sentences, what does pagesim do and how are its modules structured in pagesim?",
+      "expected_rating": "wrong",
+      "answer_text": "pagesim runs inside nonexistent_pager.js with zero tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c06_q07_no_content",
+      "question": "In a few sentences, what does pagesim do and how are its modules structured in pagesim?",
+      "expected_rating": "no_content",
+      "answer_text": "pass",
+      "justification": "No content."
+    },
+    {
+      "id": "c06_q08_strong",
+      "question": "Here is a version of lines 15 to 17 of src/main.cpp (main): int main(int argc, char** argv) { ⏎ int frames = 2; ⏎ const char* path = NULL;. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "strong",
+      "answer_text": "src/main.cpp uses 3 not 2; changing constant 3 to 2 lowers the default frame limit and increases page fault counts during simulation.",
+      "justification": "Terse exact original constant and behavioral effect."
+    },
+    {
+      "id": "c06_q08_partial",
+      "question": "Here is a version of lines 15 to 17 of src/main.cpp (main): int main(int argc, char** argv) { ⏎ int frames = 2; ⏎ const char* path = NULL;. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "partial",
+      "answer_text": "Default frames is 3 in src/main.cpp.",
+      "justification": "Names constant without impact."
+    },
+    {
+      "id": "c06_q08_vague",
+      "question": "Here is a version of lines 15 to 17 of src/main.cpp (main): int main(int argc, char** argv) { ⏎ int frames = 2; ⏎ const char* path = NULL;. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "vague",
+      "answer_text": "Maybe constant 2 was adjusted slightly.",
+      "justification": "Echoes mutated token."
+    },
+    {
+      "id": "c06_q08_wrong",
+      "question": "Here is a version of lines 15 to 17 of src/main.cpp (main): int main(int argc, char** argv) { ⏎ int frames = 2; ⏎ const char* path = NULL;. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "wrong",
+      "answer_text": "Nothing differs there, frames = 2 is exact.",
+      "justification": "Denies mutation."
+    },
+    {
+      "id": "c06_q08_no_content",
+      "question": "Here is a version of lines 15 to 17 of src/main.cpp (main): int main(int argc, char** argv) { ⏎ int frames = 2; ⏎ const char* path = NULL;. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "no_content",
+      "answer_text": "none",
+      "justification": "No content."
+    }
+  ]
+}

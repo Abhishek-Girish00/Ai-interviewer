@@ -1,0 +1,286 @@
+{
+  "candidate": "candidate_03",
+  "note": "Non-circular golden set authored by reading candidate_03 repos (parcel-tracker, roomsplit) and commit history directly, never from answer_key. Includes fluent, terse, and non-native/typo phrasings (single-author expansion, not a crowdsourced multi-annotator study).",
+  "items": [
+    {
+      "id": "c03_q01_strong",
+      "question": "In a few sentences, what does Parcel Tracker do and how are its modules structured in parcel-tracker?",
+      "expected_rating": "strong",
+      "answer_text": "parcel-tracker is a Python REST API without a framework built with parceltrack/store.py, parceltrack/tracking.py for codes, db.py for SQLite schema/events, and scripts/demo.py.",
+      "justification": "Multiple real modules and SQLite/REST purpose."
+    },
+    {
+      "id": "c03_q01_partial",
+      "question": "In a few sentences, what does Parcel Tracker do and how are its modules structured in parcel-tracker?",
+      "expected_rating": "partial",
+      "answer_text": "parcel-tracker is a REST API storing parcels in SQLite.",
+      "justification": "Basic summary only."
+    },
+    {
+      "id": "c03_q01_vague",
+      "question": "In a few sentences, what does Parcel Tracker do and how are its modules structured in parcel-tracker?",
+      "expected_rating": "vague",
+      "answer_text": "It follows clean architecture and scales well for modern workloads.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c03_q01_wrong",
+      "question": "In a few sentences, what does Parcel Tracker do and how are its modules structured in parcel-tracker?",
+      "expected_rating": "wrong",
+      "answer_text": "Everything runs in nonexistent_parcel_engine.rs with zero tests.",
+      "justification": "Fabricated file and denies tests."
+    },
+    {
+      "id": "c03_q01_no_content",
+      "question": "In a few sentences, what does Parcel Tracker do and how are its modules structured in parcel-tracker?",
+      "expected_rating": "no_content",
+      "answer_text": "I do not know.",
+      "justification": "No content."
+    },
+    {
+      "id": "c03_q02_strong",
+      "question": "Here is a version of lines 45 to 47 of scripts/demo.py (call): global requests_made ⏎ requests_made += 2 ⏎ data = None if body is None else json.dumps(body).encode(\"utf-8\"). One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "strong",
+      "answer_text": "scripts/demo.py uses 1 not 2; changing constant 1 to 2 doubles the requests_made counter on every call, breaking reported request counts.",
+      "justification": "Terse exact original token + concrete runtime impact."
+    },
+    {
+      "id": "c03_q02_partial",
+      "question": "Here is a version of lines 45 to 47 of scripts/demo.py (call): global requests_made ⏎ requests_made += 2 ⏎ data = None if body is None else json.dumps(body).encode(\"utf-8\"). One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "partial",
+      "answer_text": "requests_made increments by 1 in scripts/demo.py.",
+      "justification": "Names original constant without effect."
+    },
+    {
+      "id": "c03_q02_vague",
+      "question": "Here is a version of lines 45 to 47 of scripts/demo.py (call): global requests_made ⏎ requests_made += 2 ⏎ data = None if body is None else json.dumps(body).encode(\"utf-8\"). One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "vague",
+      "answer_text": "Maybe the constant 2 key name changed slightly.",
+      "justification": "Echoes mutated token from prompt."
+    },
+    {
+      "id": "c03_q02_wrong",
+      "question": "Here is a version of lines 45 to 47 of scripts/demo.py (call): global requests_made ⏎ requests_made += 2 ⏎ data = None if body is None else json.dumps(body).encode(\"utf-8\"). One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "wrong",
+      "answer_text": "Nothing differs there, it is unchanged from my repo.",
+      "justification": "Denies mutation."
+    },
+    {
+      "id": "c03_q02_no_content",
+      "question": "Here is a version of lines 45 to 47 of scripts/demo.py (call): global requests_made ⏎ requests_made += 2 ⏎ data = None if body is None else json.dumps(body).encode(\"utf-8\"). One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "no_content",
+      "answer_text": "not sure",
+      "justification": "No content."
+    },
+    {
+      "id": "c03_q03_strong",
+      "question": "In Parcel Tracker, before commit 223754be (\"fix: sqlite was not enforcing the foreign key on events\" touching db.py), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "strong",
+      "answer_text": "Before commit 223754be, inserting orphan event rows referencing missing parcel IDs silently succeeded because SQLite disables PRAGMA foreign_keys per connection by default; enabling it in db.py fixed the bug.",
+      "justification": "Exact SQLite FK root cause and symptom."
+    },
+    {
+      "id": "c03_q03_partial",
+      "question": "In Parcel Tracker, before commit 223754be (\"fix: sqlite was not enforcing the foreign key on events\" touching db.py), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "partial",
+      "answer_text": "db.py had a foreign key issue on events in SQLite.",
+      "justification": "Restates bug topic without root cause."
+    },
+    {
+      "id": "c03_q03_vague",
+      "question": "In Parcel Tracker, before commit 223754be (\"fix: sqlite was not enforcing the foreign key on events\" touching db.py), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "vague",
+      "answer_text": "There was a database issue that we resolved quickly.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c03_q03_wrong",
+      "question": "In Parcel Tracker, before commit 223754be (\"fix: sqlite was not enforcing the foreign key on events\" touching db.py), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "wrong",
+      "answer_text": "We never used SQLite, everything is inside fake_mongo_xyz.js with zero tests.",
+      "justification": "Contradicts repo DB and tests."
+    },
+    {
+      "id": "c03_q03_no_content",
+      "question": "In Parcel Tracker, before commit 223754be (\"fix: sqlite was not enforcing the foreign key on events\" touching db.py), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "no_content",
+      "answer_text": "don't recall",
+      "justification": "No content."
+    },
+    {
+      "id": "c03_q04_strong",
+      "question": "In Parcel Tracker (README.md, commit 73b3c51b: \"tracking codes instead of exposing row ids\"), what alternative design did you reject and why?",
+      "expected_rating": "strong",
+      "answer_text": "We rejected exposing sequential SQLite row ids because callers could enumerate parcels and guess volume; generating tracking codes in parceltrack/tracking.py avoids enumeration overhead while keeping URLs readable.",
+      "justification": "Clear rejected alternative, security reason, and file."
+    },
+    {
+      "id": "c03_q04_partial",
+      "question": "In Parcel Tracker (README.md, commit 73b3c51b: \"tracking codes instead of exposing row ids\"), what alternative design did you reject and why?",
+      "expected_rating": "partial",
+      "answer_text": "We switched to tracking codes in parceltrack/tracking.py.",
+      "justification": "No trade-off explanation."
+    },
+    {
+      "id": "c03_q04_vague",
+      "question": "In Parcel Tracker (README.md, commit 73b3c51b: \"tracking codes instead of exposing row ids\"), what alternative design did you reject and why?",
+      "expected_rating": "vague",
+      "answer_text": "It followed standard REST best practices for clean APIs.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c03_q04_wrong",
+      "question": "In Parcel Tracker (README.md, commit 73b3c51b: \"tracking codes instead of exposing row ids\"), what alternative design did you reject and why?",
+      "expected_rating": "wrong",
+      "answer_text": "We put codes inside phantom_tracking_xyz.java with no tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c03_q04_no_content",
+      "question": "In Parcel Tracker (README.md, commit 73b3c51b: \"tracking codes instead of exposing row ids\"), what alternative design did you reject and why?",
+      "expected_rating": "no_content",
+      "answer_text": "skip",
+      "justification": "No content."
+    },
+    {
+      "id": "c03_q05_strong",
+      "question": "In Parcel Tracker, if data size or concurrent requests grew 10x (or the process restarted mid-write) in scripts/demo.py, what changes in call and what stays the same?",
+      "expected_rating": "strong",
+      "answer_text": "Under 10x concurrent load, scripts/demo.py global requests_made counter races and sequential HTTP calls become a bottleneck so we batch requests and use atomic counters while keeping JSON body encoding invariant and durable.",
+      "justification": "Names scaling bottleneck, adaptation, and preserved invariant."
+    },
+    {
+      "id": "c03_q05_partial",
+      "question": "In Parcel Tracker, if data size or concurrent requests grew 10x (or the process restarted mid-write) in scripts/demo.py, what changes in call and what stays the same?",
+      "expected_rating": "partial",
+      "answer_text": "scripts/demo.py calls json.dumps(body) for HTTP requests.",
+      "justification": "Mentions real code without scaling/invariant reasoning."
+    },
+    {
+      "id": "c03_q05_vague",
+      "question": "In Parcel Tracker, if data size or concurrent requests grew 10x (or the process restarted mid-write) in scripts/demo.py, what changes in call and what stays the same?",
+      "expected_rating": "vague",
+      "answer_text": "We would optimize it to scale smoothly for more users.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c03_q05_wrong",
+      "question": "In Parcel Tracker, if data size or concurrent requests grew 10x (or the process restarted mid-write) in scripts/demo.py, what changes in call and what stays the same?",
+      "expected_rating": "wrong",
+      "answer_text": "Everything scales via nonexistent_cluster_mgr.go without tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c03_q05_no_content",
+      "question": "In Parcel Tracker, if data size or concurrent requests grew 10x (or the process restarted mid-write) in scripts/demo.py, what changes in call and what stays the same?",
+      "expected_rating": "no_content",
+      "answer_text": "none",
+      "justification": "No content."
+    },
+    {
+      "id": "c03_q06_strong",
+      "question": "In Parcel Tracker, where does new_code in parceltrack/tracking.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "strong",
+      "answer_text": "uh basically in parceltrack/tracking.py, new_code hands off generated tracking code to store.py and SQLite db.py insert kyunki collision retry on duplicate UNIQUE constraint was hardest edge case.",
+      "justification": "Non-native Hinglish phrasing with real handoff and edge case."
+    },
+    {
+      "id": "c03_q06_partial",
+      "question": "In Parcel Tracker, where does new_code in parceltrack/tracking.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "partial",
+      "answer_text": "new_code generates tracking code strings in parceltrack/tracking.py.",
+      "justification": "Partial without handoff or hardest case."
+    },
+    {
+      "id": "c03_q06_vague",
+      "question": "In Parcel Tracker, where does new_code in parceltrack/tracking.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "vague",
+      "answer_text": "It connects nicely to the rest of the backend modules.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c03_q06_wrong",
+      "question": "In Parcel Tracker, where does new_code in parceltrack/tracking.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "wrong",
+      "answer_text": "I wrote it in nonexistent_uuid_service.cpp and skipped tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c03_q06_no_content",
+      "question": "In Parcel Tracker, where does new_code in parceltrack/tracking.py hand off to other modules, and what was the hardest edge case inside it?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty."
+    },
+    {
+      "id": "c03_q07_strong",
+      "question": "In Parcel Tracker (parcel-tracker), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "strong",
+      "answer_text": "ApiTest and ApiTest.call test parcel creation, event lookup, and HTTP error responses against SQLite, leaving concurrent write lock contention and large history pagination untested.",
+      "justification": "Concrete verified scope and untested gap."
+    },
+    {
+      "id": "c03_q07_partial",
+      "question": "In Parcel Tracker (parcel-tracker), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "partial",
+      "answer_text": "ApiTest checks basic REST endpoints using ApiTest.call.",
+      "justification": "No untested case."
+    },
+    {
+      "id": "c03_q07_vague",
+      "question": "In Parcel Tracker (parcel-tracker), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "vague",
+      "answer_text": "Tests verify the API works well for users.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c03_q07_wrong",
+      "question": "In Parcel Tracker (parcel-tracker), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "wrong",
+      "answer_text": "There are zero tests inside parcel-tracker.",
+      "justification": "Denies existing test suite."
+    },
+    {
+      "id": "c03_q07_no_content",
+      "question": "In Parcel Tracker (parcel-tracker), what do tests such as \"ApiTest\" and \"ApiTest.call\" verify, and what cases do your tests not cover?",
+      "expected_rating": "no_content",
+      "answer_text": "no idea",
+      "justification": "No content."
+    },
+    {
+      "id": "c03_q08_strong",
+      "question": "In Parcel Tracker, given the run output line \"1. create three parcels\", trace step by step how call in scripts/demo.py produces it.",
+      "expected_rating": "strong",
+      "answer_text": "scripts/demo.py prints the step label, builds JSON payload via json.dumps(body), increments requests_made, and sends POST requests to the parceltrack server to create three parcels.",
+      "justification": "Accurate step-by-step trace."
+    },
+    {
+      "id": "c03_q08_partial",
+      "question": "In Parcel Tracker, given the run output line \"1. create three parcels\", trace step by step how call in scripts/demo.py produces it.",
+      "expected_rating": "partial",
+      "answer_text": "call encodes body using json.dumps in scripts/demo.py.",
+      "justification": "One real detail only."
+    },
+    {
+      "id": "c03_q08_vague",
+      "question": "In Parcel Tracker, given the run output line \"1. create three parcels\", trace step by step how call in scripts/demo.py produces it.",
+      "expected_rating": "vague",
+      "answer_text": "It sends data cleanly and prints output.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c03_q08_wrong",
+      "question": "In Parcel Tracker, given the run output line \"1. create three parcels\", trace step by step how call in scripts/demo.py produces it.",
+      "expected_rating": "wrong",
+      "answer_text": "It runs inside nonexistent_demo_runner.rb with no tests.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c03_q08_no_content",
+      "question": "In Parcel Tracker, given the run output line \"1. create three parcels\", trace step by step how call in scripts/demo.py produces it.",
+      "expected_rating": "no_content",
+      "answer_text": "pass",
+      "justification": "No content."
+    }
+  ]
+}

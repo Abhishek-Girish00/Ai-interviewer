@@ -139,10 +139,52 @@ def _sha1_short(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8", "replace")).hexdigest()[:12]
 
 
-def _extract_pdf_fallback(pdf_path: str) -> str:
-    """Fallback PDF text extractor when text_path is absent or empty."""
+def _ocr_pdf_fallback(pdf_path: str, max_pages: int = 5) -> str:
+    """Optional offline OCR fallback for scanned image-only PDFs using pdftoppm + tesseract."""
+    import shutil
+    import tempfile
+
     if not pdf_path or not os.path.isfile(pdf_path):
         return ""
+    if shutil.which("pdftoppm") is None or shutil.which("tesseract") is None:
+        return ""
+    pages_txt: List[str] = []
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            prefix = os.path.join(td, "page")
+            subprocess.run(
+                ["pdftoppm", "-png", "-r", "150", "-f", "1", "-l", str(max_pages), pdf_path, prefix],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=15,
+                check=False,
+            )
+            imgs = sorted(f for f in os.listdir(td) if f.endswith(".png"))[:max_pages]
+            for img in imgs:
+                ip = os.path.join(td, img)
+                try:
+                    out = subprocess.check_output(
+                        ["tesseract", ip, "stdout", "--psm", "6"],
+                        stdin=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        timeout=15,
+                    )
+                    txt = out.decode("utf-8", "replace").strip()
+                    if txt:
+                        pages_txt.append(txt)
+                except Exception:
+                    continue
+    except Exception:
+        return ""
+    return "\n\n".join(pages_txt)
+
+
+def _extract_pdf_fallback(pdf_path: str) -> str:
+    """Fallback PDF text extractor when text_path is absent or empty (with optional offline OCR)."""
+    if not pdf_path or not os.path.isfile(pdf_path):
+        return ""
+    best_txt = ""
     try:
         out = subprocess.check_output(
             ["pdftotext", "-layout", pdf_path, "-"],
@@ -151,17 +193,26 @@ def _extract_pdf_fallback(pdf_path: str) -> str:
             timeout=10,
         )
         txt = out.decode("utf-8", "replace")
-        if txt.strip():
+        if len(re.sub(r"\s+", "", txt)) >= 40:
             return txt
+        best_txt = txt
     except Exception:
         pass
     try:
         import pypdf  # type: ignore
 
         reader = pypdf.PdfReader(pdf_path)
-        return "\n".join(page.extract_text() or "" for page in reader.pages)
+        ptxt = "\n".join(page.extract_text() or "" for page in reader.pages)
+        if len(re.sub(r"\s+", "", ptxt)) >= 40:
+            return ptxt
+        if len(ptxt) > len(best_txt):
+            best_txt = ptxt
     except Exception:
-        return ""
+        pass
+    ocr_txt = _ocr_pdf_fallback(pdf_path)
+    if len(re.sub(r"\s+", "", ocr_txt)) > len(re.sub(r"\s+", "", best_txt)):
+        return ocr_txt
+    return best_txt
 
 
 def _extract_pdf_uri_links(pdf_path: str) -> List[str]:

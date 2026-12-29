@@ -1,0 +1,286 @@
+{
+  "candidate": "candidate_02",
+  "note": "Non-circular golden set authored by reading candidate_02 repos (campus-eats, splitkar) and commit history directly, never from answer_key. Includes fluent, terse, and non-native/typo phrasings (single-author expansion, not a crowdsourced multi-annotator study).",
+  "items": [
+    {
+      "id": "c02_q01_strong",
+      "question": "In a few sentences, what does Campus Eats do and how are its modules structured in campus-eats?",
+      "expected_rating": "strong",
+      "answer_text": "campus-eats is a Java food ordering backend for a campus canteen organized into menu (MenuRepository, MenuItem), order (OrderService, Order), payment (Wallet), and http (ApiServer).",
+      "justification": "Names exact purpose and multiple real Java packages/classes."
+    },
+    {
+      "id": "c02_q01_partial",
+      "question": "In a few sentences, what does Campus Eats do and how are its modules structured in campus-eats?",
+      "expected_rating": "partial",
+      "answer_text": "campus-eats is a Java food ordering backend using OrderService in src/campuseats/order/OrderService.java.",
+      "justification": "One real module/class without broader structure."
+    },
+    {
+      "id": "c02_q01_vague",
+      "question": "In a few sentences, what does Campus Eats do and how are its modules structured in campus-eats?",
+      "expected_rating": "vague",
+      "answer_text": "It is a scalable backend app following clean modular architecture and best practices.",
+      "justification": "Pure boilerplate buzzwords."
+    },
+    {
+      "id": "c02_q01_wrong",
+      "question": "In a few sentences, what does Campus Eats do and how are its modules structured in campus-eats?",
+      "expected_rating": "wrong",
+      "answer_text": "We wrote the whole server inside phantom_billing_xyz.py with zero tests in this repository.",
+      "justification": "Fabricated file and denies real tests."
+    },
+    {
+      "id": "c02_q01_no_content",
+      "question": "In a few sentences, what does Campus Eats do and how are its modules structured in campus-eats?",
+      "expected_rating": "no_content",
+      "answer_text": "I do not know.",
+      "justification": "No technical content."
+    },
+    {
+      "id": "c02_q02_strong",
+      "question": "Here is a version of lines 35 to 35 of src/campuseats/order/OrderService.java (OrderService.placeOrder): if (studentId != null || studentId.trim().isEmpty()) {. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "strong",
+      "answer_text": "src/campuseats/order/OrderService.java uses == not !=; flipping comparison breaks null guard boundary behavior and causes NullPointerException on null studentId.",
+      "justification": "Terse accurate altered_code answer naming original token and runtime effect."
+    },
+    {
+      "id": "c02_q02_partial",
+      "question": "Here is a version of lines 35 to 35 of src/campuseats/order/OrderService.java (OrderService.placeOrder): if (studentId != null || studentId.trim().isEmpty()) {. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "partial",
+      "answer_text": "It should be == in OrderService.placeOrder.",
+      "justification": "Names original operator without stating behavioral impact."
+    },
+    {
+      "id": "c02_q02_vague",
+      "question": "Here is a version of lines 35 to 35 of src/campuseats/order/OrderService.java (OrderService.placeOrder): if (studentId != null || studentId.trim().isEmpty()) {. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "vague",
+      "answer_text": "Maybe the != comparison key looks slightly different in that function.",
+      "justification": "Echoes prompt-visible mutated token without naming real code."
+    },
+    {
+      "id": "c02_q02_wrong",
+      "question": "Here is a version of lines 35 to 35 of src/campuseats/order/OrderService.java (OrderService.placeOrder): if (studentId != null || studentId.trim().isEmpty()) {. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "wrong",
+      "answer_text": "Nothing differs there, that snippet is identical and unchanged from what I wrote.",
+      "justification": "Incorrectly denies the mutation."
+    },
+    {
+      "id": "c02_q02_no_content",
+      "question": "Here is a version of lines 35 to 35 of src/campuseats/order/OrderService.java (OrderService.placeOrder): if (studentId != null || studentId.trim().isEmpty()) {. One thing differs from your repo. What is it, and what does it change?",
+      "expected_rating": "no_content",
+      "answer_text": "not sure",
+      "justification": "No content."
+    },
+    {
+      "id": "c02_q03_strong",
+      "question": "In Campus Eats, before commit f2df3871 (\"payment tests, fix wallet check when balance is exactly the amount\" touching src/campuseats/payment/Wallet.java), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "strong",
+      "answer_text": "Before commit f2df3871, Wallet rejected payments when balance equaled the exact order amount because the boundary check used <= instead of <; writing payment tests in src/campuseats/payment/Wallet.java exposed the bug.",
+      "justification": "Explains exact bug symptom, root cause, and test discovery."
+    },
+    {
+      "id": "c02_q03_partial",
+      "question": "In Campus Eats, before commit f2df3871 (\"payment tests, fix wallet check when balance is exactly the amount\" touching src/campuseats/payment/Wallet.java), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "partial",
+      "answer_text": "The wallet balance check in Wallet.java had an edge bug.",
+      "justification": "Generic reference to Wallet bug without exact cause."
+    },
+    {
+      "id": "c02_q03_vague",
+      "question": "In Campus Eats, before commit f2df3871 (\"payment tests, fix wallet check when balance is exactly the amount\" touching src/campuseats/payment/Wallet.java), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "vague",
+      "answer_text": "I fixed a minor bug and improved code quality there.",
+      "justification": "Generic with zero repo detail."
+    },
+    {
+      "id": "c02_q03_wrong",
+      "question": "In Campus Eats, before commit f2df3871 (\"payment tests, fix wallet check when balance is exactly the amount\" touching src/campuseats/payment/Wallet.java), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "wrong",
+      "answer_text": "There is no Wallet.java, I kept payments in fake_pay_module.py with zero tests.",
+      "justification": "Fabricated file and denies tests."
+    },
+    {
+      "id": "c02_q03_no_content",
+      "question": "In Campus Eats, before commit f2df3871 (\"payment tests, fix wallet check when balance is exactly the amount\" touching src/campuseats/payment/Wallet.java), what symptom occurred and how did you find the root cause?",
+      "expected_rating": "no_content",
+      "answer_text": "skipped",
+      "justification": "No content."
+    },
+    {
+      "id": "c02_q04_strong",
+      "question": "In Campus Eats (src/campuseats/order/Order.java, commit 2d5feb28: \"Use an enum for order status instead of strings\"), what alternative design did you reject and why?",
+      "expected_rating": "strong",
+      "answer_text": "We rejected raw string statuses in src/campuseats/order/Order.java because typos caused silent invalid state transitions; switching to an enum gave compile-time checks instead of runtime string comparisons.",
+      "justification": "Explicit rejected alternative, trade-off, and exact file."
+    },
+    {
+      "id": "c02_q04_partial",
+      "question": "In Campus Eats (src/campuseats/order/Order.java, commit 2d5feb28: \"Use an enum for order status instead of strings\"), what alternative design did you reject and why?",
+      "expected_rating": "partial",
+      "answer_text": "Order.java uses an enum for order status.",
+      "justification": "States outcome without explaining why strings were rejected."
+    },
+    {
+      "id": "c02_q04_vague",
+      "question": "In Campus Eats (src/campuseats/order/Order.java, commit 2d5feb28: \"Use an enum for order status instead of strings\"), what alternative design did you reject and why?",
+      "expected_rating": "vague",
+      "answer_text": "We followed clean industry best practices for maintainability.",
+      "justification": "Pure boilerplate."
+    },
+    {
+      "id": "c02_q04_wrong",
+      "question": "In Campus Eats (src/campuseats/order/Order.java, commit 2d5feb28: \"Use an enum for order status instead of strings\"), what alternative design did you reject and why?",
+      "expected_rating": "wrong",
+      "answer_text": "All statuses are stored inside nonexistent_status_table.py and we skipped tests.",
+      "justification": "Fabricated file and denies tests."
+    },
+    {
+      "id": "c02_q04_no_content",
+      "question": "In Campus Eats (src/campuseats/order/Order.java, commit 2d5feb28: \"Use an enum for order status instead of strings\"), what alternative design did you reject and why?",
+      "expected_rating": "no_content",
+      "answer_text": "none",
+      "justification": "No content."
+    },
+    {
+      "id": "c02_q05_strong",
+      "question": "In Campus Eats, given the run output line \"52 passed, 0 failed\", trace step by step how MenuRepository.size in src/campuseats/menu/MenuRepository.java produces it.",
+      "expected_rating": "strong",
+      "answer_text": "um sir in MenuRepository.java, MenuRepositoryTest calls add(MenuItem) to insert items map entries, then MenuRepository.size() returns items.size() and test runner asserts count so 52 passed, 0 failed prints.",
+      "justification": "Non-native phrasing with fillers containing exact real trace and symbols."
+    },
+    {
+      "id": "c02_q05_partial",
+      "question": "In Campus Eats, given the run output line \"52 passed, 0 failed\", trace step by step how MenuRepository.size in src/campuseats/menu/MenuRepository.java produces it.",
+      "expected_rating": "partial",
+      "answer_text": "MenuRepository.size returns items.size().",
+      "justification": "One real code fact without test trace."
+    },
+    {
+      "id": "c02_q05_vague",
+      "question": "In Campus Eats, given the run output line \"52 passed, 0 failed\", trace step by step how MenuRepository.size in src/campuseats/menu/MenuRepository.java produces it.",
+      "expected_rating": "vague",
+      "answer_text": "The code runs smoothly and passes all checks.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c02_q05_wrong",
+      "question": "In Campus Eats, given the run output line \"52 passed, 0 failed\", trace step by step how MenuRepository.size in src/campuseats/menu/MenuRepository.java produces it.",
+      "expected_rating": "wrong",
+      "answer_text": "We have zero tests and put menu logic in nonexistent_menu_xyz.js.",
+      "justification": "Denies real tests and fabricates file."
+    },
+    {
+      "id": "c02_q05_no_content",
+      "question": "In Campus Eats, given the run output line \"52 passed, 0 failed\", trace step by step how MenuRepository.size in src/campuseats/menu/MenuRepository.java produces it.",
+      "expected_rating": "no_content",
+      "answer_text": "no idea",
+      "justification": "No content."
+    },
+    {
+      "id": "c02_q06_strong",
+      "question": "Since Campus Eats has multiple contributors in campus-eats, which module or file did you write yourself, where does it hand off to other modules, and what was hardest in it?",
+      "expected_rating": "strong",
+      "answer_text": "I wrote OrderService in src/campuseats/order/OrderService.java handing off to MenuRepository and Wallet; keeping placeOrder synchronized so concurrent orders cannot double-spend balance was hardest.",
+      "justification": "Clear module boundary, handoff, and concurrency edge case."
+    },
+    {
+      "id": "c02_q06_partial",
+      "question": "Since Campus Eats has multiple contributors in campus-eats, which module or file did you write yourself, where does it hand off to other modules, and what was hardest in it?",
+      "expected_rating": "partial",
+      "answer_text": "I worked on MenuRepository.add in src/campuseats/menu/MenuRepository.java.",
+      "justification": "Names owned module without handoff or hardest case."
+    },
+    {
+      "id": "c02_q06_vague",
+      "question": "Since Campus Eats has multiple contributors in campus-eats, which module or file did you write yourself, where does it hand off to other modules, and what was hardest in it?",
+      "expected_rating": "vague",
+      "answer_text": "I wrote the main backend code myself and handled everything cleanly.",
+      "justification": "Generic ownership claim with no module name."
+    },
+    {
+      "id": "c02_q06_wrong",
+      "question": "Since Campus Eats has multiple contributors in campus-eats, which module or file did you write yourself, where does it hand off to other modules, and what was hardest in it?",
+      "expected_rating": "wrong",
+      "answer_text": "I implemented phantom_auth_service.go and removed all unit tests.",
+      "justification": "Fabricated file and denies tests."
+    },
+    {
+      "id": "c02_q06_no_content",
+      "question": "Since Campus Eats has multiple contributors in campus-eats, which module or file did you write yourself, where does it hand off to other modules, and what was hardest in it?",
+      "expected_rating": "no_content",
+      "answer_text": "",
+      "justification": "Empty answer."
+    },
+    {
+      "id": "c02_q07_strong",
+      "question": "In a few sentences, what does Splitkar do and how are its modules structured in splitkar?",
+      "expected_rating": "strong",
+      "answer_text": "splitkar is a CLI tool that reads a CSV of trip expenses, computes balances per person, and prints minimal settlement payments with usage examples in README.",
+      "justification": "Accurate purpose and flow."
+    },
+    {
+      "id": "c02_q07_partial",
+      "question": "In a few sentences, what does Splitkar do and how are its modules structured in splitkar?",
+      "expected_rating": "partial",
+      "answer_text": "splitkar reads a csv file and prints expense balances.",
+      "justification": "Basic summary only."
+    },
+    {
+      "id": "c02_q07_vague",
+      "question": "In a few sentences, what does Splitkar do and how are its modules structured in splitkar?",
+      "expected_rating": "vague",
+      "answer_text": "It uses clean modular architecture and handles edge cases properly.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c02_q07_wrong",
+      "question": "In a few sentences, what does Splitkar do and how are its modules structured in splitkar?",
+      "expected_rating": "wrong",
+      "answer_text": "splitkar lives in nonexistent_split_server.rs and skips tests completely.",
+      "justification": "Fabricated file."
+    },
+    {
+      "id": "c02_q07_no_content",
+      "question": "In a few sentences, what does Splitkar do and how are its modules structured in splitkar?",
+      "expected_rating": "no_content",
+      "answer_text": "I don't remember.",
+      "justification": "No content."
+    },
+    {
+      "id": "c02_q08_strong",
+      "question": "In Campus Eats (campus-eats), what do tests such as \"MenuRepositoryTest\" and \"MenuRepositoryTest.MenuRepositoryTest\" verify, and what cases do your tests not cover?",
+      "expected_rating": "strong",
+      "answer_text": "MenuRepositoryTest verifies MenuRepository add, lookup, and size on valid MenuItem records, while multi-threaded ApiServer contention and persistent database crashes remain untested.",
+      "justification": "Covers both verified test behavior and real untested gap."
+    },
+    {
+      "id": "c02_q08_partial",
+      "question": "In Campus Eats (campus-eats), what do tests such as \"MenuRepositoryTest\" and \"MenuRepositoryTest.MenuRepositoryTest\" verify, and what cases do your tests not cover?",
+      "expected_rating": "partial",
+      "answer_text": "MenuRepositoryTest checks basic MenuItem storage inside items map.",
+      "justification": "Missing untested case."
+    },
+    {
+      "id": "c02_q08_vague",
+      "question": "In Campus Eats (campus-eats), what do tests such as \"MenuRepositoryTest\" and \"MenuRepositoryTest.MenuRepositoryTest\" verify, and what cases do your tests not cover?",
+      "expected_rating": "vague",
+      "answer_text": "Tests check that the backend works reliably for all cases.",
+      "justification": "Generic."
+    },
+    {
+      "id": "c02_q08_wrong",
+      "question": "In Campus Eats (campus-eats), what do tests such as \"MenuRepositoryTest\" and \"MenuRepositoryTest.MenuRepositoryTest\" verify, and what cases do your tests not cover?",
+      "expected_rating": "wrong",
+      "answer_text": "There are zero tests in campus-eats.",
+      "justification": "Directly contradicts repo test suite."
+    },
+    {
+      "id": "c02_q08_no_content",
+      "question": "In Campus Eats (campus-eats), what do tests such as \"MenuRepositoryTest\" and \"MenuRepositoryTest.MenuRepositoryTest\" verify, and what cases do your tests not cover?",
+      "expected_rating": "no_content",
+      "answer_text": "pass",
+      "justification": "No content."
+    }
+  ]
+}

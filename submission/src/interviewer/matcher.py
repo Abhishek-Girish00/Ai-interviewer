@@ -197,6 +197,16 @@ _COMMON_NON_CODE = {
     "wrote", "myself", "yourself", "ourselves", "authored", "coded", "developed",
     "reliably", "typical", "workload", "workloads", "readable", "unnecessary", "complexity",
     "integration", "expected", "cover", "covers", "covering", "otherwise",
+    "backend", "frontend", "fullstack", "simulator", "scale", "scales", "scaling", "smoothly",
+    "connect", "connects", "connected", "connecting", "connection",
+    "comparison", "operator", "constant", "constants", "slightly", "looks", "look", "nicely",
+    "cleanly", "everything", "anything", "something", "adjusted", "adjust",
+}
+
+_KNOWN_RUNTIME_DOT_NAMES = {
+    "node.js", "express.js", "react.js", "next.js", "vue.js", "nuxt.js",
+    "nest.js", "three.js", "d3.js", "chart.js", "p5.js", "backbone.js",
+    "ember.js", "angular.js", "alpine.js", "solid.js", "svelte.js",
 }
 
 _STOPWORDS = {
@@ -554,11 +564,13 @@ class SemanticMatcher:
             } | {
                 f.rsplit("/", 1)[-1].lower() for p2 in self.profiles.values() for f in p2.non_boilerplate_files
             }
-            for m_file in re.findall(r"(?<![a-zA-Z0-9_.-])([a-zA-Z0-9][a-zA-Z0-9_-]*(?:/[a-zA-Z0-9][a-zA-Z0-9_-]*)*\.(?:py|js|java|cpp|hpp|sql))(?![a-zA-Z0-9_])", text):
+            for m_file in re.findall(r"(?<![a-zA-Z0-9_.-])([a-zA-Z0-9][a-zA-Z0-9_-]*(?:/[a-zA-Z0-9][a-zA-Z0-9_-]*)*\.(?:py|js|jsx|ts|tsx|java|go|rs|cpp|hpp|c|h|sql))(?![a-zA-Z0-9_])", text):
                 stem = m_file.rsplit(".", 1)[0]
                 if stem.endswith(("-", "_")):
                     continue
                 ml = m_file.lower()
+                if ml in _KNOWN_RUNTIME_DOT_NAMES:
+                    continue
                 known_files = {f.lower() for f in prof.non_boilerplate_files} | {f.rsplit("/", 1)[-1].lower() for f in prof.non_boilerplate_files} | build_mentioned_files
                 if ml not in known_files and fuzzy_identifier_match(ml, known_files) is None:
                     if ml in all_known_files or fuzzy_identifier_match(ml, all_known_files) is not None:
