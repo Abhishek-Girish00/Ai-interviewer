@@ -156,3 +156,17 @@ Key verified artifacts:
 - [`submission/LATENCY.md`](submission/LATENCY.md) — measured per-method latencies (`p50`/`p95`/`max`) and peak RSS
 - [`submission/docs/eval_results.json`](submission/docs/eval_results.json) — 108 persona runs, 100-item golden set (`0.94` accuracy / `0.9398` macro-F1), attack & red-team breakdown
 - [`submission/docs/heuristics.md`](submission/docs/heuristics.md) — declared thresholds and provenance
+
+## Credits & Licenses
+
+Pre-trained models and key open-source dependencies used by `submission/` (pinned in `submission/Dockerfile` and `submission/requirements.lock`):
+
+| Component | Source | License / Notes |
+| --- | --- | --- |
+| `BAAI/bge-small-en-v1.5` | [huggingface.co/BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | MIT License (`33.4M` params, base embedding model) |
+| `Xenova/bge-small-en-v1.5` | [huggingface.co/Xenova/bge-small-en-v1.5](https://huggingface.co/Xenova/bge-small-en-v1.5) | Quantized ONNX conversion of `BAAI/bge-small-en-v1.5` (pinned rev `ea104dacec62c0de699686887e3f920caeb4f3e3`) |
+| `Qwen/Qwen2.5-3B-Instruct-GGUF` | [huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF) | `qwen-research` license (`Q4_K_M`, SHA-256 `626b4a6678b8...`) |
+| `ggml-org/llama.cpp` / `llama-cpp-python` | [github.com/ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | MIT License (`llama-cpp-python==0.3.16`, CUDA 12.4 wheel on `linux/amd64`) |
+| `onnxruntime`, `tokenizers`, `numpy`, `jsonschema`, `referencing`, `tree-sitter` | PyPI (hash-locked in `submission/requirements.lock`) | Open-source packages for local inference, schema validation, and AST parsing |
+| `poppler-utils` (`pdftotext`), `git` | Debian `trixie` system packages | PDF text extraction and read-only repository inspection |
+| Official harness & sample candidates | `starter-kit/` | Provided by the competition organizers |
