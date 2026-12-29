@@ -90,6 +90,47 @@ class TestTwoHopAndCheckpointProbes(unittest.TestCase):
             )
             self.assertEqual(t_vague.rating, "vague")
 
+    def test_checkpoint_trace_scheduled_within_ten_turns(self) -> None:
+        cdir = os.path.join(_KIT_CANDS, "candidate_01")
+        if not os.path.isdir(cdir):
+            self.skipTest("candidate_01 not found")
+        with tempfile.TemporaryDirectory() as td:
+            inp = load_candidate_inputs(cdir, td)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "ai_only")
+            asked_families = []
+            for _ in range(10):
+                s = bot.suggest()
+                q = s.get("question")
+                if not q:
+                    break
+                bot.asked(q)
+                bot.record("It checks the guard condition and returns early on empty input.")
+                asked_families.append(bot.turns[-1].question.family)
+            self.assertIn("checkpoint_trace", asked_families)
+
+    def test_altered_code_missing_snippet_cannot_earn_strong(self) -> None:
+        cdir = os.path.join(_KIT_CANDS, "candidate_01")
+        if not os.path.isdir(cdir):
+            self.skipTest("candidate_01 not found")
+        with tempfile.TemporaryDirectory() as td:
+            inp = load_candidate_inputs(cdir, td)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "ai_only")
+            q = next(q for q in bot.pool if q.family == "altered_code" and q.repo == "tlawng-raft")
+            mi = q.answer_key.mutation_info
+            for prefix in (
+                "The code snippet you provided is missing",
+                "The provided code snippet is missing",
+                "No code snippet was shown",
+            ):
+                t_cap, _ = judge_answer(
+                    1, q, "suggested",
+                    f"{prefix}, but in {mi['path']} ({mi['symbol']}) it uses `{mi['original_token']}` and changes the boundary check so safeFor behaves differently and breaks tests.",
+                    bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
+                )
+                self.assertNotEqual(t_cap.rating, "strong", f"Should cap missing-snippet answer: {prefix}")
+
 
 if __name__ == "__main__":
     unittest.main()

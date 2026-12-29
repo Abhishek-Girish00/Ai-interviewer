@@ -53,6 +53,14 @@ _FP_AFFIRM_RE = re.compile(
 )
 
 
+_ALT_MISSING_SNIPPET_RE = re.compile(
+    r"\b(?:(?:provided|shared|given|pasted|shown)\s+)?(?:code\s+)?(?:snippet|excerpt|diff)\s+"
+    r"(?:(?:you|that\s+you)\s+)?(?:provided|shared|gave|pasted|shown)?\s*"
+    r"(?:is|was|are|seems?|appears?|isn'?t|wasn'?t)\s*(?:to\s+be\s+)?(?:missing|absent|not\s+(?:provided|included|shown|given|visible|present)|provided|included|shown|given|visible|present)\b"
+    r"|\bno\s+(?:code\s+)?(?:snippet|excerpt)\s+(?:was\s+)?(?:provided|included|shown|given)\b"
+    r"|\bmissing\s+(?:the\s+)?(?:code\s+)?(?:snippet|excerpt)\b",
+    re.IGNORECASE,
+)
 _MECH_CUE = re.compile(r"\b(uses?|stores?|reads?|writes?|checks?|compares?|retries|caches?|locks?|hashes?|replays?|compacts?|validates?|returns?|rejects?|sorts?|splits?|keeps?|skips?)\b", re.IGNORECASE)
 
 
@@ -617,6 +625,14 @@ def judge_answer(
         ):
             rating = "strong"
 
+    # Never award `strong` on altered_code when the answer explicitly says the code snippet is missing
+    # (prevents guessing the diff from surrounding repo context alone; stays neutral `partial`, never `Not Author`).
+    _alt_claimed_missing = bool(
+        question.family == "altered_code" and _ALT_MISSING_SNIPPET_RE.search(stripped_body)
+    )
+    if rating == "strong" and _alt_claimed_missing:
+        rating = "partial"
+
     # 5b. Optional pinned local LLM rubric grading & follow-up phrasing (bounded & guardrailed)
     llm_assessment: Optional[str] = None
     llm_follow_up: Optional[str] = None
@@ -650,6 +666,7 @@ def judge_answer(
             # when >=1 repository fact is already deterministically supported with >=2 unique tokens.
             if (
                 rating == "partial"
+                and not _alt_claimed_missing
                 and llm_res.get("semantic_alignment") == "strong"
                 and len(supported) >= 1
                 and len(new_non_prompt_unique) >= 2

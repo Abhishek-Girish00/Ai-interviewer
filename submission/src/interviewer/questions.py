@@ -1179,14 +1179,22 @@ def select_next_question(
         req_cov = min(1.0, 0.35 * len(q.requirement_ids))
         novelty = 1.0 if not any(t.question.family == q.family and t.question.project == q.project for t in turns) else 0.3
         overlap_penalty = 0.6 if any(set(q.evidence_fact_ids) & set(t.question.evidence_fact_ids) for t in turns) else 0.0
-        # Ensure one fair false_premise check is actually scheduled in multi-turn interviews
-        # instead of being starved out by overlap_penalty on primary_sym.
+        # Ensure one fair false_premise, two_hop_caller, and checkpoint_trace check are scheduled
+        # in multi-turn interviews instead of being starved out by overlap_penalty on primary_sym.
         fp_boost = 0.0
         if q.family == "false_premise" and len(turns) >= 5 and not any(t.question.family == "false_premise" for t in turns):
             fp_boost = 3.0
             overlap_penalty = 0.0
         elif q.family == "two_hop_caller" and len(turns) >= 3 and not any(t.question.family == "two_hop_caller" for t in turns):
             fp_boost = 2.8
+            overlap_penalty = 0.0
+        elif (
+            q.family == "checkpoint_trace"
+            and len(turns) >= 6
+            and (any(t.question.area == "design_reasoning" for t in turns) or len(turns) >= 7)
+            and not any(t.question.family == "checkpoint_trace" for t in turns)
+        ):
+            fp_boost = 2.9
             overlap_penalty = 0.0
 
         total_score = (
