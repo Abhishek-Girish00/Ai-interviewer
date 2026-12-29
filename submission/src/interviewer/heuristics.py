@@ -81,10 +81,10 @@ HEURISTICS_REGISTRY: Dict[str, HeuristicDef] = {
     ),
     "altered_code_gate": HeuristicDef(
         name="altered_code_gate",
-        raw_signal="vague/no_content altered_code turn without strong altered_code or any strong ownership turn",
+        raw_signal="vague/no_content altered_code turn without strong ownership-family turn (altered_code, ownership_probe, symptom_and_cause, drift_check)",
         threshold="no unrecovered altered_code miss",
-        effect_summary="keeps verdict Inconclusive instead of Author when candidate misses an altered-code check with zero strong ownership evidence",
-        origin="conservative design choice: failing a mutated-code check on core repo code should not be overridden by surface README/design answers alone",
+        effect_summary="keeps verdict Inconclusive instead of Author when candidate misses an altered-code check with zero strong ownership-family evidence",
+        origin="conservative design choice: failing a mutated-code check on core repo code should not be overridden by surface README/break_it/design answers alone",
     ),
     "level_credit": HeuristicDef(
         name="level_credit",

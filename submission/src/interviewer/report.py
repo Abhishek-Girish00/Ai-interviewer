@@ -237,9 +237,10 @@ def build_final_report(
         "kept Inconclusive (too many vague turns)" if fails_author_gate else "passes author evidence gate",
     )
 
+    _own_families = ("altered_code", "ownership_probe", "symptom_and_cause", "drift_check")
     alt_missed = any(t.question.family == "altered_code" and t.rating in ("vague", "no_content") for t in turns)
     alt_strong = sum(1 for t in turns if t.question.family == "altered_code" and t.rating == "strong")
-    own_strong = sum(1 for t in turns if t.question.area == "ownership" and t.rating == "strong")
+    own_strong = sum(1 for t in turns if t.question.family in _own_families and t.rating == "strong")
     fails_altered_gate = alt_missed and alt_strong == 0 and own_strong == 0
     if alt_missed:
         heuristics.record(

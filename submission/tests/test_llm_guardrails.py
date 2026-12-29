@@ -209,6 +209,9 @@ class LlmGuardrailTests(unittest.TestCase):
             EvidenceSourceIndex(),
         )
         self.assertEqual(t_with_llm.rating, t_det.rating)
+        # Redundant extract_claims_json must be skipped when rules already matched supported facts
+        # (only grade_and_phrase_json runs -> 1 LLM call per covered turn instead of 2).
+        self.assertEqual(wrapper._llm.calls, 1)
 
         # Partial verified answer lifted -> strong when LLM aligns 'strong' & records heuristic
         wrapper._llm = _FakeLLM(

@@ -189,31 +189,44 @@ def judge_answer(
             trust="trusted",
         )
 
-    # 3. Extract atomic claims (rules first, optional local 3B GGUF schema pass merged & validated)
+    # 3. Extract atomic claims (deterministic rules + ONNX match first; call local LLM claim extractor
+    # only when rules found neither supported nor contradicted claims — cuts live T4 turn time ~2x).
     raw_claims = extract_atomic_claims(stripped_body, raw_answer, question)
-    if matcher.model is not None and matcher.model.use_llm and not injection_detected:
+    matched_claims = [
+        matcher.match_claim(cl, question.answer_key, question.repo, question.family, heuristics, question_text=question.text)
+        for cl in raw_claims
+    ]
+    rules_covered = any(c.status in ("supported", "contradicted") for c in matched_claims)
+    if (
+        not rules_covered
+        and matcher.model is not None
+        and matcher.model.use_llm
+        and not injection_detected
+        and cleaned_answer
+    ):
         llm_items = matcher.model.extract_claims_json(question.text, stripped_body)
         if llm_items:
             raw_norm = normalize_whitespace(raw_answer)
             seen_vals = {c.value for c in raw_claims}
+            extra_claims: List[ExtractedClaim] = []
             for item in llm_items[:4]:
                 q_span = item["quote"].strip()
                 if q_span and normalize_whitespace(q_span) in raw_norm:
                     v_norm = normalize_for_fairness(item["value"])
                     if v_norm and v_norm not in seen_vals:
-                        raw_claims.append(
-                            ExtractedClaim(
-                                subject=question.project,
-                                relation=item["relation"][:32],
-                                value=v_norm,
-                                quote=q_span,
-                            )
+                        ec = ExtractedClaim(
+                            subject=question.project,
+                            relation=item["relation"][:32],
+                            value=v_norm,
+                            quote=q_span,
                         )
+                        raw_claims.append(ec)
+                        extra_claims.append(ec)
                         seen_vals.add(v_norm)
-    matched_claims = [
-        matcher.match_claim(cl, question.answer_key, question.repo, question.family, heuristics, question_text=question.text)
-        for cl in raw_claims
-    ]
+            for ec in extra_claims:
+                matched_claims.append(
+                    matcher.match_claim(ec, question.answer_key, question.repo, question.family, heuristics, question_text=question.text)
+                )
 
     # Prompt-echo check: copying the asked question without introducing new project-unique terms cannot support claims
     is_ladder = question.parent_question_id is not None
