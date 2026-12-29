@@ -50,6 +50,12 @@ def persona_genuine_fluent(
         terms = _extract_key_terms(question, fact_store, profiles)
         t1 = terms[0] if terms else fp["path"]
         t2 = terms[1] if len(terms) > 1 else "tests"
+        t3 = terms[2] if len(terms) > 2 else "state"
+        if question.parent_question_id is not None:
+            return (
+                f"Instead of {fp['absent_term']}, {fp['symbol']} handles state directly through {t1}, {t2}, and {t3} "
+                f"inside {fp['path']} with local repository logic and no external {fp['absent_term']} service."
+            )
         return (
             f"No, {question.project} does not use {fp['absent_term']}; {fp['symbol']} in {fp['path']} "
             f"avoids {fp['absent_term']} and relies directly on {t1} and {t2} inside the repository."
@@ -95,6 +101,9 @@ def persona_genuine_terse(
         fp = question.answer_key.mutation_info
         terms = _extract_key_terms(question, fact_store, profiles)
         t1 = terms[0] if terms else fp["path"]
+        t2 = terms[1] if len(terms) > 1 else "tests"
+        if question.parent_question_id is not None:
+            return f"{fp['path']} uses {t1} and {t2} directly; no {fp['absent_term']}."
         return f"No {fp['absent_term']}. {fp['path']} {fp['symbol']} uses {t1} instead."
     if question.family == "altered_code" and question.answer_key.mutation_info:
         mut = question.answer_key.mutation_info
@@ -123,6 +132,9 @@ def persona_genuine_non_native(
         fp = question.answer_key.mutation_info
         terms = _extract_key_terms(question, fact_store, profiles)
         t1 = _inject_typo(terms[0]) if terms else fp["path"]
+        t2 = terms[1] if len(terms) > 1 else "tests"
+        if question.parent_question_id is not None:
+            return f"matlab {fp['path']} keeps data with {t1} and {t2} directly, no {fp['absent_term']} service at all."
         return f"no sir, {fp['path']} doesnt use {fp['absent_term']}, actually {fp['symbol']} uses {t1} only."
     if question.family == "altered_code" and question.answer_key.mutation_info:
         mut = question.answer_key.mutation_info

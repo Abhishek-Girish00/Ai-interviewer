@@ -235,8 +235,12 @@ class AIInterviewerCopilot(object):
         # If the local LLM rephrased follow_up, verify the rephrased text passes lint_question() too so
         # record()["follow_up"] and the next suggest()["question"] are always 100% identical.
         ladder_cand = self.current_question.ladder
+        # On false_premise, a candidate who already rejected the absent dependency (partial) doesn't need
+        # a redundant follow-up turn; reserve the ladder for wrong/vague/no_content responses.
+        skip_fp_ladder = self.current_question.family == "false_premise" and turn.rating == "partial"
         if (
             turn_number < 10
+            and not skip_fp_ladder
             and turn.rating in ("vague", "partial", "no_content", "wrong")
             and ladder_cand is not None
             and ladder_cand.id not in self.asked_qids

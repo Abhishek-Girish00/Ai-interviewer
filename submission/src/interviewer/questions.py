@@ -1025,6 +1025,12 @@ def select_next_question(
         req_cov = min(1.0, 0.35 * len(q.requirement_ids))
         novelty = 1.0 if not any(t.question.family == q.family and t.question.project == q.project for t in turns) else 0.3
         overlap_penalty = 0.6 if any(set(q.evidence_fact_ids) & set(t.question.evidence_fact_ids) for t in turns) else 0.0
+        # Ensure one fair false_premise check is actually scheduled in multi-turn interviews
+        # instead of being starved out by overlap_penalty on primary_sym.
+        fp_boost = 0.0
+        if q.family == "false_premise" and len(turns) >= 4 and not any(t.question.family == "false_premise" for t in turns):
+            fp_boost = 3.0
+            overlap_penalty = 0.0
 
         total_score = (
             3.0 * area_need
@@ -1033,6 +1039,7 @@ def select_next_question(
             + 1.5 * ai_res
             + 1.0 * req_cov
             + 1.0 * novelty
+            + fp_boost
             - overlap_penalty
         )
         scored.append((-total_score, q.id, q))

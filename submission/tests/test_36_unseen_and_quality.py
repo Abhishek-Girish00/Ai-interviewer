@@ -162,13 +162,17 @@ class TestUnseenCandidatesAndQuestionQuality(unittest.TestCase):
             br1 = b1.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "ai_only")
             self.assertNotIn("Kiran", str(br1))
             self.assertNotIn("Bengaluru", str(br1))
-            for _ in range(8):
+            for _ in range(10):
                 s = b1.suggest()
                 if not s.get("question"):
                     break
                 qt = s["question"].lower()
                 b1.asked(s["question"])
-                if "pool.go" in qt or "runbatch" in qt:
+                if "actually use instead" in qt:
+                    ans = "ledger/db.py persists entries in local sqlite3 with integer paise debit and credit rows inside a transaction, plus account_balance COALESCE SUM."
+                elif "rely on" in qt:
+                    ans = "No, sqlite-ledger avoids Redis and Kafka completely; LedgerDB in ledger/db.py uses local sqlite3."
+                elif "pool.go" in qt or "runbatch" in qt:
                     ans = "pool.go RunBatch actually uses workers <= 0 not < 0; using < lets workers == 0 slip through, causing division by zero or hanging empty worker batch execution."
                 elif "altered" in qt or "here is a version of" in qt:
                     ans = "Inside LedgerDB.post_transfer in ledger/db.py, negative/zero paise or src == dst raises ValueError before inserting debit -paise and credit +paise rows inside a transaction."
