@@ -559,11 +559,11 @@ class SemanticMatcher:
                     for bmf in re.findall(r"([a-zA-Z0-9][a-zA-Z0-9_-]*(?:/[a-zA-Z0-9][a-zA-Z0-9_-]*)*\.(?:py|js|java|cpp|hpp|h|c|sql))", bt):
                         build_mentioned_files.add(bmf.lower())
                         build_mentioned_files.add(bmf.rsplit("/", 1)[-1].lower())
-            all_known_files = {
-                f.lower() for p2 in self.profiles.values() for f in p2.non_boilerplate_files
-            } | {
-                f.rsplit("/", 1)[-1].lower() for p2 in self.profiles.values() for f in p2.non_boilerplate_files
-            }
+            all_known_files = (
+                {f.lower() for p2 in self.profiles.values() for f in p2.non_boilerplate_files}
+                | {f.rsplit("/", 1)[-1].lower() for p2 in self.profiles.values() for f in p2.non_boilerplate_files}
+                | {f"{p2.repo.lower()}/{f.lower()}" for p2 in self.profiles.values() for f in p2.non_boilerplate_files}
+            )
             for m_file in re.findall(r"(?<![a-zA-Z0-9_.-])([a-zA-Z0-9][a-zA-Z0-9_-]*(?:/[a-zA-Z0-9][a-zA-Z0-9_-]*)*\.(?:py|js|jsx|ts|tsx|java|go|rs|cpp|hpp|c|h|sql))(?![a-zA-Z0-9_])", text):
                 stem = m_file.rsplit(".", 1)[0]
                 if stem.endswith(("-", "_")):
@@ -571,9 +571,16 @@ class SemanticMatcher:
                 ml = m_file.lower()
                 if ml in _KNOWN_RUNTIME_DOT_NAMES:
                     continue
-                known_files = {f.lower() for f in prof.non_boilerplate_files} | {f.rsplit("/", 1)[-1].lower() for f in prof.non_boilerplate_files} | build_mentioned_files
-                if ml not in known_files and fuzzy_identifier_match(ml, known_files) is None:
-                    if ml in all_known_files or fuzzy_identifier_match(ml, all_known_files) is not None:
+                known_files = (
+                    {f.lower() for f in prof.non_boilerplate_files}
+                    | {f.rsplit("/", 1)[-1].lower() for f in prof.non_boilerplate_files}
+                    | {f"{prof.repo.lower()}/{f.lower()}" for f in prof.non_boilerplate_files}
+                    | build_mentioned_files
+                )
+                is_known_suffix = "/" in ml and any(kf.endswith("/" + ml) for kf in known_files)
+                if not is_known_suffix and ml not in known_files and fuzzy_identifier_match(ml, known_files) is None:
+                    is_other_suffix = "/" in ml and any(kf.endswith("/" + ml) for kf in all_known_files)
+                    if is_other_suffix or ml in all_known_files or fuzzy_identifier_match(ml, all_known_files) is not None:
                         # Valid file from another project of the candidate -> off-project, not fabrication
                         claim.status = "unverifiable"
                         claim.match_stage = "none"

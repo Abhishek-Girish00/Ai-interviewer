@@ -124,6 +124,38 @@ class TestFalsePremiseAndTreeSitter(unittest.TestCase):
             )
             self.assertEqual(t_spec.rating, "strong")
 
+    def test_repo_prefixed_and_suffix_paths_never_false_contradict(self) -> None:
+        cdir = os.path.join(_KIT_CANDS, "candidate_06")
+        if not os.path.isdir(cdir):
+            self.skipTest("starter-kit/candidates/candidate_06 not found")
+        with tempfile.TemporaryDirectory() as td:
+            inp = load_candidate_inputs(cdir, td)
+            bot = AIInterviewerCopilot()
+            bot.start(inp["resume"], inp["repos"], inp["job_description"], inp["build_results"], "copilot")
+            fp_q = next(q for q in bot.pool if q.family == "false_premise" and q.repo == "emberkv")
+            absent = fp_q.answer_key.mutation_info["absent_term"]
+            t_ok, _ = judge_answer(
+                1, fp_q, "suggested",
+                f"In emberkv/src/table.hpp, the implementation does not rely on {absent} for state or queuing.",
+                bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
+            )
+            self.assertNotEqual(t_ok.rating, "wrong")
+        # Also verify suffix match (src/campuseats/menu/MenuRepository.java written without src/)
+        cdir2 = os.path.join(_KIT_CANDS, "candidate_02")
+        if os.path.isdir(cdir2):
+            with tempfile.TemporaryDirectory() as td:
+                inp2 = load_candidate_inputs(cdir2, td)
+                bot2 = AIInterviewerCopilot()
+                bot2.start(inp2["resume"], inp2["repos"], inp2["job_description"], inp2["build_results"], "copilot")
+                fp_q2 = next(q for q in bot2.pool if q.family == "false_premise" and q.repo == "campus-eats")
+                absent2 = fp_q2.answer_key.mutation_info["absent_term"]
+                t_ok2, _ = judge_answer(
+                    1, fp_q2, "suggested",
+                    f"In campuseats/menu/MenuRepository.java, the method does not rely on {absent2} for state.",
+                    bot2.clean, bot2.matcher, [], bot2.heuristics, bot2.source_index,
+                )
+                self.assertNotEqual(t_ok2.rating, "wrong")
+
 
 if __name__ == "__main__":
     unittest.main()
