@@ -201,15 +201,21 @@
         "two_hop_caller": {
           "asked": 24,
           "strong": 0,
-          "partial": 18,
-          "vague": 6,
+          "partial": 0,
+          "vague": 24,
           "wrong": 0,
           "no_content": 0,
-          "non_positive": 6,
-          "non_positive_rate": 0.25
+          "non_positive": 24,
+          "non_positive_rate": 1.0
         }
       },
       "hardest_question_families": [
+        {
+          "family": "two_hop_caller",
+          "non_positive_rate": 1.0,
+          "non_positive": 24,
+          "asked": 24
+        },
         {
           "family": "rejected_alternative",
           "non_positive_rate": 0.9,
@@ -221,12 +227,6 @@
           "non_positive_rate": 0.8,
           "non_positive": 16,
           "asked": 20
-        },
-        {
-          "family": "two_hop_caller",
-          "non_positive_rate": 0.25,
-          "non_positive": 6,
-          "asked": 24
         },
         {
           "family": "altered_code",
@@ -336,15 +336,21 @@
         "two_hop_caller": {
           "asked": 24,
           "strong": 0,
-          "partial": 8,
-          "vague": 16,
+          "partial": 0,
+          "vague": 24,
           "wrong": 0,
           "no_content": 0,
-          "non_positive": 16,
-          "non_positive_rate": 0.6667
+          "non_positive": 24,
+          "non_positive_rate": 1.0
         }
       },
       "hardest_question_families": [
+        {
+          "family": "two_hop_caller",
+          "non_positive_rate": 1.0,
+          "non_positive": 24,
+          "asked": 24
+        },
         {
           "family": "break_it",
           "non_positive_rate": 1.0,
@@ -356,12 +362,6 @@
           "non_positive_rate": 0.9091,
           "non_positive": 20,
           "asked": 22
-        },
-        {
-          "family": "two_hop_caller",
-          "non_positive_rate": 0.6667,
-          "non_positive": 16,
-          "asked": 24
         },
         {
           "family": "failure_probe",
@@ -471,15 +471,21 @@
         "two_hop_caller": {
           "asked": 24,
           "strong": 0,
-          "partial": 12,
-          "vague": 12,
+          "partial": 0,
+          "vague": 24,
           "wrong": 0,
           "no_content": 0,
-          "non_positive": 12,
-          "non_positive_rate": 0.5
+          "non_positive": 24,
+          "non_positive_rate": 1.0
         }
       },
       "hardest_question_families": [
+        {
+          "family": "two_hop_caller",
+          "non_positive_rate": 1.0,
+          "non_positive": 24,
+          "asked": 24
+        },
         {
           "family": "rejected_alternative",
           "non_positive_rate": 1.0,
@@ -499,12 +505,6 @@
           "asked": 12
         },
         {
-          "family": "two_hop_caller",
-          "non_positive_rate": 0.5,
-          "non_positive": 12,
-          "asked": 24
-        },
-        {
           "family": "ownership_probe",
           "non_positive_rate": 0.25,
           "non_positive": 2,
@@ -516,7 +516,7 @@
   "ablation_metrics": {
     "rule_only": {
       "backend": "deterministic_rule_semantic",
-      "start_ms": 276.21,
+      "start_ms": 250.16,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -530,7 +530,7 @@
     },
     "onnx_bge_small": {
       "backend": "onnx_bge_small_en_v1.5_q8",
-      "start_ms": 259.8,
+      "start_ms": 252.37,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -545,21 +545,21 @@
   },
   "profile_metrics": {
     "backend": "onnx_bge_small_en_v1.5_q8",
-    "peak_rss_mb": 340.09,
+    "peak_rss_mb": 339.88,
     "peak_vram": "0 MB (no NVIDIA GPU detected)",
-    "rank_ms": 0.36,
+    "rank_ms": 0.38,
     "method_stats": {
       "start": {
         "count": 12,
-        "p50_ms": 255.8,
-        "p95_ms": 272.9,
-        "max_ms": 283.7
+        "p50_ms": 251.1,
+        "p95_ms": 271.3,
+        "max_ms": 278.7
       },
       "suggest": {
         "count": 116,
         "p50_ms": 1.98,
-        "p95_ms": 3.52,
-        "max_ms": 4.04
+        "p95_ms": 3.54,
+        "max_ms": 3.83
       },
       "asked": {
         "count": 112,
@@ -569,9 +569,9 @@
       },
       "record": {
         "count": 112,
-        "p50_ms": 11.56,
-        "p95_ms": 46.31,
-        "max_ms": 61.76
+        "p50_ms": 11.91,
+        "p95_ms": 46.6,
+        "max_ms": 61.21
       },
       "notes": {
         "count": 112,
@@ -582,7 +582,7 @@
       "report": {
         "count": 12,
         "p50_ms": 10.6,
-        "p95_ms": 11.3,
+        "p95_ms": 11.8,
         "max_ms": 13.2
       }
     }

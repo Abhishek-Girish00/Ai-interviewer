@@ -57,13 +57,13 @@ class TestTwoHopAndCheckpointProbes(unittest.TestCase):
             q = next(q for q in bot.pool if q.family == "two_hop_caller" and q.repo == "selfchat")
             mi = q.answer_key.mutation_info
 
-            # Echoing only caller and generic words without naming the unshown callee -> vague/partial (never strong)
+            # Echoing only caller and generic words without naming the unshown callee -> vague (never partial/strong)
             t_miss, _ = judge_answer(
                 1, q, "suggested",
                 f"{mi['caller_qual']} calls a helper module cleanly and handles invalid input gracefully.",
                 bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
             )
-            self.assertNotEqual(t_miss.rating, "strong")
+            self.assertEqual(t_miss.rating, "vague")
 
             # Naming the actual unshown callee file/symbol + failure outcome -> strong
             t_hit, _ = judge_answer(

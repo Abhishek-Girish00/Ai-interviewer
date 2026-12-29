@@ -555,6 +555,27 @@ def judge_answer(
         elif question.family == "checkpoint_trace" and not _ALT_RUNTIME_OUTCOME_CUE.search(stripped_body):
             rating = "partial"
 
+    # On two_hop_caller, echoing only the prompt's caller without naming the actual hidden callee
+    # file or function did not answer the core cross-file question -> cap at `vague` (never `Not Author`).
+    if (
+        rating == "partial"
+        and question.family == "two_hop_caller"
+        and question.answer_key.mutation_info
+        and question.answer_key.mutation_info.get("kind") == "two_hop_caller"
+    ):
+        mi2 = question.answer_key.mutation_info
+        c_name = str(mi2.get("callee_name", "")).lower()
+        c_base = str(mi2.get("callee_base", "")).lower()
+        c_path = str(mi2.get("callee_path", "")).lower()
+        raw_low_2h = stripped_body.lower()
+        hit_callee = bool(
+            (c_name and re.search(rf"(?<![a-z0-9_]){re.escape(c_name)}(?![a-z0-9_])", raw_low_2h))
+            or (c_base and c_base in raw_low_2h)
+            or (c_path and c_path in raw_low_2h)
+        )
+        if not hit_callee:
+            rating = "vague"
+
     # Upgrade two_hop_caller to strong when candidate names the actual unshown callee AND explains handoff/failure
     if (
         rating == "partial"
