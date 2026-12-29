@@ -150,8 +150,8 @@
         },
         "false_premise": {
           "asked": 18,
-          "strong": 4,
-          "partial": 2,
+          "strong": 0,
+          "partial": 6,
           "vague": 12,
           "wrong": 0,
           "no_content": 0,
@@ -410,8 +410,8 @@
         },
         "false_premise": {
           "asked": 12,
-          "strong": 4,
-          "partial": 8,
+          "strong": 0,
+          "partial": 12,
           "vague": 0,
           "wrong": 0,
           "no_content": 0,
@@ -496,7 +496,7 @@
   "ablation_metrics": {
     "rule_only": {
       "backend": "deterministic_rule_semantic",
-      "start_ms": 277.99,
+      "start_ms": 267.99,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -510,7 +510,7 @@
     },
     "onnx_bge_small": {
       "backend": "onnx_bge_small_en_v1.5_q8",
-      "start_ms": 275.44,
+      "start_ms": 288.49,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -525,45 +525,45 @@
   },
   "profile_metrics": {
     "backend": "onnx_bge_small_en_v1.5_q8",
-    "peak_rss_mb": 314.45,
+    "peak_rss_mb": 346.48,
     "peak_vram": "0 MB (no NVIDIA GPU detected)",
-    "rank_ms": 0.41,
+    "rank_ms": 0.38,
     "method_stats": {
       "start": {
         "count": 12,
-        "p50_ms": 279.6,
-        "p95_ms": 297.0,
-        "max_ms": 300.3
+        "p50_ms": 277.7,
+        "p95_ms": 293.5,
+        "max_ms": 300.2
       },
       "suggest": {
         "count": 120,
-        "p50_ms": 1.62,
-        "p95_ms": 2.97,
-        "max_ms": 3.33
+        "p50_ms": 1.66,
+        "p95_ms": 3.05,
+        "max_ms": 4.04
       },
       "asked": {
         "count": 120,
         "p50_ms": 0.01,
         "p95_ms": 0.01,
-        "max_ms": 0.01
+        "max_ms": 0.05
       },
       "record": {
         "count": 120,
-        "p50_ms": 11.53,
-        "p95_ms": 48.0,
-        "max_ms": 63.62
+        "p50_ms": 11.41,
+        "p95_ms": 47.8,
+        "max_ms": 61.68
       },
       "notes": {
         "count": 120,
         "p50_ms": 0.0,
         "p95_ms": 0.0,
-        "max_ms": 0.02
+        "max_ms": 0.0
       },
       "report": {
         "count": 12,
-        "p50_ms": 10.1,
-        "p95_ms": 12.2,
-        "max_ms": 12.6
+        "p50_ms": 10.0,
+        "p95_ms": 12.4,
+        "max_ms": 12.5
       }
     }
   },

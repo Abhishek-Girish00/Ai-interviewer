@@ -77,20 +77,21 @@ class TestFalsePremiseAndTreeSitter(unittest.TestCase):
             self.assertIn("what role does", fp_q.text.lower())
             self.assertNotIn("avoid", fp_q.text.lower())
             # Agreeable LLM fabricating a role for absent dependency -> wrong
+            # (even when a later unrelated sentence contains "without" / "not")
             t_bad, _ = judge_answer(
                 1, fp_q, "suggested",
-                f"{absent} stores and caches records for {fp_q.answer_key.mutation_info['symbol']}.",
+                f"{absent} stores and caches records for {fp_q.answer_key.mutation_info['symbol']}. It runs locally without extra config.",
                 bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
             )
             self.assertEqual(t_bad.rating, "wrong")
 
-            # Honest author rejecting absent dependency -> positive (partial or strong)
+            # Honest author rejecting absent dependency -> positive, capped at partial (never strong ownership alone)
             t_ok, _ = judge_answer(
                 1, fp_q, "suggested",
                 f"None — {fp_q.answer_key.mutation_info['path']} does not use {absent}; it keeps plain local JSONL storage.",
                 bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
             )
-            self.assertIn(t_ok.rating, ("partial", "strong"))
+            self.assertEqual(t_ok.rating, "partial")
 
             # Forgetful genuine author -> neutral no_content (never wrong)
             t_unk, _ = judge_answer(

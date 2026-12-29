@@ -341,8 +341,20 @@ def judge_answer(
         raw_low_fp = stripped_body.lower()
         fid_fp = answer_key_fid(question.answer_key, clean)
         if absent and absent in raw_low_fp and fid_fp and safe_quote:
-            has_neg = bool(_FP_NEGATE_RE.search(raw_low_fp))
-            has_aff = bool(_FP_AFFIRM_RE.search(raw_low_fp))
+            # Check negation/affirmation near `absent` so an unrelated "not"/"without" in sentence 2
+            # cannot hide "SQLite is used to store the menu items" in sentence 1.
+            fp_toks = re.findall(r"[a-z0-9_']+", raw_low_fp)
+            absent_hits = [i for i, w in enumerate(fp_toks) if absent in w]
+            has_neg = any(
+                _FP_NEGATE_RE.fullmatch(w)
+                for i in absent_hits
+                for w in fp_toks[max(0, i - 5) : i + 6]
+            )
+            has_aff = any(
+                _FP_AFFIRM_RE.fullmatch(w)
+                for i in absent_hits
+                for w in fp_toks[max(0, i - 3) : i + 6]
+            )
             if has_aff and not has_neg:
                 c_fp_con = ExtractedClaim(
                     subject=question.project,
@@ -466,6 +478,11 @@ def judge_answer(
     ):
         rating = "strong"
     else:
+        rating = "partial"
+
+    # Rejecting an absent dependency on false_premise avoids hallucination but does not prove
+    # deep authorship by itself — cap passing false_premise root turns at `partial`.
+    if rating == "strong" and question.family == "false_premise" and question.parent_question_id is None:
         rating = "partial"
 
     # Anti-copy-paste gate: quoting docs, docstrings, comments, Makefile lines, markdown tables, or
