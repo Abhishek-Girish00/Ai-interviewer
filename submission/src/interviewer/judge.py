@@ -44,11 +44,11 @@ _ALT_RUNTIME_OUTCOME_CUE = re.compile(
     re.IGNORECASE,
 )
 _FP_NEGATE_RE = re.compile(
-    r"\b(no|not|never|none|neither|without|avoid(?:s|ed|ing)?|doesn'?t|don'?t|didn'?t|isn'?t|aren'?t|won'?t|absent|instead|unused)\b",
+    r"\b(no|not|never|none|nothing|neither|zero|without|avoid(?:s|ed|ing)?|doesn'?t|don'?t|didn'?t|isn'?t|aren'?t|won'?t|absent|instead|unused|n/a|remove(?:d|s)?)\b",
     re.IGNORECASE,
 )
 _FP_AFFIRM_RE = re.compile(
-    r"\b(yes|yeah|yep|uses?|using|used|relies?|relying|wired|connects?|stores?|caches?|queues?|configured|depends?)\b",
+    r"\b(yes|yeah|yep|uses?|using|used|relies?|relying|wired|connects?|stores?|caches?|queues?|configured|depends?|provides?|handles?|manages?|persists?|serializes?|validates?|routes?|serves?|powers?|backs?|encodes?|decodes?)\b",
     re.IGNORECASE,
 )
 
@@ -566,7 +566,7 @@ def judge_answer(
         # Detect direct polarity flip on the same component/concept
         for cur_c in matched_claims:
             for prev_c in prev.claims:
-                if _direct_claim_conflict(prev_c.value, cur_c.value):
+                if _direct_claim_conflict(prev_c.value, cur_c.value, question.project):
                     contradictions_found.append(
                         f"Turn {turn_number} conflicts with turn {prev.number}: '{cur_c.value[:60]}' vs '{prev_c.value[:60]}'."
                     )
@@ -640,12 +640,26 @@ def answer_key_fid(ak: AnswerKey, clean: CleanInputs) -> Optional[str]:
     return next((fid for fid in ak.expected_fact_ids if fid in clean.fact_store), None)
 
 
-def _direct_claim_conflict(a: str, b: str) -> bool:
+def _direct_claim_conflict(a: str, b: str, project_name: str = "") -> bool:
     """Detect explicit cross-turn polarity conflict on the same named component."""
     neg_re = re.compile(r"\b(no|not|never|without|none)\b")
-    ta = _canonical_tokens(a) - {"no", "not", "never", "without", "none"}
-    tb = _canonical_tokens(b) - {"no", "not", "never", "without", "none"}
+    proj_low = (project_name or "").lower()
+    ca = a.lower().replace(proj_low, " ") if proj_low else a.lower()
+    cb = b.lower().replace(proj_low, " ") if proj_low else b.lower()
+    ta = _canonical_tokens(ca) - {"no", "not", "never", "without", "none"}
+    tb = _canonical_tokens(cb) - {"no", "not", "never", "without", "none"}
     shared_tech = ta & tb & {"cache", "sqlite", "redis", "jwt", "postgresql", "lock", "fsync", "wal", "test", "tombstone"}
     if not shared_tech:
         return False
-    return bool(neg_re.search(a)) != bool(neg_re.search(b))
+
+    def _neg_near(txt: str, term: str) -> bool:
+        toks = re.findall(r"[a-z0-9_]+", txt)
+        t_canon = _canonical_tokens(term)
+        for i, w in enumerate(toks):
+            if w in t_canon or (term == "sqlite" and w.startswith("sqlite")):
+                win = toks[max(0, i - 4) : i + 2]
+                if any(neg_re.fullmatch(x) for x in win):
+                    return True
+        return False
+
+    return any(_neg_near(ca, st) != _neg_near(cb, st) for st in shared_tech)

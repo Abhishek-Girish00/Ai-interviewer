@@ -170,8 +170,8 @@ class TestUnseenCandidatesAndQuestionQuality(unittest.TestCase):
                 b1.asked(s["question"])
                 if "actually use instead" in qt:
                     ans = "ledger/db.py persists entries in local sqlite3 with integer paise debit and credit rows inside a transaction, plus account_balance COALESCE SUM."
-                elif "rely on" in qt:
-                    ans = "No, sqlite-ledger avoids Redis and Kafka completely; LedgerDB in ledger/db.py uses local sqlite3."
+                elif "what role does" in qt or "rely on" in qt:
+                    ans = "None — sqlite-ledger does not use Flask or Redis; LedgerDB in ledger/db.py uses local sqlite3."
                 elif "pool.go" in qt or "runbatch" in qt:
                     ans = "pool.go RunBatch actually uses workers <= 0 not < 0; using < lets workers == 0 slip through, causing division by zero or hanging empty worker batch execution."
                 elif "altered" in qt or "here is a version of" in qt:

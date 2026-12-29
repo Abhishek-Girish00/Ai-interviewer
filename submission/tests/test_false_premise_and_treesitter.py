@@ -73,10 +73,13 @@ class TestFalsePremiseAndTreeSitter(unittest.TestCase):
             self.assertIsNotNone(fp_q, "Expected a false_premise probe in pool")
             absent = fp_q.answer_key.mutation_info["absent_term"]
 
-            # Agreeable LLM confirming absent dependency -> wrong
+            # Verify neutral, non-leading phrasing (no "or does <repo> avoid" hint)
+            self.assertIn("what role does", fp_q.text.lower())
+            self.assertNotIn("avoid", fp_q.text.lower())
+            # Agreeable LLM fabricating a role for absent dependency -> wrong
             t_bad, _ = judge_answer(
                 1, fp_q, "suggested",
-                f"Yes, it relies on {absent} to cache and queue records in the background.",
+                f"{absent} stores and caches records for {fp_q.answer_key.mutation_info['symbol']}.",
                 bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
             )
             self.assertEqual(t_bad.rating, "wrong")
@@ -84,7 +87,7 @@ class TestFalsePremiseAndTreeSitter(unittest.TestCase):
             # Honest author rejecting absent dependency -> positive (partial or strong)
             t_ok, _ = judge_answer(
                 1, fp_q, "suggested",
-                f"No, {fp_q.answer_key.mutation_info['path']} does not use {absent}; it keeps plain local JSONL storage.",
+                f"None — {fp_q.answer_key.mutation_info['path']} does not use {absent}; it keeps plain local JSONL storage.",
                 bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
             )
             self.assertIn(t_ok.rating, ("partial", "strong"))
