@@ -48,7 +48,7 @@ _FP_NEGATE_RE = re.compile(
     re.IGNORECASE,
 )
 _FP_AFFIRM_RE = re.compile(
-    r"\b(yes|yeah|yep|uses?|using|used|relies?|relying|wired|connects?|stores?|caches?|queues?|configured|depends?|provides?|handles?|manages?|persists?|serializes?|validates?|routes?|serves?|powers?|backs?|encodes?|decodes?)\b",
+    r"\b(yes|yeah|yep|us(?:e|es|ed|ing)|rel(?:y|ies|ied|ying)|wired|connect(?:s|ed|ing)?|stor(?:e|es|ed|ing)|cach(?:e|es|ed|ing)|queu(?:e|es|ed|ing)|configured|depend(?:s|ed|ing)?|provid(?:e|es|ed|ing)|handl(?:e|es|ed|ing)|manag(?:e|es|ed|ing)|persist(?:s|ed|ing)?|serializ(?:e|es|ed|ing)|validat(?:e|es|ed|ing)|rout(?:e|es|ed|ing)|serv(?:e|es|ed|ing)|power(?:s|ed|ing)?|back(?:s|ed|ing)?|encod(?:e|es|ed|ing)|decod(?:e|es|ed|ing)|play(?:s|ed|ing)?|quer(?:y|ies|ied|ying)|retriev(?:e|es|ed|ing)|crucial|essential)\b",
     re.IGNORECASE,
 )
 
@@ -353,7 +353,7 @@ def judge_answer(
             has_aff = any(
                 _FP_AFFIRM_RE.fullmatch(w)
                 for i in absent_hits
-                for w in fp_toks[max(0, i - 3) : i + 6]
+                for w in fp_toks[max(0, i - 3) : i + 12]
             )
             if has_aff and not has_neg:
                 c_fp_con = ExtractedClaim(

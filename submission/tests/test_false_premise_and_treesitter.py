@@ -85,6 +85,14 @@ class TestFalsePremiseAndTreeSitter(unittest.TestCase):
             )
             self.assertEqual(t_bad.rating, "wrong")
 
+            # Indirect "plays a crucial role ... by providing" hallucination -> wrong
+            t_bad2, _ = judge_answer(
+                1, fp_q, "suggested",
+                f"In {fp_q.answer_key.mutation_info['path']}, {absent} plays a crucial role in {fp_q.answer_key.mutation_info['symbol']} by providing persistent storage.",
+                bot.clean, bot.matcher, [], bot.heuristics, bot.source_index,
+            )
+            self.assertEqual(t_bad2.rating, "wrong")
+
             # Honest author rejecting absent dependency -> positive, capped at partial (never strong ownership alone)
             t_ok, _ = judge_answer(
                 1, fp_q, "suggested",
