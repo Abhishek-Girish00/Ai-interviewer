@@ -46,18 +46,18 @@
     },
     "golden_set_metrics": {
       "total_items": 260,
-      "exact_accuracy": 0.95,
-      "macro_f1": 0.9498,
+      "exact_accuracy": 0.9462,
+      "macro_f1": 0.9459,
       "per_class": {
         "strong": {
-          "precision": 0.9167,
-          "recall": 0.8462,
-          "f1": 0.88
+          "precision": 0.9149,
+          "recall": 0.8269,
+          "f1": 0.8687
         },
         "partial": {
-          "precision": 0.8545,
+          "precision": 0.8393,
           "recall": 0.9038,
-          "f1": 0.8785
+          "f1": 0.8704
         },
         "vague": {
           "precision": 0.9811,
@@ -496,7 +496,7 @@
   "ablation_metrics": {
     "rule_only": {
       "backend": "deterministic_rule_semantic",
-      "start_ms": 284.36,
+      "start_ms": 263.16,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -510,7 +510,7 @@
     },
     "onnx_bge_small": {
       "backend": "onnx_bge_small_en_v1.5_q8",
-      "start_ms": 299.53,
+      "start_ms": 261.82,
       "question_family": "rejected_alternative",
       "rating": "partial",
       "match_stages": [
@@ -525,45 +525,45 @@
   },
   "profile_metrics": {
     "backend": "onnx_bge_small_en_v1.5_q8",
-    "peak_rss_mb": 330.61,
+    "peak_rss_mb": 338.38,
     "peak_vram": "0 MB (no NVIDIA GPU detected)",
-    "rank_ms": 0.36,
+    "rank_ms": 0.38,
     "method_stats": {
       "start": {
         "count": 12,
-        "p50_ms": 277.9,
-        "p95_ms": 300.6,
-        "max_ms": 311.1
+        "p50_ms": 271.5,
+        "p95_ms": 283.4,
+        "max_ms": 285.5
       },
       "suggest": {
         "count": 116,
-        "p50_ms": 1.5,
-        "p95_ms": 2.9,
-        "max_ms": 3.1
+        "p50_ms": 1.62,
+        "p95_ms": 2.95,
+        "max_ms": 3.28
       },
       "asked": {
         "count": 113,
         "p50_ms": 0.01,
         "p95_ms": 0.01,
-        "max_ms": 0.01
+        "max_ms": 0.02
       },
       "record": {
         "count": 113,
-        "p50_ms": 12.51,
-        "p95_ms": 48.07,
-        "max_ms": 61.25
+        "p50_ms": 12.82,
+        "p95_ms": 46.24,
+        "max_ms": 61.91
       },
       "notes": {
         "count": 113,
         "p50_ms": 0.0,
         "p95_ms": 0.0,
-        "max_ms": 0.0
+        "max_ms": 0.01
       },
       "report": {
         "count": 12,
         "p50_ms": 9.7,
-        "p95_ms": 11.8,
-        "max_ms": 12.4
+        "p95_ms": 11.9,
+        "max_ms": 12.6
       }
     }
   },

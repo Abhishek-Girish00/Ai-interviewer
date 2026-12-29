@@ -39,6 +39,20 @@ _SYMPTOM_CUE = re.compile(
     r"\b(?:bug|fix(?:ed|es|ing)?|before|after|revert(?:ed|s)?|broke|broken|crash(?:es|ed|ing)?|error|fail(?:s|ed|ing)?|wrong|missing|race|leak|corrupt(?:s|ed|ing)?|root cause|symptom|issue|because|since|due to|kyunki)\b",
     re.IGNORECASE,
 )
+_ALT_RUNTIME_OUTCOME_CUE = re.compile(
+    r"\b(null|none|undefined|exception|typeerror|valueerror|keyerror|crash(?:es|ing)?|early|loop|off[- ]by[- ]one|overflow|infinite|deadlock|race|corrupt(?:s|ed|ing)?|duplicate(?:s|d)?|replay|lookup|mismatch|hang(?:s|ing)?|empty|zero|negative|positive|boundary|string literal|reject(?:s|ed)?|accept(?:s|ed)?|allow(?:s|ed)?|block(?:s|ed)?|return(?:s|ing)?|skip(?:s|ped|ping)?|tests?)\b",
+    re.IGNORECASE,
+)
+_FP_NEGATE_RE = re.compile(
+    r"\b(no|not|never|none|neither|without|avoid(?:s|ed|ing)?|doesn'?t|don'?t|didn'?t|isn'?t|aren'?t|won'?t|absent|instead|unused)\b",
+    re.IGNORECASE,
+)
+_FP_AFFIRM_RE = re.compile(
+    r"\b(yes|yeah|yep|uses?|using|used|relies?|relying|wired|connects?|stores?|caches?|queues?|configured|depends?)\b",
+    re.IGNORECASE,
+)
+
+
 _MECH_CUE = re.compile(r"\b(uses?|stores?|reads?|writes?|checks?|compares?|retries|caches?|locks?|hashes?|replays?|compacts?|validates?|returns?|rejects?|sorts?|splits?|keeps?|skips?)\b", re.IGNORECASE)
 
 
@@ -313,6 +327,51 @@ def judge_answer(
         tok_cov if supported else 0.0,
     )
 
+    # Special fairness check for false_premise probes:
+    # A real author rejects the absent dependency (and optionally explains what the repo actually uses);
+    # an agreeable LLM that affirms using the absent dependency as fact gets flagged as contradicted.
+    if (
+        not is_prompt_echo
+        and not is_duplicate_answer
+        and question.family == "false_premise"
+        and question.answer_key.mutation_info
+        and question.answer_key.mutation_info.get("kind") == "false_premise"
+    ):
+        absent = str(question.answer_key.mutation_info.get("absent_term", "")).strip().lower()
+        raw_low_fp = stripped_body.lower()
+        fid_fp = answer_key_fid(question.answer_key, clean)
+        if absent and absent in raw_low_fp and fid_fp and safe_quote:
+            has_neg = bool(_FP_NEGATE_RE.search(raw_low_fp))
+            has_aff = bool(_FP_AFFIRM_RE.search(raw_low_fp))
+            if has_aff and not has_neg:
+                c_fp_con = ExtractedClaim(
+                    subject=question.project,
+                    relation="contradiction",
+                    value=cleaned_answer[:120],
+                    quote=safe_quote,
+                    status="contradicted",
+                    contradicting_fact_id=fid_fp,
+                    match_stage="rule_conflict",
+                )
+                matched_claims.append(c_fp_con)
+                contradicted.append(c_fp_con)
+            elif has_neg and not supported:
+                c_fp_ok = ExtractedClaim(
+                    subject=question.project,
+                    relation="mechanism",
+                    value=cleaned_answer[:120],
+                    quote=safe_quote,
+                    status="supported",
+                    matched_fact_id=fid_fp,
+                    match_stage="lexical",
+                    match_score=0.72,
+                    has_unique_token=True,
+                    unique_tokens=[str(question.answer_key.mutation_info.get("path", absent)).lower()],
+                )
+                matched_claims.append(c_fp_ok)
+                supported.append(c_fp_ok)
+                key_cov = max(key_cov, 0.55)
+
     # Special fairness check for altered_code & history questions:
     # A genuine author who identifies the ORIGINAL token (not merely echoing the prompt's mutated token
     # or generic words like "threshold"/"key"/"branch") gets credit on the real mutation fact.
@@ -443,7 +502,9 @@ def judge_answer(
         _mut_t = str(_mut.get("mutated_token", "")).strip().lower()
         _raw_low = stripped_body.lower()
         _orig_in = bool(_orig and _orig != _mut_t and _token_present(_orig, _mut_t, cleaned_answer, _raw_low))
-        if _orig_in and _ALT_EFFECT_CUE.search(stripped_body):
+        if _orig_in and _ALT_EFFECT_CUE.search(stripped_body) and (
+            len(new_non_prompt_unique) >= 1 or _ALT_RUNTIME_OUTCOME_CUE.search(stripped_body)
+        ):
             rating = "strong"
 
     # 5b. Optional pinned local LLM rubric grading & follow-up phrasing (bounded & guardrailed)

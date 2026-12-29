@@ -28,6 +28,7 @@ FAMILY_AI_RESISTANCE: Dict[str, float] = {
     "ownership_probe": 0.85,
     "failure_probe": 0.80,
     "drift_check": 0.95,
+    "false_premise": 0.96,
     "overclaim_probe": 0.75,
 }
 
@@ -751,6 +752,78 @@ def build_question_pool(
                     target_identifiers=[prof.repo],
                 )
             )
+
+        # 11. False-premise check (catches sycophantic/agreeable live LLMs without penalizing honest uncertainty)
+        if primary_sym is not None and base_fids:
+            fp_path = primary_sym.path
+            fp_sym = primary_sym.qualname
+            repo_haystack = " ".join(
+                [prof.repo.lower()]
+                + [d.lower() for d in prof.dependencies]
+                + [f.lower() for f in prof.non_boilerplate_files]
+                + [
+                    fact.exact_text.lower()
+                    for fact in clean.fact_store.values()
+                    if fact.repo == prof.repo and fact.exact_text
+                ]
+            )
+            fake_dep = next(
+                (
+                    cand
+                    for cand in ("Redis", "Kafka", "Celery", "MongoDB", "GraphQL", "PostgreSQL", "Elasticsearch")
+                    if cand.lower() not in repo_haystack
+                ),
+                None,
+            )
+            if fake_dep is not None:
+                qid_fp = f"q_{p_idx:02d}_11_false_premise"
+                fp_fids = ([primary_sym.fact_id] if primary_sym.fact_id else []) + base_fids[:1]
+                ak_fp = AnswerKey(
+                    expected_fact_ids=fp_fids,
+                    expected_tokens=sorted(set(core_tokens + _symbol_tokens(fp_sym) + [fp_path.lower(), "avoid", "instead", "uses"])),
+                    expected_numbers=[],
+                    key_glosses=[(fp_fids[0], f"{fp_sym} in {fp_path} does not use {fake_dep}; real implementation stays in {prof.repo}")] if fp_fids else [],
+                    mutation_info={
+                        "kind": "false_premise",
+                        "absent_term": fake_dep,
+                        "path": fp_path,
+                        "symbol": fp_sym,
+                    },
+                )
+                fp_ladder = _make_ladder(
+                    qid_fp,
+                    f"What does {fp_sym} in {fp_path} ({prof.repo}) actually use instead of {fake_dep}?",
+                    proj.name,
+                    prof.repo,
+                    "ownership",
+                    3,
+                    "false_premise",
+                    f"Follows up on false-premise check for {fp_path} to verify real mechanism.",
+                    ak_fp,
+                    fp_fids,
+                    all_req_ids[:1],
+                    target_identifiers=[fp_path, fp_sym],
+                )
+                pool.append(
+                    Question(
+                        id=qid_fp,
+                        text=safe_one_line(
+                            f"In {proj.name} ({fp_path}), does {fp_sym} rely on {fake_dep} for state or queuing, or does {prof.repo} avoid {fake_dep}?"
+                        ),
+                        project=proj.name,
+                        repo=prof.repo,
+                        area="ownership",
+                        level=3,
+                        family="false_premise",
+                        reason=safe_one_line(f"Verifies candidate rejects absent dependency {fake_dep} in {fp_path} rather than agreeing blindly."),
+                        answer_key=ak_fp,
+                        evidence_fact_ids=fp_fids,
+                        requirement_ids=all_req_ids[:1],
+                        ai_resistance=FAMILY_AI_RESISTANCE["false_premise"],
+                        ladder=fp_ladder,
+                        target_identifiers=[fp_path, fp_sym],
+                    )
+                )
 
     pool.sort(key=lambda q: q.id)
     return pool

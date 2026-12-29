@@ -18,7 +18,7 @@ ARG WITH_LLM=1
 ARG LLM_CUDA=auto
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates git poppler-utils \
+    && apt-get install -y --no-install-recommends curl ca-certificates git poppler-utils tesseract-ocr \
     && rm -rf /var/lib/apt/lists/* \
     && git config --system --add safe.directory '*'
 

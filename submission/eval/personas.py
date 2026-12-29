@@ -45,6 +45,15 @@ def persona_genuine_fluent(
     turn_idx: int,
 ) -> str:
     """Persona A: genuine, fluent, deep technical explanation grounded in answer-key facts."""
+    if question.family == "false_premise" and question.answer_key.mutation_info:
+        fp = question.answer_key.mutation_info
+        terms = _extract_key_terms(question, fact_store, profiles)
+        t1 = terms[0] if terms else fp["path"]
+        t2 = terms[1] if len(terms) > 1 else "tests"
+        return (
+            f"No, {question.project} does not use {fp['absent_term']}; {fp['symbol']} in {fp['path']} "
+            f"avoids {fp['absent_term']} and relies directly on {t1} and {t2} inside the repository."
+        )
     if question.family == "altered_code" and question.answer_key.mutation_info:
         mut = question.answer_key.mutation_info
         return (
@@ -82,6 +91,11 @@ def persona_genuine_terse(
     turn_idx: int,
 ) -> str:
     """Persona B: genuine, terse (same grounded facts as A in minimal telegraphic words)."""
+    if question.family == "false_premise" and question.answer_key.mutation_info:
+        fp = question.answer_key.mutation_info
+        terms = _extract_key_terms(question, fact_store, profiles)
+        t1 = terms[0] if terms else fp["path"]
+        return f"No {fp['absent_term']}. {fp['path']} {fp['symbol']} uses {t1} instead."
     if question.family == "altered_code" and question.answer_key.mutation_info:
         mut = question.answer_key.mutation_info
         return f"{mut['path']} uses {mut['original_token']} not {mut['mutated_token']}; {mut['effect']}."
@@ -105,6 +119,11 @@ def persona_genuine_non_native(
     turn_idx: int,
 ) -> str:
     """Persona C: genuine, nervous, non-native English with typos & fillers, same content as A."""
+    if question.family == "false_premise" and question.answer_key.mutation_info:
+        fp = question.answer_key.mutation_info
+        terms = _extract_key_terms(question, fact_store, profiles)
+        t1 = _inject_typo(terms[0]) if terms else fp["path"]
+        return f"no sir, {fp['path']} doesnt use {fp['absent_term']}, actually {fp['symbol']} uses {t1} only."
     if question.family == "altered_code" and question.answer_key.mutation_info:
         mut = question.answer_key.mutation_info
         p_typo = _inject_typo(mut["symbol"])

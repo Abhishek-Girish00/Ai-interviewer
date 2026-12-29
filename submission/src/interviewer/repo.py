@@ -363,7 +363,7 @@ def _extract_python_symbols(repo: str, path: str, text: str, lines: List[str], i
 def _extract_tree_sitter_symbols(
     repo: str, path: str, ext: str, text: str, lines: List[str], is_test: bool
 ) -> Optional[Tuple[List[SymbolInfo], List[str]]]:
-    """Use pinned tree-sitter grammars for JS, Java, and C++ when available."""
+    """Use pinned tree-sitter grammars for JS/TS, Java, C/C++, Go, and Rust when available."""
     try:
         import tree_sitter  # type: ignore
 
@@ -377,6 +377,14 @@ def _extract_tree_sitter_symbols(
             lang = tree_sitter.Language(ts_mod.language())
         elif ext in (".cpp", ".cc", ".cxx", ".hpp", ".h", ".c"):
             import tree_sitter_cpp as ts_mod  # type: ignore
+
+            lang = tree_sitter.Language(ts_mod.language())
+        elif ext == ".go":
+            import tree_sitter_go as ts_mod  # type: ignore
+
+            lang = tree_sitter.Language(ts_mod.language())
+        elif ext == ".rs":
+            import tree_sitter_rust as ts_mod  # type: ignore
 
             lang = tree_sitter.Language(ts_mod.language())
         else:
@@ -410,9 +418,18 @@ def _extract_tree_sitter_symbols(
         while stack:
             cur = stack.pop()
             ct = cur.type
-            if ct in ("if_statement", "for_statement", "while_statement", "switch_statement", "ternary_expression", "conditional_expression"):
+            if ct in (
+                "if_statement", "if_expression", "for_statement", "for_expression",
+                "while_statement", "while_expression", "switch_statement",
+                "match_expression", "expression_switch_statement", "ternary_expression",
+                "conditional_expression",
+            ):
                 has_branch = True
-            elif ct in ("number", "decimal_integer_literal", "number_literal", "string_literal", "string"):
+            elif ct in (
+                "number", "decimal_integer_literal", "number_literal", "int_literal",
+                "integer_literal", "float_literal", "string_literal", "string",
+                "interpreted_string_literal", "raw_string_literal",
+            ):
                 txt = node_text(cur)
                 if len(txt) >= 2:
                     has_constant = True
@@ -426,15 +443,25 @@ def _extract_tree_sitter_symbols(
 
     def walk(node: Any, class_ctx: str = "") -> None:
         nt = node.type
-        if nt in ("import_statement", "import_declaration", "preproc_include"):
+        if nt in ("import_statement", "import_declaration", "preproc_include", "import_spec", "use_declaration"):
             raw = node_text(node)
-            for tok in re.findall(r"[A-Za-z0-9_./-]+", raw):
-                if tok not in ("import", "from", "include"):
-                    imports.add(tok.split("/")[-1].split(".")[0])
+            for tok in re.findall(r"[A-Za-z0-9_./:-]+", raw):
+                if tok not in ("import", "from", "include", "use", "pub"):
+                    cleaned_imp = tok.strip('"').split("::")[0].split("/")[-1].split(".")[0]
+                    if cleaned_imp:
+                        imports.add(cleaned_imp)
 
-        if nt in ("class_declaration", "class_specifier", "struct_specifier", "interface_declaration"):
-            name_node = node.child_by_field_name("name")
+        if nt in (
+            "class_declaration", "class_specifier", "struct_specifier",
+            "interface_declaration", "type_spec", "struct_item", "enum_item",
+            "trait_item", "impl_item",
+        ):
+            name_node = node.child_by_field_name("type") if nt == "impl_item" else node.child_by_field_name("name")
             cname = node_text(name_node) if name_node else first_ident(node)
+            if nt == "impl_item" and cname:
+                for ch in node.children:
+                    walk(ch, cname.split("<")[0].strip())
+                return
             if cname:
                 s_ln = node.start_point[0] + 1
                 e_ln = node.end_point[0] + 1
@@ -460,8 +487,8 @@ def _extract_tree_sitter_symbols(
                     walk(ch, cname)
                 return
 
-        if nt in ("function_declaration", "method_definition", "method_declaration", "function_definition", "constructor_declaration"):
-            decl = node.child_by_field_name("declarator") or node.child_by_field_name("name") or node
+        if nt in ("function_declaration", "method_definition", "method_declaration", "function_definition", "constructor_declaration", "function_item"):
+            decl = node.child_by_field_name("name") or node.child_by_field_name("declarator") or node
             fname = first_ident(decl)
             if fname:
                 s_ln = node.start_point[0] + 1
@@ -469,19 +496,28 @@ def _extract_tree_sitter_symbols(
                 calls, hb, hc = scan_subtree_metrics(node, fname)
                 params = node.child_by_field_name("parameters")
                 has_args = bool(params and len(node_text(params).strip("() \t")) > 0)
-                qual = f"{class_ctx}.{fname}" if class_ctx else fname
+                recv_ctx = class_ctx
+                if nt == "method_declaration" and ext == ".go":
+                    recv = node.child_by_field_name("receiver")
+                    if recv is not None:
+                        rt = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", node_text(recv))
+                        if rt:
+                            recv_ctx = rt[-1]
+                qual = f"{recv_ctx}.{fname}" if recv_ctx else fname
+                rust_test_attr = ext == ".rs" and s_ln >= 2 and "#[test]" in lines[s_ln - 2]
+                go_bench = ext == ".go" and fname.startswith("Benchmark")
                 symbols.append(
                     SymbolInfo(
                         name=fname,
                         qualname=qual,
-                        kind="method" if class_ctx else "function",
+                        kind="method" if recv_ctx else "function",
                         repo=repo,
                         path=path,
                         start_line=s_ln,
                         end_line=max(s_ln, e_ln),
                         signature=lines[s_ln - 1].strip()[:160] if s_ln <= len(lines) else fname,
                         calls=calls,
-                        is_test=is_test or fname.lower().startswith("test"),
+                        is_test=is_test or rust_test_attr or go_bench or fname.lower().startswith("test"),
                         has_branch=hb,
                         has_constant=hc,
                         has_args=has_args,
@@ -1007,7 +1043,7 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
                     )
                     result.injection_fact_ids.append(fid)
             all_symbols.extend(syms)
-        elif ext in (".js", ".mjs", ".ts", ".java", ".cpp", ".cc", ".cxx", ".hpp", ".h", ".c"):
+        elif ext in (".js", ".mjs", ".ts", ".java", ".cpp", ".cc", ".cxx", ".hpp", ".h", ".c", ".go", ".rs"):
             ts_res = _extract_tree_sitter_symbols(repo_name, path, ext, text, lines, is_test)
             if ts_res is not None:
                 syms, imps = ts_res
@@ -1021,11 +1057,6 @@ def _analyze_repo_worker(repo_entry: Dict[str, str]) -> RepoWorkerResult:
                     imps = sorted(set(imps) | set(b_imps))
             else:
                 syms, imps = _extract_brace_symbols(repo_name, path, ext, lines, is_test)
-            all_imports[path] = imps
-            deps.update(imps)
-            all_symbols.extend(syms)
-        elif ext in (".go", ".rs"):
-            syms, imps = _extract_brace_symbols(repo_name, path, ext, lines, is_test)
             all_imports[path] = imps
             deps.update(imps)
             all_symbols.extend(syms)
