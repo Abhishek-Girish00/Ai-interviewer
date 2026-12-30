@@ -1,0 +1,815 @@
+[
+  {
+    "family": "backend_python",
+    "filename": "backend_python_junior.md",
+    "id": "backend_python_junior",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "ec4c2b57e8e635e7c5545c53ef22ddfceb5e21eab5d52dbfb3d22dab30b1fdb6",
+    "technologies": [
+      "python",
+      "sql",
+      "sqlite",
+      "postgresql",
+      "rest",
+      "http",
+      "unittest",
+      "git",
+      "docker"
+    ],
+    "title": "Junior Backend Engineer (Python)",
+    "version": 1
+  },
+  {
+    "family": "backend_python",
+    "filename": "backend_python_mid.md",
+    "id": "backend_python_mid",
+    "must_have_count": 7,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "bc3402d67ec6f649b48c1df6290c57e2a8ae12032c8a5ea80115984d174d9373",
+    "technologies": [
+      "python",
+      "sql",
+      "sqlite",
+      "postgresql",
+      "rest",
+      "http",
+      "unittest",
+      "git",
+      "docker"
+    ],
+    "title": "Mid-Level Backend Engineer (Python)",
+    "version": 1
+  },
+  {
+    "family": "backend_python",
+    "filename": "backend_python_senior.md",
+    "id": "backend_python_senior",
+    "must_have_count": 7,
+    "nice_to_have_count": 4,
+    "seniority": "senior",
+    "sha256": "d3f56f5f24df77cd00dca64bd198ee23432193950ecde4457a71867bf317c34c",
+    "technologies": [
+      "python",
+      "sql",
+      "sqlite",
+      "postgresql",
+      "rest",
+      "http",
+      "unittest",
+      "git",
+      "docker"
+    ],
+    "title": "Senior Backend Engineer (Python)",
+    "version": 1
+  },
+  {
+    "family": "backend_java",
+    "filename": "backend_java_junior.md",
+    "id": "backend_java_junior",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "4bd46900cd052a2c26f8cca784a5ed9bbfd9007a951ebc99c95412d386a3df79",
+    "technologies": [
+      "java",
+      "sql",
+      "postgresql",
+      "rest",
+      "junit",
+      "git",
+      "maven",
+      "docker"
+    ],
+    "title": "Junior Backend Engineer (Java)",
+    "version": 1
+  },
+  {
+    "family": "backend_java",
+    "filename": "backend_java_mid.md",
+    "id": "backend_java_mid",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "5d92b95add2c9a23cfc4d37b9134e01986ca1ffbccd545eded67ebeeb7b48a18",
+    "technologies": [
+      "java",
+      "sql",
+      "postgresql",
+      "rest",
+      "junit",
+      "git",
+      "maven",
+      "docker"
+    ],
+    "title": "Mid-Level Backend Engineer (Java)",
+    "version": 1
+  },
+  {
+    "family": "backend_java",
+    "filename": "backend_java_senior.md",
+    "id": "backend_java_senior",
+    "must_have_count": 6,
+    "nice_to_have_count": 4,
+    "seniority": "senior",
+    "sha256": "f92dd3448b12f7276d8e5887b52ae35ab804719c74dbd173adeb1e9526cb53a8",
+    "technologies": [
+      "java",
+      "sql",
+      "postgresql",
+      "rest",
+      "junit",
+      "git",
+      "maven",
+      "docker"
+    ],
+    "title": "Senior Backend Engineer (Java)",
+    "version": 1
+  },
+  {
+    "family": "backend_nodejs",
+    "filename": "backend_nodejs_junior.md",
+    "id": "backend_nodejs_junior",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "4af0a10dbf8353298c08c26f6d33ca703db614d90e3e2b3f7485e259d4da49ed",
+    "technologies": [
+      "javascript",
+      "typescript",
+      "node",
+      "http",
+      "rest",
+      "sql",
+      "postgresql",
+      "git"
+    ],
+    "title": "Junior Backend Engineer (Node.js)",
+    "version": 1
+  },
+  {
+    "family": "backend_nodejs",
+    "filename": "backend_nodejs_mid.md",
+    "id": "backend_nodejs_mid",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "498cf16bafd22583ac644deaacaddaa11efdcb3fe1f9eb9738132a7507e404a3",
+    "technologies": [
+      "javascript",
+      "typescript",
+      "node",
+      "http",
+      "rest",
+      "sql",
+      "postgresql",
+      "git"
+    ],
+    "title": "Mid-Level Backend Engineer (Node.js)",
+    "version": 1
+  },
+  {
+    "family": "backend_nodejs",
+    "filename": "backend_nodejs_senior.md",
+    "id": "backend_nodejs_senior",
+    "must_have_count": 6,
+    "nice_to_have_count": 4,
+    "seniority": "senior",
+    "sha256": "dc7defac450f166e35fc41e1d99837aca058e258e5ded77cb1f76d13a4f94d46",
+    "technologies": [
+      "javascript",
+      "typescript",
+      "node",
+      "http",
+      "rest",
+      "sql",
+      "postgresql",
+      "git"
+    ],
+    "title": "Senior Backend Engineer (Node.js)",
+    "version": 1
+  },
+  {
+    "family": "backend_go",
+    "filename": "backend_go_junior.md",
+    "id": "backend_go_junior",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "f256dce5aaff0f80e461c86f2f5f9147122c21597c16838e527d6da6f31c1dc4",
+    "technologies": [
+      "go",
+      "http",
+      "rest",
+      "sql",
+      "postgresql",
+      "git",
+      "docker",
+      "linux"
+    ],
+    "title": "Junior Backend Engineer (Go)",
+    "version": 1
+  },
+  {
+    "family": "backend_go",
+    "filename": "backend_go_mid.md",
+    "id": "backend_go_mid",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "3c8d9a30b505ccd93b2f6c8ff7148753082f28bf491ba680e67a3e6bc7254cd7",
+    "technologies": [
+      "go",
+      "http",
+      "rest",
+      "sql",
+      "postgresql",
+      "git",
+      "docker",
+      "linux"
+    ],
+    "title": "Mid-Level Backend Engineer (Go)",
+    "version": 1
+  },
+  {
+    "family": "backend_go",
+    "filename": "backend_go_senior.md",
+    "id": "backend_go_senior",
+    "must_have_count": 6,
+    "nice_to_have_count": 4,
+    "seniority": "senior",
+    "sha256": "b7ed7bc987e96628cec2bd4f5857d563cce05bf219d3ea573bff0fc2f9a283c0",
+    "technologies": [
+      "go",
+      "http",
+      "rest",
+      "sql",
+      "postgresql",
+      "git",
+      "docker",
+      "linux"
+    ],
+    "title": "Senior Backend Engineer (Go)",
+    "version": 1
+  },
+  {
+    "family": "frontend_react",
+    "filename": "frontend_react_junior.md",
+    "id": "frontend_react_junior",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "0640dcfd09a601948ccfb64efb13b77d8084343ba9a44cca9364e160ad23e984",
+    "technologies": [
+      "react",
+      "typescript",
+      "javascript",
+      "html",
+      "css",
+      "vite",
+      "git"
+    ],
+    "title": "Junior Frontend Engineer (React)",
+    "version": 1
+  },
+  {
+    "family": "frontend_react",
+    "filename": "frontend_react_mid.md",
+    "id": "frontend_react_mid",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "5e935f082e2d59cb78a87f387eda7118b26a848fffc202f8f7d1694e3c3c003a",
+    "technologies": [
+      "react",
+      "typescript",
+      "javascript",
+      "html",
+      "css",
+      "vite",
+      "git"
+    ],
+    "title": "Mid-Level Frontend Engineer (React)",
+    "version": 1
+  },
+  {
+    "family": "frontend_react",
+    "filename": "frontend_react_senior.md",
+    "id": "frontend_react_senior",
+    "must_have_count": 6,
+    "nice_to_have_count": 4,
+    "seniority": "senior",
+    "sha256": "f52491c91726139f07b53a3355798a5415756dce7d5458469575f9e7a1003f03",
+    "technologies": [
+      "react",
+      "typescript",
+      "javascript",
+      "html",
+      "css",
+      "vite",
+      "git"
+    ],
+    "title": "Senior Frontend Engineer (React)",
+    "version": 1
+  },
+  {
+    "family": "fullstack_js",
+    "filename": "fullstack_js_junior.md",
+    "id": "fullstack_js_junior",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "e903eb519ad697cd6c98a95f9a6da8723016f54a919899fdb544425ce5ffef89",
+    "technologies": [
+      "javascript",
+      "typescript",
+      "react",
+      "node",
+      "sql",
+      "rest",
+      "html",
+      "css",
+      "git"
+    ],
+    "title": "Junior Full Stack JavaScript Engineer",
+    "version": 1
+  },
+  {
+    "family": "fullstack_js",
+    "filename": "fullstack_js_mid.md",
+    "id": "fullstack_js_mid",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "173212321469760bbe3dc85d0f6be279c3e366c27bd3a5731400c661c98c54a7",
+    "technologies": [
+      "javascript",
+      "typescript",
+      "react",
+      "node",
+      "sql",
+      "rest",
+      "html",
+      "css",
+      "git"
+    ],
+    "title": "Mid-Level Full Stack JavaScript Engineer",
+    "version": 1
+  },
+  {
+    "family": "fullstack_js",
+    "filename": "fullstack_js_senior.md",
+    "id": "fullstack_js_senior",
+    "must_have_count": 6,
+    "nice_to_have_count": 4,
+    "seniority": "senior",
+    "sha256": "55efb712600f227b4a82ea0671ff6651b3b24da1a3d7d29236648795c4df5019",
+    "technologies": [
+      "javascript",
+      "typescript",
+      "react",
+      "node",
+      "sql",
+      "rest",
+      "html",
+      "css",
+      "git"
+    ],
+    "title": "Senior Full Stack JavaScript Engineer",
+    "version": 1
+  },
+  {
+    "family": "data_engineer",
+    "filename": "data_engineer_junior.md",
+    "id": "data_engineer_junior",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "664a9aac7f21a0f2ade61963c767ed3bc50bef90e56de919c806333977dff7df",
+    "technologies": [
+      "python",
+      "sql",
+      "postgresql",
+      "sqlite",
+      "csv",
+      "json",
+      "etl",
+      "git"
+    ],
+    "title": "Junior Data Engineer",
+    "version": 1
+  },
+  {
+    "family": "data_engineer",
+    "filename": "data_engineer_mid.md",
+    "id": "data_engineer_mid",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "ee5cb706efef5b563069a4272a661f09990488de11f9a085751383e09f61abe9",
+    "technologies": [
+      "python",
+      "sql",
+      "postgresql",
+      "sqlite",
+      "csv",
+      "json",
+      "etl",
+      "git"
+    ],
+    "title": "Mid-Level Data Engineer",
+    "version": 1
+  },
+  {
+    "family": "data_engineer",
+    "filename": "data_engineer_senior.md",
+    "id": "data_engineer_senior",
+    "must_have_count": 6,
+    "nice_to_have_count": 4,
+    "seniority": "senior",
+    "sha256": "d7e7026ac5c521276b0914cd0f3ac9c61608271fdc92219e1e4967fd93769b87",
+    "technologies": [
+      "python",
+      "sql",
+      "postgresql",
+      "sqlite",
+      "csv",
+      "json",
+      "etl",
+      "git"
+    ],
+    "title": "Senior Data Engineer",
+    "version": 1
+  },
+  {
+    "family": "devops",
+    "filename": "devops_junior.md",
+    "id": "devops_junior",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "a4d056db2899d2dcaac99c10898a1c14e19dab550c0d2a75bf9ee4d67473d599",
+    "technologies": [
+      "docker",
+      "linux",
+      "git",
+      "python",
+      "ci/cd",
+      "bash",
+      "yaml"
+    ],
+    "title": "Junior DevOps Engineer",
+    "version": 1
+  },
+  {
+    "family": "devops",
+    "filename": "devops_mid.md",
+    "id": "devops_mid",
+    "must_have_count": 6,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "db1ee0981257591e45b392c16a8e2edfb9a192fe8d1b95785a3c2670c0834933",
+    "technologies": [
+      "docker",
+      "linux",
+      "git",
+      "python",
+      "ci/cd",
+      "bash",
+      "yaml"
+    ],
+    "title": "Mid-Level DevOps Engineer",
+    "version": 1
+  },
+  {
+    "family": "devops",
+    "filename": "devops_senior.md",
+    "id": "devops_senior",
+    "must_have_count": 6,
+    "nice_to_have_count": 4,
+    "seniority": "senior",
+    "sha256": "2a9f7159de7f6d2054c5b2d2356055a8a66446aa20eb437c4a6e3753020bb9c7",
+    "technologies": [
+      "docker",
+      "linux",
+      "git",
+      "python",
+      "ci/cd",
+      "bash",
+      "yaml"
+    ],
+    "title": "Senior DevOps Engineer",
+    "version": 1
+  },
+  {
+    "family": "frontend_vue",
+    "filename": "frontend_vue_mid.md",
+    "id": "frontend_vue_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "9fb6ebf53d4b968f5997d8407ad815445be445e7d9ff5dbf19cee55b3e518c94",
+    "technologies": [
+      "vue",
+      "typescript",
+      "javascript",
+      "html",
+      "css",
+      "vite",
+      "git"
+    ],
+    "title": "Frontend Engineer (Vue)",
+    "version": 1
+  },
+  {
+    "family": "android",
+    "filename": "android_mid.md",
+    "id": "android_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "1cf4a050d71bca3c6cf8297717fa4d03b888dce3e0d532dfd62020e7ce4c5d0e",
+    "technologies": [
+      "kotlin",
+      "java",
+      "android",
+      "sqlite",
+      "rest",
+      "junit",
+      "git"
+    ],
+    "title": "Android Engineer",
+    "version": 1
+  },
+  {
+    "family": "ios",
+    "filename": "ios_mid.md",
+    "id": "ios_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "fb20fe88b6dc46072173155f5aaaa05f8f1527053d7cffe77b2c7500ccfbc6a4",
+    "technologies": [
+      "swift",
+      "ios",
+      "sqlite",
+      "rest",
+      "git"
+    ],
+    "title": "iOS Engineer",
+    "version": 1
+  },
+  {
+    "family": "data_analyst",
+    "filename": "data_analyst_mid.md",
+    "id": "data_analyst_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "0a6ce3b6b234a02c96f9d196d219fcac99e413cc74039b1e0923793d6471f84f",
+    "technologies": [
+      "sql",
+      "python",
+      "csv",
+      "json",
+      "sqlite",
+      "postgresql",
+      "git"
+    ],
+    "title": "Data Analyst",
+    "version": 1
+  },
+  {
+    "family": "ml_engineer",
+    "filename": "ml_engineer_mid.md",
+    "id": "ml_engineer_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "474946a09262cbe8f4844c314f6c196ed33c261e44f044f9e88c181f49d3fa68",
+    "technologies": [
+      "python",
+      "numpy",
+      "onnxruntime",
+      "tokenizers",
+      "pytest",
+      "git"
+    ],
+    "title": "Machine Learning Engineer",
+    "version": 1
+  },
+  {
+    "family": "sre",
+    "filename": "sre_mid.md",
+    "id": "sre_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "57281b108c85bb9d1486f39806259e7e6c33d394f65f3d8330f254f8b3e20ba9",
+    "technologies": [
+      "linux",
+      "python",
+      "docker",
+      "git",
+      "bash",
+      "sql"
+    ],
+    "title": "Site Reliability Engineer",
+    "version": 1
+  },
+  {
+    "family": "cloud_infrastructure",
+    "filename": "cloud_infrastructure_mid.md",
+    "id": "cloud_infrastructure_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "01dfe990772c9866c391ab215d767a689031b192b5f2e000d014edc9c52f4f18",
+    "technologies": [
+      "docker",
+      "linux",
+      "python",
+      "git",
+      "yaml",
+      "ci/cd"
+    ],
+    "title": "Cloud Infrastructure Engineer",
+    "version": 1
+  },
+  {
+    "family": "qa_automation",
+    "filename": "qa_test_automation_mid.md",
+    "id": "qa_test_automation_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "f428c23513fe73a0b1ff14dd58cb22755048c731661f89d0652adfb5c9e6f688",
+    "technologies": [
+      "python",
+      "pytest",
+      "playwright",
+      "typescript",
+      "git",
+      "unittest"
+    ],
+    "title": "QA and Test Automation Engineer",
+    "version": 1
+  },
+  {
+    "family": "security",
+    "filename": "security_engineer_mid.md",
+    "id": "security_engineer_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "c0085846d3c78da383e64e45b3e788d13189ce1796fed9f996ba7654d98b2561",
+    "technologies": [
+      "python",
+      "git",
+      "linux",
+      "docker",
+      "http",
+      "sql"
+    ],
+    "title": "Security Engineer",
+    "version": 1
+  },
+  {
+    "family": "embedded_cpp",
+    "filename": "embedded_c_cpp_mid.md",
+    "id": "embedded_c_cpp_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "598861fef8cb4326fc495847a0cbe4e7b6b2c0a0f1039d7e35f99d30e768ee17",
+    "technologies": [
+      "c",
+      "c++",
+      "c++17",
+      "linux",
+      "make",
+      "cmake",
+      "gdb",
+      "git"
+    ],
+    "title": "Embedded Engineer (C and C++)",
+    "version": 1
+  },
+  {
+    "family": "systems",
+    "filename": "systems_rust_cpp_mid.md",
+    "id": "systems_rust_cpp_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "bd56b28334abb50c0839a3cad698e0de13d403c1064a4afb64090d592e56e2dd",
+    "technologies": [
+      "rust",
+      "c++",
+      "c++17",
+      "linux",
+      "posix",
+      "wal",
+      "git"
+    ],
+    "title": "Systems Engineer (Rust or C++)",
+    "version": 1
+  },
+  {
+    "family": "game_developer",
+    "filename": "game_developer_mid.md",
+    "id": "game_developer_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "3954f302f3a36ffc3d2dee6b80604d22392b0f5d57a0218f93c1107143b9ab1b",
+    "technologies": [
+      "javascript",
+      "typescript",
+      "c++",
+      "canvas",
+      "html",
+      "node",
+      "git"
+    ],
+    "title": "Game Developer",
+    "version": 1
+  },
+  {
+    "family": "database",
+    "filename": "database_engineer_mid.md",
+    "id": "database_engineer_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "fe83b16182fdc96f790432107b2d9e216aac820f817bd48d91ead5ba7152a6fa",
+    "technologies": [
+      "sql",
+      "sqlite",
+      "postgresql",
+      "python",
+      "git"
+    ],
+    "title": "Database Engineer",
+    "version": 1
+  },
+  {
+    "family": "api_integration",
+    "filename": "api_integration_mid.md",
+    "id": "api_integration_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "4ec62fa4b792180c8274011166928969e9f2d3749788ae39a71321b37a684b2f",
+    "technologies": [
+      "python",
+      "http",
+      "rest",
+      "json",
+      "sqlite",
+      "git"
+    ],
+    "title": "API and Integration Engineer",
+    "version": 1
+  },
+  {
+    "family": "platform",
+    "filename": "platform_engineer_mid.md",
+    "id": "platform_engineer_mid",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "mid",
+    "sha256": "8f64fbffa81b7d447a08470186f656fdf32080239aa3ce1b0cc8bef6ff719f81",
+    "technologies": [
+      "python",
+      "docker",
+      "sqlite",
+      "fastapi",
+      "git",
+      "linux"
+    ],
+    "title": "Platform Engineer",
+    "version": 1
+  },
+  {
+    "family": "intern",
+    "filename": "software_engineer_intern.md",
+    "id": "software_engineer_intern",
+    "must_have_count": 5,
+    "nice_to_have_count": 3,
+    "seniority": "junior",
+    "sha256": "043aed5bc1c29a0b9025bcb9155a3df7c6295c70542cf101f13b7ef9bd24fb35",
+    "technologies": [
+      "python",
+      "javascript",
+      "git",
+      "sql",
+      "unittest",
+      "http"
+    ],
+    "title": "Software Engineering Intern",
+    "version": 1
+  }
+]
