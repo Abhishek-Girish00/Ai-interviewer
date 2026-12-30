@@ -13,4 +13,5 @@ jobs:
           cd platform
           python -m venv .venv
           .venv/bin/pip install --require-hashes -r requirements.lock
+          PYTHONHASHSEED=0 .venv/bin/python -c "import json,sys,tempfile; sys.path[:0]=['../submission','../submission/src']; from copilot import AIInterviewerCopilot; from eval.sim import load_candidate_inputs; td=tempfile.mkdtemp(); inp=load_candidate_inputs('../starter-kit/candidates/candidate_01',td); inp['job_description']={'path':'../starter-kit/ranking/job_description.md'}; b=AIInterviewerCopilot().start(inp['resume'],inp['repos'],inp['job_description'],inp['build_results'],'copilot'); print('UBUNTU_BRIEF:', json.dumps({'summary':b['summary'],'projects':b['projects'],'plan':b['plan']}, sort_keys=True))"
           make lint test
