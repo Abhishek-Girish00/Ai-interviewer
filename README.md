@@ -43,10 +43,9 @@ python3 -m harness run \
 
 ## Build Docker Image From Source
 
-From a fresh clone (downloads and SHA-256-verifies both pinned models automatically):
+From a fresh clone (works from the **repo root** or `submission/`; downloads and SHA-256-verifies both pinned models automatically):
 
 ```bash
-cd submission
 docker build -t submission .
 ```
 
@@ -153,8 +152,10 @@ python3 eval/ci.py
 ```
 
 Key verified artifacts:
-- [`submission/LATENCY.md`](submission/LATENCY.md) — measured per-method latencies (`p50`/`p95`/`max`) and peak RSS
-- [`submission/docs/eval_results.json`](submission/docs/eval_results.json) — 108 persona runs, 100-item golden set (`0.94` accuracy / `0.9398` macro-F1), attack & red-team breakdown
+- [`RESEARCH.md`](RESEARCH.md) — background research, design trade-offs, verified citations, and public-data sourcing notes
+- [`SOLUTION.md`](SOLUTION.md) — system architecture diagram, modules, testing, live red-team results, and known limits
+- [`submission/LATENCY.md`](submission/LATENCY.md) — verified live NVIDIA Tesla T4 GPU (`p95 1.99 s`, `2,367 MiB` VRAM, `27/27` valid JSON) and CPU/ONNX benchmarks
+- [`submission/docs/eval_results.json`](submission/docs/eval_results.json) — 108 persona runs, `92/92` tests, 260-item golden set (`0.9462` accuracy / `0.9459` macro-F1), attack & red-team breakdown
 - [`submission/docs/heuristics.md`](submission/docs/heuristics.md) — declared thresholds and provenance
 
 ## Credits & Licenses

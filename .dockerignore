@@ -1,0 +1,12 @@
+# Root Docker build context: include only the offline interview engine
+*
+!submission/requirements.lock
+!submission/requirements-llm.txt
+!submission/copilot.py
+!submission/src/
+!submission/src/**
+!submission/schemas/
+!submission/schemas/**
+**/__pycache__/
+**/*.py[cod]
+**/.DS_Store
