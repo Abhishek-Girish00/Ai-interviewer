@@ -13,6 +13,7 @@ ui/data/
 **/__MACOSX/
 *.py[cod]
 *.log
+!starter-kit/candidates/**/build.log
 .coverage
 submission/.coverage
 submission/models/
